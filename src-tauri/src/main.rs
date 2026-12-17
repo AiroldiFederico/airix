@@ -1,8 +1,16 @@
 // Evita la finestra di console aggiuntiva nella versione finale.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod terminale;
+
 fn main() {
     tauri::Builder::default()
+        .manage(terminale::Terminali::default())
+        .invoke_handler(tauri::generate_handler![
+            terminale::apri_terminale,
+            terminale::scrivi_terminale,
+            terminale::ridimensiona_terminale,
+        ])
         .run(tauri::generate_context!())
         .expect("errore durante l'avvio di Airix");
 }

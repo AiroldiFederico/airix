@@ -9,3 +9,4 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Documentazione iniziale, roadmap e licenza.
 - Scheletro dell'app Tauri: si apre una finestra che mostra la versione.
 - Controlli automatici su GitHub Actions: interfaccia, formattazione e clippy.
+- Un terminale PowerShell che riempie la finestra e ne segue le dimensioni.

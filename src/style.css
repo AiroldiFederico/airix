@@ -1,8 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: "Cascadia Mono", Consolas, monospace;
   background: #1e1e1e;
-  color: #d4d4d4;
 }
 
 html,
@@ -10,9 +8,10 @@ body,
 #app {
   height: 100%;
   margin: 0;
+  overflow: hidden;
 }
 
-#app {
-  display: grid;
-  place-items: center;
+body {
+  box-sizing: border-box;
+  padding: 6px;
 }

@@ -1,5 +1,4 @@
-import { getVersion } from "@tauri-apps/api/app";
+import "@xterm/xterm/css/xterm.css";
+import { apriTerminale } from "./terminale";
 
-const app = document.querySelector<HTMLElement>("#app")!;
-
-app.textContent = `Airix ${await getVersion()}`;
+apriTerminale(document.querySelector<HTMLElement>("#app")!);

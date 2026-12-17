@@ -8,8 +8,8 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Controlli automatici su GitHub Actions
 
 ## Fase 1: usabile (0.1)
-- [ ] Un terminale PowerShell funzionante
-- [ ] Ridimensionamento corretto
+- [x] Un terminale PowerShell funzionante
+- [x] Ridimensionamento corretto
 - [ ] Profili PowerShell e WSL
 - [ ] Copia e incolla
 - [ ] Pannelli divisibili e ridimensionabili

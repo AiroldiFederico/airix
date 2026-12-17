@@ -1,0 +1,126 @@
+//! Crea, ridimensiona e chiude i terminali. Trasporta byte senza interpretarli.
+
+use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::mpsc::{self, Sender};
+use std::sync::Mutex;
+use std::thread;
+
+use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
+use tauri::ipc::{Channel, InvokeResponseBody};
+use tauri::{AppHandle, Manager, State};
+
+struct Terminale {
+    master: Box<dyn MasterPty + Send>,
+    input: Sender<Vec<u8>>,
+}
+
+#[derive(Default)]
+pub struct Terminali {
+    prossimo_id: AtomicU32,
+    aperti: Mutex<HashMap<u32, Terminale>>,
+}
+
+fn dimensione(colonne: u16, righe: u16) -> PtySize {
+    PtySize {
+        rows: righe,
+        cols: colonne,
+        pixel_width: 0,
+        pixel_height: 0,
+    }
+}
+
+/// Avvia PowerShell e restituisce l'id del terminale. I byte prodotti arrivano
+/// su `output`; `fine` riceve un messaggio quando la shell termina.
+#[tauri::command]
+pub fn apri_terminale(
+    app: AppHandle,
+    terminali: State<Terminali>,
+    colonne: u16,
+    righe: u16,
+    output: Channel<InvokeResponseBody>,
+    fine: Channel<()>,
+) -> Result<u32, String> {
+    let pty = native_pty_system()
+        .openpty(dimensione(colonne, righe))
+        .map_err(|e| e.to_string())?;
+    let mut lettore = pty.master.try_clone_reader().map_err(|e| e.to_string())?;
+    let mut scrittore = pty.master.take_writer().map_err(|e| e.to_string())?;
+
+    let mut comando = CommandBuilder::new("powershell.exe");
+    comando.arg("-NoLogo");
+    if let Ok(cartella) = app.path().home_dir() {
+        comando.cwd(cartella);
+    }
+    let mut shell = pty
+        .slave
+        .spawn_command(comando)
+        .map_err(|e| e.to_string())?;
+
+    // La scrittura può bloccarsi se la shell non legge: sta in un thread suo,
+    // così non ferma mai la finestra.
+    let (input, da_scrivere) = mpsc::channel::<Vec<u8>>();
+    thread::spawn(move || {
+        for dati in da_scrivere {
+            if scrittore.write_all(&dati).is_err() {
+                break;
+            }
+        }
+    });
+
+    let id = terminali.prossimo_id.fetch_add(1, Ordering::Relaxed);
+    terminali.aperti.lock().unwrap().insert(
+        id,
+        Terminale {
+            master: pty.master,
+            input,
+        },
+    );
+
+    thread::spawn(move || {
+        let mut buffer = [0; 16 * 1024];
+        while let Ok(letti @ 1..) = lettore.read(&mut buffer) {
+            let dati = InvokeResponseBody::Raw(buffer[..letti].to_vec());
+            if output.send(dati).is_err() {
+                break;
+            }
+        }
+        let _ = fine.send(());
+    });
+
+    // ConPTY non chiude l'output quando la shell termina: lo fa solo quando si
+    // elimina il terminale, e a quel punto finisce anche il thread di lettura.
+    thread::spawn(move || {
+        let _ = shell.wait();
+        let chiuso = app.state::<Terminali>().aperti.lock().unwrap().remove(&id);
+        drop(chiuso);
+    });
+
+    Ok(id)
+}
+
+// Se il terminale si è appena chiuso, input e ridimensionamento si ignorano.
+
+#[tauri::command]
+pub fn scrivi_terminale(terminali: State<Terminali>, id: u32, dati: String) {
+    if let Some(terminale) = terminali.aperti.lock().unwrap().get(&id) {
+        let _ = terminale.input.send(dati.into_bytes());
+    }
+}
+
+#[tauri::command]
+pub fn ridimensiona_terminale(
+    terminali: State<Terminali>,
+    id: u32,
+    colonne: u16,
+    righe: u16,
+) -> Result<(), String> {
+    match terminali.aperti.lock().unwrap().get(&id) {
+        Some(terminale) => terminale
+            .master
+            .resize(dimensione(colonne, righe))
+            .map_err(|e| e.to_string()),
+        None => Ok(()),
+    }
+}

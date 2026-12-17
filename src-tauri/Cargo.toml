@@ -12,4 +12,5 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+portable-pty = "0.9"
 tauri = { version = "2", features = [] }
