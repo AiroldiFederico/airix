@@ -1,0 +1,15 @@
+[package]
+name = "airix"
+version = "0.0.1"
+description = "Terminale a pannelli per Windows, ispirato a Tilix"
+authors = ["Federico Airoldi"]
+license = "MIT"
+repository = "https://github.com/AiroldiFederico/airix"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

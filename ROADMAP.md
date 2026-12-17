@@ -4,7 +4,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 
 ## Fase 0: fondamenta
 - [x] Nome, licenza, documentazione iniziale
-- [ ] Scheletro Tauri che si compila e apre una finestra
+- [x] Scheletro Tauri che si compila e apre una finestra
 - [ ] Controlli automatici su GitHub Actions
 
 ## Fase 1: usabile (0.1)

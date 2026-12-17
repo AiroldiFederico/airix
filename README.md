@@ -2,7 +2,8 @@
 
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
 
-> **Stato:** progettazione. Non c'è ancora nulla da eseguire: vedi la [roadmap](ROADMAP.md).
+> **Stato:** inizio sviluppo. Si apre solo una finestra vuota, il terminale non
+> c'è ancora: vedi la [roadmap](ROADMAP.md).
 
 ## Obiettivo
 
@@ -17,6 +18,17 @@ nella barra laterale, input sincronizzato e layout salvati, con PowerShell e WSL
 - **TypeScript** per l'interfaccia
 
 Il perché di queste scelte è in [docs/architettura.md](docs/architettura.md).
+
+## Sviluppo
+
+Servono Windows 11, [Node.js](https://nodejs.org), [Rust](https://rustup.rs) e gli
+strumenti C++ di Visual Studio Build Tools.
+
+```powershell
+npm install
+npm run tauri dev                          # avvia con aggiornamento automatico
+npm run tauri build -- --debug --no-bundle # crea solo l'eseguibile di prova
+```
 
 ## Rapporto con Tilix
 

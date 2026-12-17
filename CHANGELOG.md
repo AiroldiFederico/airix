@@ -7,3 +7,4 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 - Documentazione iniziale, roadmap e licenza.
+- Scheletro dell'app Tauri: si apre una finestra che mostra la versione.
