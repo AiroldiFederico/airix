@@ -5,11 +5,13 @@ import type { Profilo } from "./profili";
 
 /**
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
- * quando la shell è terminata e si preme Invio, così resta il tempo di leggere.
+ * quando la shell esce senza errori o quando `fermo` scatta. Se invece la shell
+ * segnala un errore aspetta Invio, così resta il tempo di leggere.
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
   profilo: Profilo,
+  fermo: AbortSignal,
 ): Promise<void> {
   const terminale = new Terminal({
     fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -26,16 +28,18 @@ export async function usaTerminale(
 
   let chiudi!: () => void;
   const chiuso = new Promise<void>((risolvi) => (chiudi = risolvi));
+  fermo.addEventListener("abort", chiudi);
   let terminata = false;
   const termina = (messaggio: string) => {
     terminata = true;
-    terminale.write(`\r\n[${messaggio}: premi Invio per continuare]\r\n`);
+    terminale.write(`\r\n[${messaggio}: premi Invio per chiudere]\r\n`);
   };
 
-  const output = new Channel<ArrayBuffer>();
+  const output = new Channel<ArrayBuffer | number>();
   output.onmessage = (dati) => {
-    if (dati.byteLength > 0) terminale.write(new Uint8Array(dati));
-    else termina("processo terminato");
+    if (dati instanceof ArrayBuffer) terminale.write(new Uint8Array(dati));
+    else if (dati === 0) chiudi();
+    else termina(`processo terminato con codice ${dati}`);
   };
 
   const id = invoke<number>("apri_terminale", {
@@ -87,6 +91,8 @@ export async function usaTerminale(
   terminale.focus();
 
   await chiuso;
+  output.onmessage = () => {};
+  invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();
 }

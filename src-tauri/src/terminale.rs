@@ -34,7 +34,7 @@ fn dimensione(colonne: u16, righe: u16) -> PtySize {
 }
 
 /// Avvia la shell del profilo e restituisce l'id del terminale. I byte prodotti
-/// arrivano su `output`; un blocco vuoto segnala che la shell è terminata.
+/// arrivano su `output`; per ultimo arriva, come numero, il codice di uscita.
 #[tauri::command]
 pub fn apri_terminale(
     app: AppHandle,
@@ -76,7 +76,8 @@ pub fn apri_terminale(
         },
     );
 
-    thread::spawn(move || {
+    let uscita = output.clone();
+    let lettura = thread::spawn(move || {
         let mut buffer = [0; 16 * 1024];
         while let Ok(letti @ 1..) = lettore.read(&mut buffer) {
             let dati = InvokeResponseBody::Raw(buffer[..letti].to_vec());
@@ -84,21 +85,22 @@ pub fn apri_terminale(
                 break;
             }
         }
-        let _ = output.send(InvokeResponseBody::Raw(Vec::new()));
     });
 
     // ConPTY non chiude l'output quando la shell termina: lo fa solo quando si
     // elimina il terminale, e a quel punto finisce anche il thread di lettura.
     thread::spawn(move || {
-        let _ = shell.wait();
+        let codice = shell.wait().map_or(1, |stato| stato.exit_code());
         let chiuso = app.state::<Terminali>().aperti.lock().unwrap().remove(&id);
         drop(chiuso);
+        let _ = lettura.join();
+        let _ = uscita.send(InvokeResponseBody::Json(codice.to_string()));
     });
 
     Ok(id)
 }
 
-// Se il terminale si è appena chiuso, input e ridimensionamento si ignorano.
+// Se il terminale si è già chiuso, questi comandi non fanno nulla.
 
 #[tauri::command]
 pub fn scrivi_terminale(terminali: State<Terminali>, id: u32, dati: String) {
@@ -121,4 +123,13 @@ pub fn ridimensiona_terminale(
             .map_err(|e| e.to_string()),
         None => Ok(()),
     }
+}
+
+/// Eliminare il terminale fa terminare anche la shell e i suoi programmi.
+#[tauri::command]
+pub fn chiudi_terminale(terminali: State<Terminali>, id: u32) {
+    let chiuso = terminali.aperti.lock().unwrap().remove(&id);
+    // La chiusura può attendere che l'output sia letto tutto: non deve fermare
+    // la finestra.
+    thread::spawn(move || drop(chiuso));
 }

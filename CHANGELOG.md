@@ -12,3 +12,5 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Un terminale PowerShell che riempie la finestra e ne segue le dimensioni.
 - Scelta della shell all'avvio: PowerShell o una distribuzione WSL.
 - Copia con `Ctrl+Shift+C` e incolla con `Ctrl+Shift+V`.
+- Pannelli: `Ctrl+Alt+R` divide a destra, `Ctrl+Alt+D` in basso, `Ctrl+Shift+W`
+  chiude, `Alt+frecce` passa da uno all'altro.

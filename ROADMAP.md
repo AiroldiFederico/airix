@@ -12,7 +12,8 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Ridimensionamento corretto
 - [x] Profili PowerShell e WSL
 - [x] Copia e incolla
-- [ ] Pannelli divisibili e ridimensionabili
+- [x] Pannelli divisibili
+- [ ] Pannelli ridimensionabili trascinando il bordo
 - [ ] Sessioni nella barra laterale
 - [ ] Scorciatoie in stile Tilix
 

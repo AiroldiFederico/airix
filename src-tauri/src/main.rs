@@ -12,6 +12,7 @@ fn main() {
             terminale::apri_terminale,
             terminale::scrivi_terminale,
             terminale::ridimensiona_terminale,
+            terminale::chiudi_terminale,
         ])
         .run(tauri::generate_context!())
         .expect("errore durante l'avvio di Airix");

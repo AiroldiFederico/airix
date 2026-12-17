@@ -2,8 +2,8 @@
 
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
 
-> **Stato:** inizio sviluppo. Per ora c'è un solo terminale, PowerShell o
-> WSL, senza pannelli: vedi la [roadmap](ROADMAP.md).
+> **Stato:** inizio sviluppo. Si possono dividere pannelli con PowerShell o WSL,
+> non ancora ridimensionarli: vedi la [roadmap](ROADMAP.md).
 
 ## Obiettivo
 
