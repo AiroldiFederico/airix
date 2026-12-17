@@ -18,3 +18,4 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Sessioni nella barra laterale: `Ctrl+Shift+T` ne apre una, `Ctrl+PagSu` e
   `Ctrl+PagGiù` passano da una all'altra, `F12` mostra o nasconde la barra.
 - Guida ai comandi.
+- Logo e icona dell'app.

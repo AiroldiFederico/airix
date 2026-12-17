@@ -1,3 +1,5 @@
+<img src="src-tauri/icon.svg" alt="Logo di Airix" width="96">
+
 # Airix
 
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
