@@ -1,0 +1,33 @@
+# Roadmap
+
+Progetto a tempo perso: nessuna data, un passo alla volta.
+
+## Fase 0: fondamenta
+- [x] Nome, licenza, documentazione iniziale
+- [ ] Scheletro Tauri che si compila e apre una finestra
+- [ ] Controlli automatici su GitHub Actions
+
+## Fase 1: usabile (0.1)
+- [ ] Un terminale PowerShell funzionante
+- [ ] Ridimensionamento corretto
+- [ ] Profili PowerShell e WSL
+- [ ] Copia e incolla
+- [ ] Pannelli divisibili e ridimensionabili
+- [ ] Sessioni nella barra laterale
+- [ ] Scorciatoie in stile Tilix
+
+## Fase 2: come Tilix (0.2)
+- [ ] Input sincronizzato
+- [ ] Layout salvati
+- [ ] Trascinamento dei pannelli
+- [ ] Ricerca nello storico
+- [ ] Temi
+- [ ] Finestra a tendina (Quake)
+
+## Fase 3: rifiniture (1.0)
+- [ ] Integrazione con PowerShell e bash (cartella corrente, fine comando)
+- [ ] Notifiche a fine comando
+- [ ] Segnalibri, trigger, badge
+- [ ] Password nel Gestore credenziali di Windows
+- [ ] Preferenze grafiche
+- [ ] Installer

@@ -1,0 +1,9 @@
+# Changelog
+
+Formato basato su [Keep a Changelog](https://keepachangelog.com/it-IT/1.1.0/);
+versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
+
+## [Non rilasciato]
+
+### Aggiunto
+- Documentazione iniziale, roadmap e licenza.
