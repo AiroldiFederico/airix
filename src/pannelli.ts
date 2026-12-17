@@ -2,10 +2,13 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { elencaProfili, scegliProfilo } from "./profili";
 import { usaTerminale } from "./terminale";
 
-// L'albero dei pannelli è il DOM stesso: una `.divisione` ha sempre due figli,
-// ognuno un'altra divisione oppure un `.pannello`.
+// L'albero dei pannelli è il DOM stesso: una `.divisione` contiene due parti
+// separate da un `.bordo`, e ogni parte è un'altra divisione o un `.pannello`.
 
 type Direzione = "riga" | "colonna";
+
+/** Trascinando un bordo, nessuna parte scende sotto questi pixel. */
+const MINIMO = 60;
 
 const AZIONI: Record<string, () => void> = {
   "Ctrl+Alt+KeyR": () => dividi("riga"),
@@ -88,7 +91,36 @@ function dividi(direzione: Direzione): void {
   divisione.className = `divisione ${direzione}`;
   attivo.replaceWith(divisione);
   // Il nuovo pannello prende il fuoco da solo quando mostra il suo contenuto.
-  divisione.append(attivo, creaPannello());
+  divisione.append(attivo, creaBordo(divisione, direzione), creaPannello());
+}
+
+/** Il bordo si trascina per ridimensionare; il doppio clic torna a metà. */
+function creaBordo(divisione: HTMLElement, direzione: Direzione): HTMLElement {
+  const bordo = document.createElement("div");
+  bordo.className = "bordo";
+
+  const ripartisci = (quota: number) => {
+    divisione.style.setProperty("--prima", `${quota * 100}fr`);
+    divisione.style.setProperty("--seconda", `${(1 - quota) * 100}fr`);
+  };
+
+  // Il fuoco resta al terminale.
+  bordo.onmousedown = (evento) => evento.preventDefault();
+  bordo.onpointerdown = (evento) => {
+    if (evento.button === 0) bordo.setPointerCapture(evento.pointerId);
+  };
+  bordo.onpointermove = (evento) => {
+    if (!bordo.hasPointerCapture(evento.pointerId)) return;
+    const area = divisione.getBoundingClientRect();
+    const [posizione, totale] =
+      direzione === "riga"
+        ? [evento.clientX - area.x, area.width]
+        : [evento.clientY - area.y, area.height];
+    const minima = Math.min(MINIMO / totale, 0.5);
+    ripartisci(Math.min(Math.max(posizione / totale, minima), 1 - minima));
+  };
+  bordo.ondblclick = () => ripartisci(0.5);
+  return bordo;
 }
 
 function chiudi(pannello: HTMLElement): void {
@@ -104,8 +136,9 @@ function chiudi(pannello: HTMLElement): void {
   }
 
   const divisione = pannello.parentElement!;
-  pannello.remove();
-  const vicino = divisione.firstElementChild as HTMLElement;
+  const vicino = [...divisione.children].find(
+    (parte) => parte !== pannello && !parte.matches(".bordo"),
+  ) as HTMLElement;
   // Spostare un elemento nel DOM gli toglie il fuoco: va sempre ridato.
   divisione.replaceWith(vicino);
   if (pannello === attivo) {

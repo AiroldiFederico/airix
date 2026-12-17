@@ -14,3 +14,4 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Copia con `Ctrl+Shift+C` e incolla con `Ctrl+Shift+V`.
 - Pannelli: `Ctrl+Alt+R` divide a destra, `Ctrl+Alt+D` in basso, `Ctrl+Shift+W`
   chiude, `Alt+frecce` passa da uno all'altro.
+- Pannelli ridimensionabili trascinando il bordo; il doppio clic li riporta a metà.

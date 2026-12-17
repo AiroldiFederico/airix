@@ -12,21 +12,47 @@ body,
 }
 
 .divisione {
-  display: flex;
-  gap: 1px;
+  --parti: minmax(0, var(--prima)) 1px minmax(0, var(--seconda));
+  --prima: 1fr;
+  --seconda: 1fr;
+  display: grid;
   width: 100%;
   height: 100%;
-  background: #3c3c3c;
+}
+
+.divisione.riga {
+  grid-template: minmax(0, 1fr) / var(--parti);
 }
 
 .divisione.colonna {
-  flex-direction: column;
+  grid-template: var(--parti) / minmax(0, 1fr);
 }
 
-.divisione > * {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
+.bordo {
+  position: relative;
+  background: #3c3c3c;
+  touch-action: none;
+}
+
+/* Si vede una linea sottile, ma si afferra anche poco accanto. */
+.bordo::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 20;
+}
+
+.riga > .bordo {
+  cursor: col-resize;
+}
+
+.colonna > .bordo {
+  cursor: row-resize;
+}
+
+.bordo:hover,
+.bordo:active {
+  background: #3b8eea;
 }
 
 .pannello {

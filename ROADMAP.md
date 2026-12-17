@@ -13,7 +13,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Profili PowerShell e WSL
 - [x] Copia e incolla
 - [x] Pannelli divisibili
-- [ ] Pannelli ridimensionabili trascinando il bordo
+- [x] Pannelli ridimensionabili trascinando il bordo
 - [ ] Sessioni nella barra laterale
 - [ ] Scorciatoie in stile Tilix
 
