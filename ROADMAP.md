@@ -14,7 +14,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Copia e incolla
 - [x] Pannelli divisibili
 - [x] Pannelli ridimensionabili trascinando il bordo
-- [ ] Sessioni nella barra laterale
+- [x] Sessioni nella barra laterale
 - [ ] Scorciatoie in stile Tilix
 
 ## Fase 2: come Tilix (0.2)

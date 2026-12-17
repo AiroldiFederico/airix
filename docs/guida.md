@@ -2,7 +2,7 @@
 
 ## Scelta della shell
 
-Compare all'avvio e in ogni nuovo pannello. Senza WSL si apre subito PowerShell.
+Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si apre subito PowerShell.
 
 | Comando | Effetto |
 |---|---|
@@ -22,7 +22,21 @@ Compare all'avvio e in ogni nuovo pannello. Senza WSL si apre subito PowerShell.
 
 Il pannello attivo ha il bordo azzurro. Anche `exit` chiude il pannello; se la
 shell segnala un errore, il messaggio resta visibile finché si preme `Invio`.
-Chiudendo l'ultimo pannello si chiude la finestra.
+Chiudendo l'ultimo pannello si chiude la sessione.
+
+## Sessioni
+
+Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+T` | apre una nuova sessione |
+| `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
+| Clic sul nome nella barra | passa a quella sessione |
+| `F12` | mostra o nasconde la barra laterale |
+
+La barra compare da sola con la seconda sessione. Chiudendo l'ultima sessione si
+chiude la finestra.
 
 ## Testo
 

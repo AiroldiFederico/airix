@@ -1,4 +1,5 @@
 import "@xterm/xterm/css/xterm.css";
-import { avviaPannelli } from "./pannelli";
+import { ascoltaScorciatoie } from "./scorciatoie";
+import { Sessioni } from "./sessioni";
 
-avviaPannelli(document.querySelector<HTMLElement>("#app")!);
+ascoltaScorciatoie(new Sessioni(document.querySelector<HTMLElement>("#app")!));

@@ -11,6 +11,51 @@ body,
   overflow: hidden;
 }
 
+#app {
+  display: flex;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.barra {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 160px;
+  gap: 2px;
+  box-sizing: border-box;
+  padding: 6px;
+  overflow-y: auto;
+  border-right: 1px solid #3c3c3c;
+  background: #252525;
+}
+
+.barra button {
+  flex: none;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #a0a0a0;
+  font: 13px "Cascadia Mono", Consolas, monospace;
+  text-align: left;
+}
+
+.barra button:hover {
+  background: #2f2f2f;
+}
+
+.barra button[aria-current="true"] {
+  background: #3a3a3a;
+  color: #fff;
+}
+
+.sessione {
+  flex: 1;
+  min-width: 0;
+}
+
 .divisione {
   --parti: minmax(0, var(--prima)) 1px minmax(0, var(--seconda));
   --prima: 1fr;

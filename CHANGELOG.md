@@ -15,3 +15,6 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Pannelli: `Ctrl+Alt+R` divide a destra, `Ctrl+Alt+D` in basso, `Ctrl+Shift+W`
   chiude, `Alt+frecce` passa da uno all'altro.
 - Pannelli ridimensionabili trascinando il bordo; il doppio clic li riporta a metà.
+- Sessioni nella barra laterale: `Ctrl+Shift+T` ne apre una, `Ctrl+PagSu` e
+  `Ctrl+PagGiù` passano da una all'altra, `F12` mostra o nasconde la barra.
+- Guida ai comandi.

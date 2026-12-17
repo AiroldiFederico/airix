@@ -3,7 +3,7 @@
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
 
 > **Stato:** inizio sviluppo. Pannelli con PowerShell o WSL, divisibili e
-> ridimensionabili. Mancano le sessioni: vedi la [roadmap](ROADMAP.md).
+> ridimensionabili, raccolti in sessioni. Per il resto vedi la [roadmap](ROADMAP.md).
 
 ## Obiettivo
 
