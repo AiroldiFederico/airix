@@ -11,7 +11,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Un terminale PowerShell funzionante
 - [x] Ridimensionamento corretto
 - [x] Profili PowerShell e WSL
-- [ ] Copia e incolla
+- [x] Copia e incolla
 - [ ] Pannelli divisibili e ridimensionabili
 - [ ] Sessioni nella barra laterale
 - [ ] Scorciatoie in stile Tilix

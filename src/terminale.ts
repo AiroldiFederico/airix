@@ -57,6 +57,23 @@ export async function usaTerminale(
     if (!terminata) invia("scrivi_terminale", { dati });
     else if (dati === "\r") chiudi();
   });
+  // Ctrl+C resta alla shell, per interrompere i comandi.
+  terminale.attachCustomKeyEventHandler((evento) => {
+    if (!evento.ctrlKey || !evento.shiftKey || evento.altKey) return true;
+    switch (evento.code) {
+      case "KeyC":
+        evento.preventDefault();
+        if (evento.type === "keydown" && terminale.hasSelection()) {
+          navigator.clipboard.writeText(terminale.getSelection()).catch(console.error);
+        }
+        return false;
+      case "KeyV":
+        // Incolla il WebView: xterm.js riceve il testo e lo manda alla shell.
+        return false;
+      default:
+        return true;
+    }
+  });
   terminale.onResize(({ cols, rows }) =>
     invia("ridimensiona_terminale", { colonne: cols, righe: rows }),
   );

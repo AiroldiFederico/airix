@@ -11,3 +11,4 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Controlli automatici su GitHub Actions: interfaccia, formattazione e clippy.
 - Un terminale PowerShell che riempie la finestra e ne segue le dimensioni.
 - Scelta della shell all'avvio: PowerShell o una distribuzione WSL.
+- Copia con `Ctrl+Shift+C` e incolla con `Ctrl+Shift+V`.
