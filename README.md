@@ -10,6 +10,10 @@ Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/t
 Portare su Windows il modo di lavorare di Tilix: pannelli affiancati, sessioni
 nella barra laterale, input sincronizzato e layout salvati, con PowerShell e WSL.
 
+## Uso
+
+Scorciatoie e comandi sono nella [guida](docs/guida.md).
+
 ## Tecnologie
 
 - **Rust** e **Tauri 2** per l'applicazione
