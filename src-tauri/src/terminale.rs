@@ -7,9 +7,11 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::Mutex;
 use std::thread;
 
-use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
+use portable_pty::{native_pty_system, MasterPty, PtySize};
 use tauri::ipc::{Channel, InvokeResponseBody};
 use tauri::{AppHandle, Manager, State};
+
+use crate::profili::Profilo;
 
 struct Terminale {
     master: Box<dyn MasterPty + Send>,
@@ -31,16 +33,16 @@ fn dimensione(colonne: u16, righe: u16) -> PtySize {
     }
 }
 
-/// Avvia PowerShell e restituisce l'id del terminale. I byte prodotti arrivano
-/// su `output`; `fine` riceve un messaggio quando la shell termina.
+/// Avvia la shell del profilo e restituisce l'id del terminale. I byte prodotti
+/// arrivano su `output`; un blocco vuoto segnala che la shell è terminata.
 #[tauri::command]
 pub fn apri_terminale(
     app: AppHandle,
     terminali: State<Terminali>,
+    profilo: Profilo,
     colonne: u16,
     righe: u16,
     output: Channel<InvokeResponseBody>,
-    fine: Channel<()>,
 ) -> Result<u32, String> {
     let pty = native_pty_system()
         .openpty(dimensione(colonne, righe))
@@ -48,11 +50,7 @@ pub fn apri_terminale(
     let mut lettore = pty.master.try_clone_reader().map_err(|e| e.to_string())?;
     let mut scrittore = pty.master.take_writer().map_err(|e| e.to_string())?;
 
-    let mut comando = CommandBuilder::new("powershell.exe");
-    comando.arg("-NoLogo");
-    if let Ok(cartella) = app.path().home_dir() {
-        comando.cwd(cartella);
-    }
+    let comando = profilo.comando(app.path().home_dir().ok().as_deref());
     let mut shell = pty
         .slave
         .spawn_command(comando)
@@ -86,7 +84,7 @@ pub fn apri_terminale(
                 break;
             }
         }
-        let _ = fine.send(());
+        let _ = output.send(InvokeResponseBody::Raw(Vec::new()));
     });
 
     // ConPTY non chiude l'output quando la shell termina: lo fa solo quando si

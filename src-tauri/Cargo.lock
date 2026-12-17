@@ -22,8 +22,10 @@ name = "airix"
 version = "0.0.1"
 dependencies = [
  "portable-pty",
+ "serde",
  "tauri",
  "tauri-build",
+ "winreg 0.56.0",
 ]
 
 [[package]]

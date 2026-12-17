@@ -15,3 +15,31 @@ body {
   box-sizing: border-box;
   padding: 6px;
 }
+
+.profili {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 260px;
+  height: 100%;
+  margin: auto;
+}
+
+.profili button {
+  padding: 10px 14px;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  background: #2a2a2a;
+  color: #d4d4d4;
+  font: 14px "Cascadia Mono", Consolas, monospace;
+  text-align: left;
+}
+
+.profili button:hover {
+  background: #333;
+}
+
+.profili button:focus {
+  outline: 2px solid #3b8eea;
+}

@@ -1,0 +1,44 @@
+import { invoke } from "@tauri-apps/api/core";
+
+/** Una shell che si può aprire. Corrisponde a `Profilo` in profili.rs. */
+export type Profilo =
+  | { tipo: "powershell" }
+  | { tipo: "wsl"; distribuzione: string };
+
+export const elencaProfili = () => invoke<Profilo[]>("elenca_profili");
+
+const nome = (profilo: Profilo) =>
+  profilo.tipo === "wsl" ? profilo.distribuzione : "PowerShell";
+
+/** Mostra l'elenco dei profili e restituisce quello scelto. */
+export function scegliProfilo(
+  contenitore: HTMLElement,
+  profili: Profilo[],
+): Promise<Profilo> {
+  return new Promise((scelto) => {
+    const menu = document.createElement("div");
+    menu.className = "profili";
+
+    const pulsanti = profili.map((profilo) => {
+      const pulsante = document.createElement("button");
+      pulsante.textContent = nome(profilo);
+      pulsante.onclick = () => {
+        menu.remove();
+        scelto(profilo);
+      };
+      return pulsante;
+    });
+
+    menu.onkeydown = (evento) => {
+      const passo = { ArrowDown: 1, ArrowUp: -1 }[evento.key];
+      if (!passo) return;
+      evento.preventDefault();
+      const attuale = pulsanti.indexOf(document.activeElement as HTMLButtonElement);
+      pulsanti.at((attuale + passo) % pulsanti.length)?.focus();
+    };
+
+    menu.append(...pulsanti);
+    contenitore.append(menu);
+    pulsanti[0]?.focus();
+  });
+}

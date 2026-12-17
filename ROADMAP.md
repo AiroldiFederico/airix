@@ -10,7 +10,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 ## Fase 1: usabile (0.1)
 - [x] Un terminale PowerShell funzionante
 - [x] Ridimensionamento corretto
-- [ ] Profili PowerShell e WSL
+- [x] Profili PowerShell e WSL
 - [ ] Copia e incolla
 - [ ] Pannelli divisibili e ridimensionabili
 - [ ] Sessioni nella barra laterale

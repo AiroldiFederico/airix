@@ -1,12 +1,14 @@
 // Evita la finestra di console aggiuntiva nella versione finale.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod profili;
 mod terminale;
 
 fn main() {
     tauri::Builder::default()
         .manage(terminale::Terminali::default())
         .invoke_handler(tauri::generate_handler![
+            profili::elenca_profili,
             terminale::apri_terminale,
             terminale::scrivi_terminale,
             terminale::ridimensiona_terminale,
