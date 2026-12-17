@@ -5,7 +5,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 ## Fase 0: fondamenta
 - [x] Nome, licenza, documentazione iniziale
 - [x] Scheletro Tauri che si compila e apre una finestra
-- [ ] Controlli automatici su GitHub Actions
+- [x] Controlli automatici su GitHub Actions
 
 ## Fase 1: usabile (0.1)
 - [ ] Un terminale PowerShell funzionante
