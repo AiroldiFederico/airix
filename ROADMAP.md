@@ -15,7 +15,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Pannelli divisibili
 - [x] Pannelli ridimensionabili trascinando il bordo
 - [x] Sessioni nella barra laterale
-- [ ] Scorciatoie in stile Tilix
+- [x] Scorciatoie in stile Tilix
 
 ## Fase 2: come Tilix (0.2)
 - [ ] Input sincronizzato

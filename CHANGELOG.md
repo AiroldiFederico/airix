@@ -5,6 +5,10 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [0.1.0] - 2026-12-18
+
+Prima versione usabile: fine della fase 1 della roadmap.
+
 ### Aggiunto
 - Documentazione iniziale, roadmap e licenza.
 - Scheletro dell'app Tauri: si apre una finestra che mostra la versione.
