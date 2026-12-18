@@ -45,7 +45,17 @@ chiude la finestra.
 | `Ctrl+Shift+C` | copia il testo selezionato |
 | `Ctrl+Shift+V` | incolla |
 | `Ctrl+C` | interrompe il comando in corso |
+| Clic destro | menu con Copia e Incolla |
 | Rotella del mouse | scorre lo storico |
 
 > Incollando più righe in PowerShell, ogni riga seguita da un a capo viene
 > eseguita subito.
+
+## Problemi noti
+
+- In Ubuntu, se il prompt è più largo del pannello e va a capo, stringendo e poi
+  riallargando il pannello bash ridisegna il prompt nel punto sbagliato: compare
+  doppio, oppure copre e cancella la riga sopra. Lo affronteremo con
+  l'integrazione con la shell (fase 3 della roadmap).
+- Il testo già scritto in colonne, come l'output di `ls`, non si ridistribuisce
+  allargando il pannello: le colonne le decide il programma quando parte.

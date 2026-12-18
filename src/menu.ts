@@ -1,0 +1,56 @@
+export interface Voce {
+  nome: string;
+  attiva: boolean;
+  azione: () => void;
+}
+
+let aperto: (() => void) | undefined;
+
+/** Mostra un menu nel punto indicato; si chiude con un clic o con Esc. */
+export function mostraMenu(x: number, y: number, voci: Voce[]): void {
+  aperto?.();
+  const menu = document.createElement("div");
+  menu.className = "menu";
+  menu.role = "menu";
+
+  for (const { nome, attiva, azione } of voci) {
+    const pulsante = document.createElement("button");
+    pulsante.textContent = nome;
+    pulsante.disabled = !attiva;
+    pulsante.role = "menuitem";
+    pulsante.onclick = () => {
+      chiudi();
+      azione();
+    };
+    menu.append(pulsante);
+  }
+  // Il fuoco resta al terminale.
+  menu.onmousedown = (evento) => evento.preventDefault();
+  document.body.append(menu);
+
+  // Dentro la finestra anche vicino ai bordi.
+  const { width, height } = menu.getBoundingClientRect();
+  menu.style.left = `${Math.min(x, innerWidth - width)}px`;
+  menu.style.top = `${Math.min(y, innerHeight - height)}px`;
+
+  const fuori = (evento: Event) => {
+    if (!menu.contains(evento.target as Node)) chiudi();
+  };
+  const esc = (evento: KeyboardEvent) => {
+    if (evento.key !== "Escape") return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    chiudi();
+  };
+  function chiudi() {
+    menu.remove();
+    removeEventListener("pointerdown", fuori, true);
+    removeEventListener("keydown", esc, true);
+    removeEventListener("blur", chiudi);
+    aperto = undefined;
+  }
+  addEventListener("pointerdown", fuori, true);
+  addEventListener("keydown", esc, true);
+  addEventListener("blur", chiudi);
+  aperto = chiudi;
+}

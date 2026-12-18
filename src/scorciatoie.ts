@@ -15,6 +15,10 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
 };
 
 export function ascoltaScorciatoie(sessioni: Sessioni): void {
+  // Il menu del WebView offre anche "Aggiorna", che chiuderebbe tutti i
+  // terminali: al suo posto c'è quello dei pannelli.
+  window.addEventListener("contextmenu", (evento) => evento.preventDefault());
+
   // In cattura, così le scorciatoie non arrivano anche alla shell.
   window.addEventListener(
     "keydown",
@@ -22,7 +26,13 @@ export function ascoltaScorciatoie(sessioni: Sessioni): void {
       // Con AltGr si scrivono caratteri, anche se Windows lo vede come Ctrl+Alt.
       if (evento.getModifierState("AltGraph")) return;
       const azione = AZIONI[combinazione(evento)];
-      if (!azione) return;
+      if (!azione) {
+        // Fuori dal terminale i tasti del WebView (F5, Ctrl+R, Ctrl+P...) non
+        // servono, e alcuni ricaricherebbero la pagina chiudendo le shell.
+        if (!terminale(evento) && (evento.ctrlKey || /^F\d+$/.test(evento.key)))
+          evento.preventDefault();
+        return;
+      }
       evento.preventDefault();
       evento.stopPropagation();
       if (!evento.repeat) azione(sessioni);
@@ -40,3 +50,7 @@ const combinazione = (evento: KeyboardEvent) =>
   ]
     .filter(Boolean)
     .join("+");
+
+/** Vero se il tasto è diretto a un terminale, che lo gestisce da sé. */
+const terminale = (evento: KeyboardEvent) =>
+  (evento.target as Element).matches?.(".xterm-helper-textarea") ?? false;

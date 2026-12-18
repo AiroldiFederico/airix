@@ -160,3 +160,35 @@ body,
 .profili button:focus {
   outline: 2px solid #3b8eea;
 }
+
+.menu {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 140px;
+  padding: 4px;
+  border: 1px solid #454545;
+  border-radius: 6px;
+  background: #2a2a2a;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+}
+
+.menu button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #d4d4d4;
+  font: 13px "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+.menu button:hover:enabled {
+  background: #3b8eea;
+  color: #fff;
+}
+
+.menu button:disabled {
+  color: #6a6a6a;
+}

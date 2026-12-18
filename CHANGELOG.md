@@ -19,3 +19,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   `Ctrl+PagGiù` passano da una all'altra, `F12` mostra o nasconde la barra.
 - Guida ai comandi.
 - Logo e icona dell'app.
+- Menu del clic destro con Copia e Incolla, al posto di quello del browser.
+
+### Corretto
+- F5 e Ctrl+R fuori dal terminale non ricaricano più la finestra, che chiudeva
+  tutte le shell.

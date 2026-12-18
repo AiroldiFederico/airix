@@ -1,6 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
+import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
 
 /**
@@ -61,6 +62,21 @@ export async function usaTerminale(
     if (!terminata) invia("scrivi_terminale", { dati });
     else if (dati === "\r") chiudi();
   });
+  const copia = () =>
+    navigator.clipboard.writeText(terminale.getSelection()).catch(console.error);
+  const incolla = async () => terminale.paste(await navigator.clipboard.readText());
+
+  contenitore.addEventListener("contextmenu", (evento) =>
+    mostraMenu(evento.clientX, evento.clientY, [
+      { nome: "Copia", attiva: terminale.hasSelection(), azione: copia },
+      {
+        nome: "Incolla",
+        attiva: !terminata,
+        azione: () => incolla().catch(console.error),
+      },
+    ]),
+  );
+
   // Ctrl+C resta alla shell, per interrompere i comandi.
   terminale.attachCustomKeyEventHandler((evento) => {
     if (!evento.ctrlKey || !evento.shiftKey || evento.altKey) return true;
@@ -68,7 +84,7 @@ export async function usaTerminale(
       case "KeyC":
         evento.preventDefault();
         if (evento.type === "keydown" && terminale.hasSelection()) {
-          navigator.clipboard.writeText(terminale.getSelection()).catch(console.error);
+          copia();
         }
         return false;
       case "KeyV":
