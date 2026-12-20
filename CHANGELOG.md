@@ -11,6 +11,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   scorrerli.
 - Input sincronizzato con `Ctrl+Alt+S` o dal menu del clic destro: ciò che si
   scrive in un pannello arriva a tutti quelli della sessione.
+- Temi: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro, da
+  scegliere con il clic destro → Tema…; la scelta resta alle aperture successive.
 
 ## [0.1.0] - 2026-12-18
 

@@ -1,14 +1,23 @@
 import { SearchAddon, type ISearchOptions } from "@xterm/addon-search";
 import type { Terminal } from "@xterm/xterm";
+import { temaCorrente } from "./temi";
 
-const OPZIONI: ISearchOptions = {
-  decorations: {
-    matchBackground: "#5a4a1e",
-    matchOverviewRuler: "#a08040",
-    activeMatchBackground: "#b07a1a",
-    activeMatchColorOverviewRuler: "#f0b040",
-  },
-};
+/** Evidenziazione dei risultati: scura sui temi scuri, chiara su quelli chiari. */
+const opzioni = (): ISearchOptions => ({
+  decorations: temaCorrente().scuro
+    ? {
+        matchBackground: "#5a4a1e",
+        matchOverviewRuler: "#a08040",
+        activeMatchBackground: "#b07a1a",
+        activeMatchColorOverviewRuler: "#f0b040",
+      }
+    : {
+        matchBackground: "#fff0b3",
+        matchOverviewRuler: "#d0a000",
+        activeMatchBackground: "#ffc94d",
+        activeMatchColorOverviewRuler: "#b07a00",
+      },
+});
 
 /**
  * Barra di ricerca nello storico di un terminale, in alto a destra nel
@@ -101,7 +110,7 @@ export class Ricerca {
       this.conteggio.textContent = "";
       return;
     }
-    if (verso < 0) this.cerca.findPrevious(testo, OPZIONI);
-    else this.cerca.findNext(testo, OPZIONI);
+    if (verso < 0) this.cerca.findPrevious(testo, opzioni());
+    else this.cerca.findNext(testo, opzioni());
   }
 }

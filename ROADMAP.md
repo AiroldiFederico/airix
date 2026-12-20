@@ -22,7 +22,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [ ] Layout salvati
 - [ ] Trascinamento dei pannelli
 - [x] Ricerca nello storico
-- [ ] Temi
+- [x] Temi
 - [ ] Finestra a tendina (Quake)
 
 ## Fase 3: rifiniture (1.0)

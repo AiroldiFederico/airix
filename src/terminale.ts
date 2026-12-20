@@ -5,6 +5,19 @@ import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
 import { Ricerca } from "./ricerca";
 import type { Sincronia } from "./sincronia";
+import { TEMI, osservaTema, scegliTema, temaCorrente } from "./temi";
+
+/** L'elenco dei temi, con il segno su quello in uso. */
+const mostraTemi = (x: number, y: number) =>
+  mostraMenu(
+    x,
+    y,
+    TEMI.map((tema) => ({
+      nome: `${tema === temaCorrente() ? "✓ " : "\u2003"}${tema.nome}`,
+      attiva: true,
+      azione: () => scegliTema(tema),
+    })),
+  );
 
 /**
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
@@ -22,7 +35,7 @@ export async function usaTerminale(
     fontFamily: '"Cascadia Mono", Consolas, monospace',
     fontSize: 14,
     cursorBlink: true,
-    theme: { background: "#1e1e1e", foreground: "#d4d4d4" },
+    theme: temaCorrente().terminale,
     // La prima build di Windows 11: basta per far riadattare le righe lunghe.
     windowsPty: { backend: "conpty", buildNumber: 22000 },
     // Serve alla ricerca per evidenziare i risultati.
@@ -33,6 +46,7 @@ export async function usaTerminale(
   terminale.open(contenitore);
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
+  const ignoraTema = osservaTema((tema) => (terminale.options.theme = tema.terminale));
 
   let chiudi!: () => void;
   const chiuso = new Promise<void>((risolvi) => (chiudi = risolvi));
@@ -109,6 +123,11 @@ export async function usaTerminale(
       },
       { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
       {
+        nome: "Tema…",
+        attiva: true,
+        azione: () => mostraTemi(evento.clientX, evento.clientY),
+      },
+      {
         nome: `${sincronia.accesa ? "✓ " : ""}Input sincronizzato`,
         attiva: true,
         azione: () => sincronia.alterna(),
@@ -152,6 +171,7 @@ export async function usaTerminale(
   await chiuso;
   output.onmessage = () => {};
   disiscrivi();
+  ignoraTema();
   invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();

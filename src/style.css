@@ -1,6 +1,6 @@
 :root {
-  color-scheme: dark;
-  background: #1e1e1e;
+  --evidenza: color-mix(in srgb, var(--testo) 10%, var(--superficie));
+  background: var(--sfondo);
 }
 
 html,
@@ -27,8 +27,8 @@ body,
   box-sizing: border-box;
   padding: 6px;
   overflow-y: auto;
-  border-right: 1px solid #3c3c3c;
-  background: #252525;
+  border-right: 1px solid var(--linea);
+  background: var(--superficie);
 }
 
 .barra button {
@@ -37,18 +37,18 @@ body,
   border: 0;
   border-radius: 4px;
   background: none;
-  color: #a0a0a0;
+  color: var(--tenue);
   font: 13px "Cascadia Mono", Consolas, monospace;
   text-align: left;
 }
 
 .barra button:hover {
-  background: #2f2f2f;
+  background: var(--evidenza);
 }
 
 .barra button[aria-current="true"] {
-  background: #3a3a3a;
-  color: #fff;
+  background: color-mix(in srgb, var(--testo) 18%, var(--superficie));
+  color: var(--testo);
 }
 
 .sessione {
@@ -75,7 +75,7 @@ body,
 
 .bordo {
   position: relative;
-  background: #3c3c3c;
+  background: var(--linea);
   touch-action: none;
 }
 
@@ -97,7 +97,7 @@ body,
 
 .bordo:hover,
 .bordo:active {
-  background: #3b8eea;
+  background: var(--accento);
 }
 
 .pannello {
@@ -106,7 +106,7 @@ body,
   height: 100%;
   overflow: hidden;
   outline: none;
-  background: #1e1e1e;
+  background: var(--sfondo);
 }
 
 /* Il pannello attivo si distingue solo se ce n'è più di uno. */
@@ -115,7 +115,7 @@ body,
   position: absolute;
   inset: 0;
   z-index: 10;
-  border: 1px solid #3b8eea;
+  border: 1px solid var(--accento);
   pointer-events: none;
 }
 
@@ -145,20 +145,20 @@ body,
 
 .profili button {
   padding: 10px 14px;
-  border: 1px solid #3c3c3c;
+  border: 1px solid var(--linea);
   border-radius: 6px;
-  background: #2a2a2a;
-  color: #d4d4d4;
+  background: var(--superficie);
+  color: var(--testo);
   font: 14px "Cascadia Mono", Consolas, monospace;
   text-align: left;
 }
 
 .profili button:hover {
-  background: #333;
+  background: var(--evidenza);
 }
 
 .profili button:focus {
-  outline: 2px solid #3b8eea;
+  outline: 2px solid var(--accento);
 }
 
 .menu {
@@ -168,9 +168,9 @@ body,
   flex-direction: column;
   min-width: 140px;
   padding: 4px;
-  border: 1px solid #454545;
+  border: 1px solid var(--linea);
   border-radius: 6px;
-  background: #2a2a2a;
+  background: var(--superficie);
   box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
 }
 
@@ -179,18 +179,18 @@ body,
   border: 0;
   border-radius: 4px;
   background: none;
-  color: #d4d4d4;
+  color: var(--testo);
   font: 13px "Segoe UI", sans-serif;
   text-align: left;
 }
 
 .menu button:hover:enabled {
-  background: #3b8eea;
+  background: var(--accento);
   color: #fff;
 }
 
 .menu button:disabled {
-  color: #6a6a6a;
+  color: color-mix(in srgb, var(--tenue) 55%, var(--superficie));
 }
 
 .ricerca {
@@ -202,9 +202,9 @@ body,
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 1px solid #454545;
+  border: 1px solid var(--linea);
   border-radius: 6px;
-  background: #2a2a2a;
+  background: var(--superficie);
   box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
   font: 13px "Segoe UI", sans-serif;
 }
@@ -212,22 +212,22 @@ body,
 .ricerca input {
   width: 180px;
   padding: 4px 6px;
-  border: 1px solid #3c3c3c;
+  border: 1px solid var(--linea);
   border-radius: 4px;
   outline: none;
-  background: #1e1e1e;
-  color: #d4d4d4;
+  background: var(--sfondo);
+  color: var(--testo);
   font: 13px "Cascadia Mono", Consolas, monospace;
 }
 
 .ricerca input:focus {
-  border-color: #3b8eea;
+  border-color: var(--accento);
 }
 
 .ricerca .conteggio {
   min-width: 64px;
   padding: 0 6px;
-  color: #a0a0a0;
+  color: var(--tenue);
   text-align: center;
 }
 
@@ -237,11 +237,11 @@ body,
   border: 0;
   border-radius: 4px;
   background: none;
-  color: #d4d4d4;
+  color: var(--testo);
 }
 
 .ricerca button:hover {
-  background: #3a3a3a;
+  background: var(--evidenza);
 }
 
 /* Input sincronizzato: tutti i pannelli della sessione ricevono i tasti. */
@@ -250,7 +250,7 @@ body,
   position: absolute;
   inset: 0;
   z-index: 10;
-  border: 1px solid #d7a03a;
+  border: 1px solid var(--sincronia);
   pointer-events: none;
 }
 
@@ -260,5 +260,5 @@ body,
 
 .barra button.sincronizzata::after {
   content: " ⇄";
-  color: #d7a03a;
+  color: var(--sincronia);
 }

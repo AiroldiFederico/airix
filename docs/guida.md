@@ -75,6 +75,12 @@ del testo selezionato, la barra si apre già pronta a cercarlo.
 > Incollando più righe in PowerShell, ogni riga seguita da un a capo viene
 > eseguita subito.
 
+## Temi
+
+Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quello in
+uso: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro. Il tema vale
+per tutti i pannelli e le sessioni, cambia subito e resta alle prossime aperture.
+
 ## Problemi noti
 
 - In Ubuntu, se il prompt è più largo del pannello e va a capo, stringendo e poi
