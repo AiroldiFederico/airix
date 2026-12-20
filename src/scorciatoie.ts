@@ -29,7 +29,11 @@ export function ascoltaScorciatoie(sessioni: Sessioni): void {
       if (!azione) {
         // Fuori dal terminale i tasti del WebView (F5, Ctrl+R, Ctrl+P...) non
         // servono, e alcuni ricaricherebbero la pagina chiudendo le shell.
-        if (!terminale(evento) && (evento.ctrlKey || /^F\d+$/.test(evento.key)))
+        if (
+          !terminale(evento) &&
+          !modificaTesto(evento) &&
+          (evento.ctrlKey || /^F\d+$/.test(evento.key))
+        )
           evento.preventDefault();
         return;
       }
@@ -54,3 +58,12 @@ const combinazione = (evento: KeyboardEvent) =>
 /** Vero se il tasto è diretto a un terminale, che lo gestisce da sé. */
 const terminale = (evento: KeyboardEvent) =>
   (evento.target as Element).matches?.(".xterm-helper-textarea") ?? false;
+
+/** Tasti con cui si modifica il testo di un campo, come quello di ricerca. */
+const TASTI_DI_MODIFICA = /^(Key[ACVXYZ]|Backspace|Delete|Arrow(Left|Right)|Home|End)$/;
+
+/** Vero se il tasto modifica il testo di un campo, che lo gestisce da sé. */
+const modificaTesto = (evento: KeyboardEvent) =>
+  ((evento.target as Element).matches?.("input") ?? false) &&
+  !evento.altKey &&
+  TASTI_DI_MODIFICA.test(evento.code);

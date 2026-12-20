@@ -3,6 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
+import { Ricerca } from "./ricerca";
 
 /**
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
@@ -21,11 +22,14 @@ export async function usaTerminale(
     theme: { background: "#1e1e1e", foreground: "#d4d4d4" },
     // La prima build di Windows 11: basta per far riadattare le righe lunghe.
     windowsPty: { backend: "conpty", buildNumber: 22000 },
+    // Serve alla ricerca per evidenziare i risultati.
+    allowProposedApi: true,
   });
   const adatta = new FitAddon();
   terminale.loadAddon(adatta);
   terminale.open(contenitore);
   adatta.fit();
+  const ricerca = new Ricerca(contenitore, terminale);
 
   let chiudi!: () => void;
   const chiuso = new Promise<void>((risolvi) => (chiudi = risolvi));
@@ -74,6 +78,7 @@ export async function usaTerminale(
         attiva: !terminata,
         azione: () => incolla().catch(console.error),
       },
+      { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
     ]),
   );
 
@@ -89,6 +94,10 @@ export async function usaTerminale(
         return false;
       case "KeyV":
         // Incolla il WebView: xterm.js riceve il testo e lo manda alla shell.
+        return false;
+      case "KeyF":
+        evento.preventDefault();
+        if (evento.type === "keydown") ricerca.apri();
         return false;
       default:
         return true;

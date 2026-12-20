@@ -192,3 +192,54 @@ body,
 .menu button:disabled {
   color: #6a6a6a;
 }
+
+.ricerca {
+  position: absolute;
+  top: 6px;
+  right: 18px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #454545;
+  border-radius: 6px;
+  background: #2a2a2a;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  font: 13px "Segoe UI", sans-serif;
+}
+
+.ricerca input {
+  width: 180px;
+  padding: 4px 6px;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  outline: none;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font: 13px "Cascadia Mono", Consolas, monospace;
+}
+
+.ricerca input:focus {
+  border-color: #3b8eea;
+}
+
+.ricerca .conteggio {
+  min-width: 64px;
+  padding: 0 6px;
+  color: #a0a0a0;
+  text-align: center;
+}
+
+.ricerca button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #d4d4d4;
+}
+
+.ricerca button:hover {
+  background: #3a3a3a;
+}

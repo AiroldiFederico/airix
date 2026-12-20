@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Ricerca nello storico del pannello con `Ctrl+Shift+F` o dal menu del clic
+  destro: risultati evidenziati, contatore, `Invio` e `Maiusc+Invio` per
+  scorrerli.
+
 ## [0.1.0] - 2026-12-18
 
 Prima versione usabile: fine della fase 1 della roadmap.

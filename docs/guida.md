@@ -48,6 +48,19 @@ chiude la finestra.
 | Clic destro | menu con Copia e Incolla |
 | Rotella del mouse | scorre lo storico |
 
+## Ricerca nello storico
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+F` o clic destro → Cerca | apre la barra di ricerca del pannello |
+| `Invio` | risultato precedente, più in alto |
+| `Maiusc+Invio` | risultato successivo, più in basso |
+| `Esc` | chiude la barra e torna al terminale |
+
+La ricerca non distingue maiuscole e minuscole e parte dal fondo dello storico.
+Tutti i risultati sono evidenziati e il contatore dice a quale si è arrivati. Con
+del testo selezionato, la barra si apre già pronta a cercarlo.
+
 > Incollando più righe in PowerShell, ogni riga seguita da un a capo viene
 > eseguita subito.
 

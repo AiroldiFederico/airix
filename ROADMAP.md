@@ -21,7 +21,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [ ] Input sincronizzato
 - [ ] Layout salvati
 - [ ] Trascinamento dei pannelli
-- [ ] Ricerca nello storico
+- [x] Ricerca nello storico
 - [ ] Temi
 - [ ] Finestra a tendina (Quake)
 
