@@ -18,7 +18,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Scorciatoie in stile Tilix
 
 ## Fase 2: come Tilix (0.2)
-- [ ] Input sincronizzato
+- [x] Input sincronizzato
 - [ ] Layout salvati
 - [ ] Trascinamento dei pannelli
 - [x] Ricerca nello storico

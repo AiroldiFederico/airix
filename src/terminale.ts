@@ -4,15 +4,18 @@ import { Terminal } from "@xterm/xterm";
 import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
 import { Ricerca } from "./ricerca";
+import type { Sincronia } from "./sincronia";
 
 /**
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
  * quando la shell esce senza errori o quando `fermo` scatta. Se invece la shell
- * segnala un errore aspetta Invio, così resta il tempo di leggere.
+ * segnala un errore aspetta Invio, così resta il tempo di leggere. Ciò che si
+ * scrive passa per `sincronia`, che può mandarlo anche agli altri pannelli.
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
   profilo: Profilo,
+  sincronia: Sincronia,
   fermo: AbortSignal,
 ): Promise<void> {
   const terminale = new Terminal({
@@ -62,13 +65,39 @@ export async function usaTerminale(
       .then(async () => invoke(comando, { id: await id, ...argomenti }))
       .catch(console.error);
   };
-  terminale.onData((dati) => {
+  const scrivi = (dati: string) => {
     if (!terminata) invia("scrivi_terminale", { dati });
-    else if (dati === "\r") chiudi();
+  };
+  const disiscrivi = sincronia.iscrivi(scrivi);
+
+  // Solo tasti e incolla vanno agli altri pannelli: clic del mouse e risposte
+  // del terminale alle domande della shell restano a questa shell.
+  let dallaTastiera = false;
+  let togli: number | undefined;
+  const segna = () => {
+    dallaTastiera = true;
+    // xterm.js produce i dati mentre gestisce l'evento, dopo questo ascoltatore:
+    // il segno si toglie al giro successivo. Non con un microtask, che il
+    // browser esegue appena finito questo ascoltatore, prima di xterm.js.
+    clearTimeout(togli);
+    togli = setTimeout(() => (dallaTastiera = false));
+  };
+  for (const tipo of ["keydown", "keypress", "input", "compositionend", "paste"])
+    contenitore.addEventListener(tipo, segna, true);
+
+  terminale.onData((dati) => {
+    if (terminata) {
+      if (dati === "\r") chiudi();
+    } else if (dallaTastiera) sincronia.invia(dati, scrivi);
+    else scrivi(dati);
   });
   const copia = () =>
     navigator.clipboard.writeText(terminale.getSelection()).catch(console.error);
-  const incolla = async () => terminale.paste(await navigator.clipboard.readText());
+  const incolla = async () => {
+    const testo = await navigator.clipboard.readText();
+    segna();
+    terminale.paste(testo);
+  };
 
   contenitore.addEventListener("contextmenu", (evento) =>
     mostraMenu(evento.clientX, evento.clientY, [
@@ -79,6 +108,11 @@ export async function usaTerminale(
         azione: () => incolla().catch(console.error),
       },
       { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
+      {
+        nome: `${sincronia.accesa ? "✓ " : ""}Input sincronizzato`,
+        attiva: true,
+        azione: () => sincronia.alterna(),
+      },
     ]),
   );
 
@@ -117,6 +151,7 @@ export async function usaTerminale(
 
   await chiuso;
   output.onmessage = () => {};
+  disiscrivi();
   invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();

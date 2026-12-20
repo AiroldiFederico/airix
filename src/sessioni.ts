@@ -43,6 +43,12 @@ export class Sessioni {
       pannelli: new Pannelli(area, () => this.elimina(sessione)),
     };
     voce.onclick = () => this.mostra(sessione);
+    // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
+    sessione.pannelli.sincronia.osserva((accesa) => {
+      area.classList.toggle("sincronizzata", accesa);
+      voce.classList.toggle("sincronizzata", accesa);
+      voce.title = accesa ? "Input sincronizzato" : "";
+    });
     this.aperte.push(sessione);
     // Con la seconda sessione la barra diventa utile.
     if (this.aperte.length === 2) this.barra.hidden = false;

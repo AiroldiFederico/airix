@@ -9,6 +9,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Ricerca nello storico del pannello con `Ctrl+Shift+F` o dal menu del clic
   destro: risultati evidenziati, contatore, `Invio` e `Maiusc+Invio` per
   scorrerli.
+- Input sincronizzato con `Ctrl+Alt+S` o dal menu del clic destro: ciò che si
+  scrive in un pannello arriva a tutti quelli della sessione.
 
 ## [0.1.0] - 2026-12-18
 

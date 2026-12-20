@@ -1,4 +1,5 @@
 import { elencaProfili, scegliProfilo } from "./profili";
+import { Sincronia } from "./sincronia";
 import { usaTerminale } from "./terminale";
 
 type Direzione = "riga" | "colonna";
@@ -15,6 +16,7 @@ export class Pannelli {
   /** Per ogni pannello aperto, ciò che ne ferma il terminale. */
   private readonly aperti = new Map<HTMLElement, AbortController>();
   private attivo: HTMLElement;
+  readonly sincronia = new Sincronia();
 
   /** Riempie `radice` con un primo pannello; `alTermine` segue l'ultimo. */
   constructor(
@@ -93,7 +95,7 @@ export class Pannelli {
 
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);
-    riempi(pannello, fermo.signal)
+    riempi(pannello, this.sincronia, fermo.signal)
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;
@@ -101,12 +103,16 @@ export class Pannelli {
 }
 
 /** Fa scegliere la shell e la usa finché non termina. */
-async function riempi(pannello: HTMLElement, fermo: AbortSignal): Promise<void> {
+async function riempi(
+  pannello: HTMLElement,
+  sincronia: Sincronia,
+  fermo: AbortSignal,
+): Promise<void> {
   const profili = await elencaProfili();
   // Senza WSL c'è solo PowerShell: inutile chiedere.
   const profilo =
     profili.length > 1 ? await scegliProfilo(pannello, profili) : profili[0];
-  if (!fermo.aborted) await usaTerminale(pannello, profilo, fermo);
+  if (!fermo.aborted) await usaTerminale(pannello, profilo, sincronia, fermo);
 }
 
 /** Il bordo si trascina per ridimensionare; il doppio clic torna a metà. */

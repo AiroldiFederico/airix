@@ -4,6 +4,7 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+Alt+KeyR": ({ pannelli }) => pannelli.dividi("riga"),
   "Ctrl+Alt+KeyD": ({ pannelli }) => pannelli.dividi("colonna"),
   "Ctrl+Shift+KeyW": ({ pannelli }) => pannelli.chiudi(),
+  "Ctrl+Alt+KeyS": ({ pannelli }) => pannelli.sincronia.alterna(),
   "Alt+ArrowLeft": ({ pannelli }) => pannelli.spostati(-1, 0),
   "Alt+ArrowRight": ({ pannelli }) => pannelli.spostati(1, 0),
   "Alt+ArrowUp": ({ pannelli }) => pannelli.spostati(0, -1),

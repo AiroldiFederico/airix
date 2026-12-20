@@ -243,3 +243,22 @@ body,
 .ricerca button:hover {
   background: #3a3a3a;
 }
+
+/* Input sincronizzato: tutti i pannelli della sessione ricevono i tasti. */
+.sessione.sincronizzata .pannello::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 1px solid #d7a03a;
+  pointer-events: none;
+}
+
+.sessione.sincronizzata .pannello:focus-within::after {
+  border-width: 2px;
+}
+
+.barra button.sincronizzata::after {
+  content: " ⇄";
+  color: #d7a03a;
+}

@@ -35,6 +35,17 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | Clic sul nome nella barra | passa a quella sessione |
 | `F12` | mostra o nasconde la barra laterale |
 
+### Input sincronizzato
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Alt+S` o clic destro → Input sincronizzato | accende o spegne l'input sincronizzato della sessione |
+
+Quando è acceso, ciò che si scrive o si incolla in un pannello arriva a tutti i
+pannelli della sessione: comodo per dare lo stesso comando a più shell. I
+pannelli hanno il bordo arancione e la sessione ha il segno ⇄ nella barra. I
+clic del mouse restano al pannello in cui si fanno.
+
 La barra compare da sola con la seconda sessione. Chiudendo l'ultima sessione si
 chiude la finestra.
 
