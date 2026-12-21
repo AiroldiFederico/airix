@@ -614,3 +614,14 @@ body,
   color: var(--tenue);
   font-size: 12px;
 }
+
+/* Le regole dei trigger: il colore dell'evidenziazione a sinistra del testo. */
+.finestrella .elenco > div.segnalibro {
+  padding: 6px 10px;
+  border-radius: 4px;
+  font: 13px "Cascadia Mono", Consolas, monospace;
+}
+
+.finestrella .elenco > div.segnalibro span {
+  padding-left: 6px;
+}

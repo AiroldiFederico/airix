@@ -22,6 +22,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   comando e durata. Si spengono dal clic destro.
 - Segnalibri con `Ctrl+Shift+B` o dal clic destro: cartelle, comandi e
   connessioni salvati con un nome, da cercare e usare nel pannello attivo.
+- Trigger dal clic destro: quando nell'output compare un testo, o una
+  espressione regolare tra barre, la riga si colora o arriva una notifica.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

@@ -7,6 +7,7 @@ import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
 import type { Profilo } from "./profili";
 import { MODI, scegliSchede, schedeCorrenti } from "./schede";
 import { Ricerca } from "./ricerca";
+import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { impostaTendina, tendinaAttiva } from "./tendina";
 import { TEMI, osservaTema, scegliTema, temaCorrente, type Tema } from "./temi";
@@ -86,6 +87,7 @@ export async function usaTerminale(
   terminale.open(contenitore);
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
+  new Trigger(terminale);
   const comandi = new Comandi(terminale, (codice, riga) =>
     notificaFine(codice, riga, Date.now() - ultimoInvio),
   );
@@ -189,6 +191,11 @@ export async function usaTerminale(
         nome: "Segnalibri…",
         attiva: !terminata,
         azione: () => dispatchEvent(new Event("airix:segnalibri")),
+      },
+      {
+        nome: "Trigger…",
+        attiva: true,
+        azione: () => void gestisciTrigger().finally(() => terminale.focus()),
       },
       {
         nome: "Come funziona",

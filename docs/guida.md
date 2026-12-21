@@ -98,6 +98,22 @@ eseguono. Aggiungendo una cartella, Airix propone quella del pannello attivo.
 Con l'input sincronizzato acceso, il segnalibro arriva a tutti i pannelli
 della sessione. Usa percorsi di Windows per PowerShell e di Linux per WSL.
 
+### Trigger
+
+Regole del tipo "quando nell'output compare questo testo, fai questo". Clic
+destro → **Trigger…** mostra l'elenco: `Ctrl+N` o + Nuovo trigger ne aggiunge
+una, `↑` `↓` e `Canc` la eliminano.
+
+| Azione | Effetto |
+|---|---|
+| Rosso, Giallo, Verde, Blu | colora la riga, con un segno nel righello a destra |
+| Notifica | notifica di Windows se Airix non è in primo piano, al massimo una ogni 5 secondi per regola |
+
+Il testo si cerca senza badare a maiuscole e minuscole; scritto tra barre, come
+`/err(or)?\b/`, è un'espressione regolare. Le regole valgono per tutti i
+pannelli e controllano le righe complete dell'output; non i programmi a schermo
+intero come `vim` o `htop`.
+
 ### Input sincronizzato
 
 | Comando | Effetto |
