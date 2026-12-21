@@ -33,6 +33,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
   da sola al primo avvio
 - [ ] Segnalibri, trigger, badge
 - [ ] Password nel Gestore credenziali di Windows
+- [x] Barra del titolo integrata, con schede in alto, a sinistra o nessuna
 - [ ] Preferenze grafiche
 - [ ] Altri temi
 - [ ] Installer

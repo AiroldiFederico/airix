@@ -1,4 +1,4 @@
-//! Finestra a tendina, come in Quake: senza cornice e sempre in primo piano,
+//! Finestra a tendina, come in Quake: sempre in primo piano,
 //! occupa la parte alta dello schermo e una scorciatoia globale la mostra e la
 //! nasconde da qualunque programma.
 
@@ -40,7 +40,6 @@ pub fn imposta_tendina(
             *ascolto = Some(ascolta_scorciatoia(finestra.clone())?);
         }
         (|| {
-            finestra.set_decorations(false)?;
             finestra.set_always_on_top(true)?;
             finestra.set_skip_taskbar(true)?;
             mostra(&finestra)
@@ -51,7 +50,6 @@ pub fn imposta_tendina(
             unsafe { PostThreadMessageW(thread, WM_QUIT, 0, 0) };
         }
         (|| {
-            finestra.set_decorations(true)?;
             finestra.set_always_on_top(false)?;
             finestra.set_skip_taskbar(false)?;
             finestra.set_size(LogicalSize::new(1000.0, 650.0))?;

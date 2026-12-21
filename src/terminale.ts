@@ -4,10 +4,17 @@ import { Terminal } from "@xterm/xterm";
 import { Comandi } from "./comandi";
 import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
+import { MODI, scegliSchede, schedeCorrenti } from "./schede";
 import { Ricerca } from "./ricerca";
 import type { Sincronia } from "./sincronia";
 import { impostaTendina, tendinaAttiva } from "./tendina";
-import { TEMI, osservaTema, scegliTema, temaCorrente } from "./temi";
+import { TEMI, osservaTema, scegliTema, temaCorrente, type Tema } from "./temi";
+
+/** I colori del tema per xterm.js; il righello a destra non ha il bordo. */
+const coloriXterm = ({ terminale }: Tema) => ({
+  ...terminale,
+  overviewRulerBorder: terminale.background,
+});
 
 /** L'elenco dei temi, con il segno su quello in uso. */
 const mostraTemi = (x: number, y: number) =>
@@ -18,6 +25,18 @@ const mostraTemi = (x: number, y: number) =>
       nome: `${tema === temaCorrente() ? "✓ " : "\u2003"}${tema.nome}`,
       attiva: true,
       azione: () => scegliTema(tema),
+    })),
+  );
+
+/** Dove si vedono le sessioni, con il segno sulla scelta in uso. */
+const mostraSchede = (x: number, y: number) =>
+  mostraMenu(
+    x,
+    y,
+    MODI.map(({ modo, nome }) => ({
+      nome: `${modo === schedeCorrenti() ? "✓ " : "\u2003"}${nome}`,
+      attiva: true,
+      azione: () => scegliSchede(modo),
     })),
   );
 
@@ -47,7 +66,7 @@ export async function usaTerminale(
     fontFamily: '"Cascadia Mono", Consolas, monospace',
     fontSize: 14,
     cursorBlink: true,
-    theme: temaCorrente().terminale,
+    theme: coloriXterm(temaCorrente()),
     // La prima build di Windows 11: basta per far riadattare le righe lunghe.
     windowsPty: { backend: "conpty", buildNumber: 22000 },
     // Serve alla ricerca per evidenziare i risultati.
@@ -61,7 +80,7 @@ export async function usaTerminale(
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
   const comandi = new Comandi(terminale);
-  const ignoraTema = osservaTema((tema) => (terminale.options.theme = tema.terminale));
+  const ignoraTema = osservaTema((tema) => (terminale.options.theme = coloriXterm(tema)));
 
   let chiudi!: () => void;
   const chiuso = new Promise<void>((risolvi) => (chiudi = risolvi));
@@ -156,6 +175,11 @@ export async function usaTerminale(
         nome: "Tema…",
         attiva: true,
         azione: () => mostraTemi(evento.clientX, evento.clientY),
+      },
+      {
+        nome: "Schede…",
+        attiva: true,
+        azione: () => mostraSchede(evento.clientX, evento.clientY),
       },
       {
         nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,

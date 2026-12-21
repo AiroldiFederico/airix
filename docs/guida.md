@@ -40,10 +40,28 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Shift+T` | apre una nuova sessione |
+| `Ctrl+Shift+T` o `+` nella barra del titolo | apre una nuova sessione |
 | `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
-| Clic sul nome nella barra | passa a quella sessione |
-| `F12` | mostra o nasconde la barra laterale |
+| Clic su una scheda o su un nome nella barra laterale | passa a quella sessione |
+| ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli |
+| `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale |
+
+### Schede
+
+Clic destro → **Schede…** sceglie dove si vedono le sessioni; la scelta resta
+alle aperture successive.
+
+| Scelta | Aspetto |
+|---|---|
+| Schede in alto | una scheda per sessione nella barra del titolo, come nei browser (predefinita) |
+| Schede a sinistra | la barra laterale, che compare da sola con la seconda sessione |
+| Nessuna scheda | solo il nome della sessione al centro della barra del titolo |
+
+La barra del titolo è di Airix, nei colori del tema: a destra ha i pulsanti per
+ridurre a icona, ingrandire e chiudere. Trascinando le zone vuote si sposta la
+finestra, e il doppio clic la ingrandisce. Non compare il riquadro di Windows 11
+per affiancare le finestre, ma restano `Win+frecce` e il trascinamento verso i
+bordi dello schermo.
 
 ### Layout salvati
 
@@ -70,8 +88,7 @@ pannelli della sessione: comodo per dare lo stesso comando a più shell. I
 pannelli hanno il bordo arancione e la sessione ha il segno ⇄ nella barra. I
 clic del mouse restano al pannello in cui si fanno.
 
-La barra compare da sola con la seconda sessione. Chiudendo l'ultima sessione si
-chiude la finestra.
+Chiudendo l'ultima sessione si chiude la finestra.
 
 ## Testo
 

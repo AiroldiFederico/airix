@@ -13,6 +13,13 @@ body,
 
 #app {
   display: flex;
+  flex-direction: column;
+}
+
+.corpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 
 [hidden] {
@@ -404,4 +411,138 @@ body,
   font: 13px "Segoe UI", sans-serif;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+/* Barra del titolo disegnata da Airix al posto di quella di Windows. */
+.titolo {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: stretch;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--tenue);
+  font: 13px "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+.titolo .icona {
+  flex: 0 0 44px;
+  border: 0;
+  background: none;
+  color: var(--tenue);
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
+.titolo .icona:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+.titolo .controlli {
+  display: flex;
+}
+
+.titolo .controlli .icona {
+  flex-basis: 46px;
+}
+
+.titolo .controlli .chiudi:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.titolo .vuoto {
+  flex: 1;
+}
+
+.nome-sessione {
+  align-self: center;
+  overflow: hidden;
+  padding: 0 8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.schede {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.scheda {
+  display: flex;
+  flex: 0 1 200px;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+  padding: 0 6px 0 14px;
+  border-right: 1px solid var(--linea);
+  cursor: default;
+}
+
+.scheda span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scheda:hover {
+  background: var(--evidenza);
+}
+
+.scheda[aria-selected="true"] {
+  background: var(--sfondo);
+  color: var(--testo);
+  box-shadow: inset 0 2px 0 var(--accento);
+}
+
+.scheda.sincronizzata span::after {
+  content: " ⇄";
+  color: var(--sincronia);
+}
+
+.chiudi-scheda {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--tenue);
+  font: 8px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  visibility: hidden;
+}
+
+.scheda:hover .chiudi-scheda,
+.scheda[aria-selected="true"] .chiudi-scheda {
+  visibility: visible;
+}
+
+.chiudi-scheda:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+/* Le tre modalità: in alto le schede, altrimenti il nome della sessione. */
+#app:not([data-schede="alto"]) .schede {
+  display: none;
+}
+
+#app[data-schede="alto"] .nome-sessione {
+  display: none;
+}
+
+#app:not([data-schede="alto"]) .nome-sessione {
+  flex: 1;
+  text-align: center;
+}
+
+#app:not([data-schede="alto"]) .titolo .vuoto {
+  display: none;
+}
+
+/* Nella tendina la finestra si nasconde con Win+\. */
+.tendina .titolo .controlli {
+  display: none;
 }

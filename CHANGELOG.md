@@ -12,6 +12,12 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Fine dei comandi: accanto a ogni comando finito una barretta verde o rossa
   secondo l'esito, ripetuta nel righello a destra; `Ctrl+Shift+↑` e
   `Ctrl+Shift+↓` saltano da un comando all'altro nello storico.
+- Barra del titolo integrata, nei colori del tema, al posto di quella di
+  Windows. Le sessioni si vedono come schede in alto, nella barra laterale o
+  per niente, a scelta dal clic destro → Schede…
+
+### Corretto
+- Il righello a destra del terminale non ha più un bordo bianco.
 
 ## [0.2.0] - 2026-12-21
 

@@ -1,0 +1,89 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
+
+/** Icone di Segoe Fluent Icons, il carattere delle icone di Windows 11. */
+const ICONE = {
+  barra: "\uE90C",
+  nuova: "\uE710",
+  riduci: "\uE921",
+  ingrandisci: "\uE922",
+  ripristina: "\uE923",
+  chiudi: "\uE8BB",
+};
+
+export interface Titolo {
+  /** La barra intera, da mettere in cima alla finestra. */
+  elemento: HTMLElement;
+  /** Dove vanno le schede delle sessioni, quando stanno in alto. */
+  schede: HTMLElement;
+  /** Il nome della sessione visibile, quando le schede non si vedono. */
+  nome: HTMLElement;
+}
+
+/**
+ * La barra del titolo disegnata da Airix al posto di quella di Windows: il
+ * pulsante della barra laterale, le schede o il nome della sessione, il `+` per
+ * una nuova sessione e i pulsanti della finestra. Trascinando le zone vuote si
+ * sposta la finestra; il doppio clic la ingrandisce.
+ */
+export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Titolo {
+  const finestra = getCurrentWindow();
+  const elemento = document.createElement("header");
+  elemento.className = "titolo";
+  elemento.dataset.tauriDragRegion = "";
+
+  const pulsante = (icona: string, nome: string, azione: () => unknown) => {
+    const pulsante = document.createElement("button");
+    pulsante.className = "icona";
+    pulsante.textContent = icona;
+    pulsante.title = nome;
+    pulsante.setAttribute("aria-label", nome);
+    // Il fuoco resta al terminale.
+    pulsante.onmousedown = (evento) => evento.preventDefault();
+    pulsante.onclick = () => void Promise.resolve(azione()).catch(console.error);
+    return pulsante;
+  };
+
+  const schede = document.createElement("div");
+  schede.className = "schede";
+  schede.role = "tablist";
+  const nome = document.createElement("span");
+  nome.className = "nome-sessione";
+  nome.dataset.tauriDragRegion = "";
+  // Lo spazio libero, da cui si trascina la finestra.
+  const vuoto = document.createElement("div");
+  vuoto.className = "vuoto";
+  vuoto.dataset.tauriDragRegion = "";
+
+  const ingrandisci = pulsante(ICONE.ingrandisci, "Ingrandisci", () =>
+    finestra.toggleMaximize(),
+  );
+  const controlli = document.createElement("div");
+  controlli.className = "controlli";
+  const chiudi = pulsante(ICONE.chiudi, "Chiudi", () => finestra.close());
+  chiudi.classList.add("chiudi");
+  controlli.append(
+    pulsante(ICONE.riduci, "Riduci a icona", () => finestra.minimize()),
+    ingrandisci,
+    chiudi,
+  );
+
+  elemento.append(
+    pulsante(ICONE.barra, "Barra laterale (F12)", () => azioni.alternaBarra()),
+    schede,
+    pulsante(ICONE.nuova, "Nuova sessione (Ctrl+Shift+T)", () => azioni.nuova()),
+    nome,
+    vuoto,
+    controlli,
+  );
+
+  // Ingrandita, il pulsante diventa "Ripristina".
+  const aggiorna = async () => {
+    const ingrandita = await finestra.isMaximized();
+    ingrandisci.textContent = ingrandita ? ICONE.ripristina : ICONE.ingrandisci;
+    ingrandisci.title = ingrandita ? "Ripristina" : "Ingrandisci";
+  };
+  void finestra.onResized(() => void aggiorna().catch(console.error));
+  void aggiorna().catch(console.error);
+
+  return { elemento, schede, nome };
+}

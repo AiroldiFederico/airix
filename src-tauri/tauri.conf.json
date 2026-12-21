@@ -11,7 +11,14 @@
   },
   "app": {
     "windows": [
-      { "title": "Airix", "width": 1000, "height": 650, "minWidth": 400, "minHeight": 250 }
+      {
+        "title": "Airix",
+        "width": 1000,
+        "height": 650,
+        "minWidth": 400,
+        "minHeight": 250,
+        "decorations": false
+      }
     ],
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"

@@ -79,6 +79,11 @@ export class Pannelli {
     this.mettiAFuoco();
   }
 
+  /** Chiude tutti i pannelli, e con l'ultimo la sessione. */
+  chiudiTutti(): void {
+    for (const pannello of [...this.aperti.keys()]) this.chiudi(pannello);
+  }
+
   /** Passa al pannello che sta oltre il bordo di quello attivo. */
   spostati(x: number, y: number): void {
     const area = this.attivo.getBoundingClientRect();

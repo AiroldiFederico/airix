@@ -15,6 +15,8 @@ export async function impostaTendina(accesa: boolean): Promise<void> {
   try {
     await invoke("imposta_tendina", { attiva: accesa });
     attiva = accesa;
+    // Nella tendina i pulsanti della finestra non servono: si nasconde con Win+\.
+    document.documentElement.classList.toggle("tendina", accesa);
     localStorage.setItem(CHIAVE, String(accesa));
     if (accesa) avvisa("Finestra a tendina: Win+\\ la mostra e la nasconde.");
   } catch (errore) {
