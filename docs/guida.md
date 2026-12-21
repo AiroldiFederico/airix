@@ -80,6 +80,24 @@ sostituisce quel layout, e la sessione prende il nome del layout. Se una
 distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell; se non
 c'è più una cartella di Windows, PowerShell parte dalla cartella personale.
 
+### Segnalibri
+
+Cartelle, comandi e connessioni (per esempio `ssh utente@server`) che usi
+spesso, salvati con un nome.
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+B` o clic destro → Segnalibri… | apre l'elenco; scrivendo si filtra per nome o valore |
+| `Invio` o clic | usa il segnalibro nel pannello attivo |
+| `Maiusc+Invio` | scrive il comando senza eseguirlo |
+| `Ctrl+N` o + Nuovo segnalibro | aggiunge un segnalibro |
+| `Canc` | elimina il segnalibro selezionato |
+
+Una cartella porta il pannello lì con `cd`; un comando o una connessione si
+eseguono. Aggiungendo una cartella, Airix propone quella del pannello attivo.
+Con l'input sincronizzato acceso, il segnalibro arriva a tutti i pannelli
+della sessione. Usa percorsi di Windows per PowerShell e di Linux per WSL.
+
 ### Input sincronizzato
 
 | Comando | Effetto |

@@ -20,6 +20,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Notifiche a fine comando: un comando di almeno 10 secondi che finisce mentre
   Airix non è in primo piano manda una notifica di Windows con esito, riga del
   comando e durata. Si spengono dal clic destro.
+- Segnalibri con `Ctrl+Shift+B` o dal clic destro: cartelle, comandi e
+  connessioni salvati con un nome, da cercare e usare nel pannello attivo.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

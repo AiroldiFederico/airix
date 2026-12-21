@@ -31,7 +31,9 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Guida dentro l'app: voce "Come funziona" nel menu del clic destro, che mostra
   in un pannello tutti i comandi e le funzioni con illustrazioni ASCII; si apre
   da sola al primo avvio
-- [ ] Segnalibri, trigger, badge
+- [x] Segnalibri: cartelle, comandi e connessioni da richiamare con Ctrl+Shift+B
+- [ ] Trigger: azioni quando nell'output compare un testo
+- [ ] Badge: una scritta sullo sfondo del pannello
 - [ ] Password nel Gestore credenziali di Windows
 - [x] Barra del titolo integrata, con schede in alto, a sinistra o nessuna
 - [ ] Preferenze grafiche

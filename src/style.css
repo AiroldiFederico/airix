@@ -546,3 +546,71 @@ body,
 .tendina .titolo .controlli {
   display: none;
 }
+
+/* Segnalibri: nome e valore su due righe, il tipo nel segno davanti. */
+.finestrella .segnalibro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finestrella .segnalibro small {
+  overflow: hidden;
+  padding-left: 1.6em;
+  color: var(--tenue);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.finestrella .segnalibro[aria-selected="true"] {
+  background: var(--accento);
+  color: #fff;
+}
+
+.finestrella .segnalibro[aria-selected="true"] small {
+  color: rgb(255 255 255 / 80%);
+}
+
+.finestrella .nuovo,
+.finestrella .tipi button {
+  padding: 6px 10px;
+  border: 1px dashed var(--linea);
+  border-radius: 4px;
+  background: none;
+  color: var(--tenue);
+  font: 13px "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+.finestrella .nuovo:hover,
+.finestrella .tipi button:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+.finestrella .tipi {
+  display: flex;
+  gap: 6px;
+}
+
+.finestrella .tipi button {
+  flex: 1;
+  border-style: solid;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.finestrella .tipi button[aria-checked="true"] {
+  border-color: var(--accento);
+  background: color-mix(in srgb, var(--accento) 20%, transparent);
+  color: var(--testo);
+}
+
+.finestrella label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--tenue);
+  font-size: 12px;
+}

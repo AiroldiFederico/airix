@@ -2,7 +2,7 @@ import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
 import { elencaProfili, scegliProfilo, type Profilo } from "./profili";
 import { Sincronia } from "./sincronia";
-import { usaTerminale } from "./terminale";
+import { scritture, usaTerminale } from "./terminale";
 
 export type Direzione = "riga" | "colonna";
 
@@ -81,6 +81,18 @@ export class Pannelli {
         : vicino.querySelector<HTMLElement>(".pannello")!;
     }
     this.mettiAFuoco();
+  }
+
+  /** Scrive nella shell del pannello attivo; falso se non ne ha una. */
+  scriviNellAttivo(dati: string): boolean {
+    const scrivi = scritture.get(this.attivo);
+    scrivi?.(dati);
+    return scrivi !== undefined;
+  }
+
+  /** La cartella in cui si trova il pannello attivo, se la shell l'ha detta. */
+  cartellaAttiva(): string | undefined {
+    return this.cartelle.get(this.attivo)?.percorso;
   }
 
   /** Chiude tutti i pannelli, e con l'ultimo la sessione. */

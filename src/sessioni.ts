@@ -6,8 +6,10 @@ import {
   scegliLayout,
   type Disposizione,
 } from "./layout";
+import { avvisa } from "./menu";
 import { Pannelli } from "./pannelli";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
+import { scegliSegnalibro, testoDa } from "./segnalibri";
 import { creaTitolo, type Titolo } from "./titolo";
 
 interface Sessione {
@@ -48,6 +50,7 @@ export class Sessioni {
     osservaSchede((modo) => this.applicaSchede(modo));
     // Dal menu del clic destro di un pannello.
     addEventListener("airix:guida", () => this.apriGuida());
+    addEventListener("airix:segnalibri", () => void this.apriSegnalibri().catch(console.error));
     this.nuova();
   }
 
@@ -132,6 +135,18 @@ export class Sessioni {
     const disposizione = nome === null ? undefined : leggiLayout(nome);
     if (disposizione) this.nuova(disposizione, nome!);
     else this.pannelli.mettiAFuoco();
+  }
+
+  /** Fa scegliere un segnalibro e lo usa nel pannello attivo. */
+  async apriSegnalibri(): Promise<void> {
+    const pannelli = this.pannelli;
+    const scelta = await scegliSegnalibro(pannelli.cartellaAttiva());
+    if (scelta) {
+      const testo = testoDa(scelta.segnalibro, scelta.esegui);
+      if (!pannelli.scriviNellAttivo(testo))
+        avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+    }
+    pannelli.mettiAFuoco();
   }
 
   /** Mostra la guida in una sessione sua, o passa a quella se è già aperta. */

@@ -16,6 +16,7 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+PageDown": (sessioni) => sessioni.scorri(1),
   F12: (sessioni) => sessioni.alternaBarra(),
   F1: (sessioni) => sessioni.apriGuida(),
+  "Ctrl+Shift+KeyB": (sessioni) => void sessioni.apriSegnalibri().catch(console.error),
 };
 
 export function ascoltaScorciatoie(sessioni: Sessioni): void {

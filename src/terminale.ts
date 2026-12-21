@@ -41,6 +41,12 @@ const mostraSchede = (x: number, y: number) =>
     })),
   );
 
+/**
+ * Per ogni pannello con una shell, come scriverle come da tastiera: con
+ * l'input sincronizzato acceso arriva anche agli altri pannelli.
+ */
+export const scritture = new WeakMap<HTMLElement, (dati: string) => void>();
+
 export interface Opzioni {
   profilo: Profilo;
   /** Dove avviare la shell; senza, nella cartella personale. */
@@ -139,6 +145,7 @@ export async function usaTerminale(
     invia("scrivi_terminale", { dati });
   };
   const disiscrivi = sincronia.iscrivi(scrivi);
+  scritture.set(contenitore, (dati) => sincronia.invia(dati, scrivi));
 
   // Solo tasti e incolla vanno agli altri pannelli: clic del mouse e risposte
   // del terminale alle domande della shell restano a questa shell.
@@ -178,6 +185,11 @@ export async function usaTerminale(
         azione: () => incolla().catch(console.error),
       },
       { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
+      {
+        nome: "Segnalibri…",
+        attiva: !terminata,
+        azione: () => dispatchEvent(new Event("airix:segnalibri")),
+      },
       {
         nome: "Come funziona",
         attiva: true,
@@ -253,6 +265,7 @@ export async function usaTerminale(
   await chiuso;
   output.onmessage = () => {};
   disiscrivi();
+  scritture.delete(contenitore);
   ignoraTema();
   comandi.dispose();
   invia("chiudi_terminale", {});
