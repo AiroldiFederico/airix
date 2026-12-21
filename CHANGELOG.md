@@ -15,6 +15,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Barra del titolo integrata, nei colori del tema, al posto di quella di
   Windows. Le sessioni si vedono come schede in alto, nella barra laterale o
   per niente, a scelta dal clic destro → Schede…
+- Guida dentro l'app con `F1` o dal clic destro → Come funziona: tutti i comandi
+  con illustrazioni ASCII, in una sessione sua. Si apre da sola al primo avvio.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

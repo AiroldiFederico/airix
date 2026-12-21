@@ -1,3 +1,4 @@
+import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
 import { elencaProfili, scegliProfilo, type Profilo } from "./profili";
 import { Sincronia } from "./sincronia";
@@ -20,6 +21,8 @@ export class Pannelli {
   private readonly profili = new Map<HTMLElement, Profilo>();
   /** La cartella corrente di ogni pannello, quando la shell la comunica. */
   private readonly cartelle = new Map<HTMLElement, Cartella>();
+  /** I pannelli che mostrano la guida invece di una shell. */
+  private readonly guide = new Set<HTMLElement>();
   private attivo: HTMLElement;
   readonly sincronia = new Sincronia();
 
@@ -58,6 +61,7 @@ export class Pannelli {
     this.aperti.delete(pannello);
     this.profili.delete(pannello);
     this.cartelle.delete(pannello);
+    this.guide.delete(pannello);
     fermo.abort();
 
     if (this.aperti.size === 0) {
@@ -101,6 +105,7 @@ export class Pannelli {
 
   /** Come sono disposti i pannelli e quale shell ha ciascuno. */
   descrivi(parte = this.radice.firstElementChild as HTMLElement): Disposizione {
+    if (this.guide.has(parte)) return { guida: true };
     if (parte.matches(".pannello"))
       return {
         profilo: this.profili.get(parte) ?? null,
@@ -116,6 +121,7 @@ export class Pannelli {
 
   /** Crea i pannelli di `disposizione`; `fuoco` va al primo. */
   private costruisci(disposizione: Disposizione, fuoco: boolean): HTMLElement {
+    if ("guida" in disposizione) return this.creaPannello(null, fuoco, undefined, true);
     if ("profilo" in disposizione) {
       const { profilo, cartella } = disposizione;
       return this.creaPannello(
@@ -137,12 +143,13 @@ export class Pannelli {
 
   /**
    * Senza `profilo` fa scegliere la shell; se è quella di `cartella`, la avvia
-   * in quella cartella.
+   * in quella cartella. Con `guida` mostra la guida invece di una shell.
    */
   private creaPannello(
     profilo: Profilo | null,
     fuoco: boolean,
     cartella?: Cartella,
+    guida = false,
   ): HTMLElement {
     const pannello = document.createElement("div");
     pannello.className = "pannello";
@@ -157,7 +164,11 @@ export class Pannelli {
 
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);
-    this.riempi(pannello, profilo, cartella, fuoco, fermo.signal)
+    if (guida) this.guide.add(pannello);
+    const contenuto = guida
+      ? usaGuida(pannello, fuoco, fermo.signal)
+      : this.riempi(pannello, profilo, cartella, fuoco, fermo.signal);
+    contenuto
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;

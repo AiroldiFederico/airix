@@ -172,6 +172,11 @@ export async function usaTerminale(
       },
       { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
       {
+        nome: "Come funziona",
+        attiva: true,
+        azione: () => dispatchEvent(new Event("airix:guida")),
+      },
+      {
         nome: "Tema…",
         attiva: true,
         azione: () => mostraTemi(evento.clientX, evento.clientY),

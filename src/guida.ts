@@ -1,0 +1,164 @@
+import { FitAddon } from "@xterm/addon-fit";
+import { Terminal } from "@xterm/xterm";
+import { osservaTema, temaCorrente, type Tema } from "./temi";
+
+// Colori ANSI: seguono il tema, come l'output dei programmi.
+const titolo = (testo: string) => `\x1b[1;34m${testo}\x1b[0m`;
+const tasto = (testo: string) => `\x1b[33m${testo}\x1b[0m`;
+const tenue = (testo: string) => `\x1b[90m${testo}\x1b[0m`;
+const accento = (testo: string) => `\x1b[36m${testo}\x1b[0m`;
+const verde = (testo: string) => `\x1b[32m${testo}\x1b[0m`;
+const rosso = (testo: string) => `\x1b[31m${testo}\x1b[0m`;
+
+/** Una riga con il tasto incolonnato e la sua spiegazione. */
+const riga = (tasti: string, effetto: string) => `  ${tasto(tasti.padEnd(26))}${effetto}`;
+
+/**
+ * Il testo della guida, al massimo 78 colonne. Aggiornarlo insieme a
+ * docs/guida.md quando cambiano i comandi.
+ */
+const GUIDA = [
+  "",
+  accento("     _    ___ ____  _____  __"),
+  accento("    / \\  |_ _|  _ \\|_ _\\ \\/ /"),
+  accento("   / _ \\  | || |_) || | \\  /    ") + "terminale a pannelli per Windows",
+  accento("  / ___ \\ | ||  _ < | | /  \\    ") + tenue("ispirato a Tilix"),
+  accento(" /_/   \\_\\___|_| \\_\\___/_/\\_\\"),
+  "",
+  `  ${tenue("Scorri con la rotella o con")} ${tasto("↑ ↓")}${tenue(", chiudi con")} ${tasto("q")} ${tenue("o")} ${tasto("Esc")}${tenue(".")}`,
+  `  ${tenue("Riaprila quando vuoi con")} ${tasto("F1")} ${tenue("o con il clic destro → Come funziona.")}`,
+  "",
+  titolo("  PANNELLI"),
+  "",
+  `  ┌───────────┬───────────┐   Ogni sessione si divide in pannelli, ciascuno`,
+  `  │           │     2     │   con la sua shell. Quello attivo ha il bordo`,
+  `  │     1     ├───────────┤   ${accento("azzurro")}.`,
+  `  │           │     3     │`,
+  `  └───────────┴───────────┘`,
+  "",
+  riga("Ctrl+Alt+R", "divide a destra"),
+  riga("Ctrl+Alt+D", "divide in basso"),
+  riga("Alt+frecce", "passa al pannello vicino"),
+  riga("Ctrl+Shift+W", "chiude il pannello (anche exit)"),
+  riga("trascinare un bordo", "ridimensiona; doppio clic: torna a metà"),
+  riga("trascinare la maniglia ═", "sposta il pannello: a un lato o al centro"),
+  "",
+  `  ${tenue("Il nuovo pannello parte nella cartella di quello attivo, se scegli la")}`,
+  `  ${tenue("stessa shell. La maniglia compare in alto al centro con più pannelli.")}`,
+  "",
+  titolo("  SESSIONI E SCHEDE"),
+  "",
+  `  ┌─────┬─────────────┬───────────────┬─────┬─────────────────┐`,
+  `  │ [≡] │ Sessione 1  │ ${accento("Sessione 2  x")} │  +  │       _  []  x  │`,
+  `  └─────┴─────────────┴───────────────┴─────┴─────────────────┘`,
+  tenue(`     ↑                ↑                  ↑            ↑`),
+  tenue(`   barra            schede             nuova      finestra`),
+  "",
+  riga("Ctrl+Shift+T  o  +", "nuova sessione"),
+  riga("Ctrl+PagSu  Ctrl+PagGiù", "sessione precedente o successiva"),
+  riga("x sulla scheda", "chiude la sessione con i suoi pannelli"),
+  riga("clic con la rotella", "sulla scheda: la chiude, come nei browser"),
+  riga("F12  o  [≡]", "mostra o nasconde la barra laterale"),
+  riga("clic destro → Schede…", "schede in alto, a sinistra o nessuna"),
+  "",
+  `  ${tenue("Le sessioni nascoste restano in esecuzione. Trascina la barra in alto")}`,
+  `  ${tenue("per spostare la finestra; doppio clic per ingrandirla.")}`,
+  "",
+  titolo("  LAYOUT SALVATI"),
+  "",
+  riga("Ctrl+Shift+S", "salva divisioni, shell e cartelle della sessione"),
+  riga("Ctrl+Shift+O", "riapre un layout in una nuova sessione"),
+  riga("Canc nell'elenco", "elimina il layout selezionato"),
+  "",
+  titolo("  INPUT SINCRONIZZATO"),
+  "",
+  `  ┌───────────┬───────────┐`,
+  `  │ ${accento("> dir")}     │ ${accento("> dir")}     │   Ciò che scrivi in un pannello arriva`,
+  `  ├───────────┼───────────┤   a tutti quelli della sessione: bordo`,
+  `  │ ${accento("> dir")}     │ ${accento("> dir")}     │   \x1b[33marancione\x1b[0m e segno ⇄ sulla scheda.`,
+  `  └───────────┴───────────┘`,
+  "",
+  riga("Ctrl+Alt+S", "accende o spegne l'input sincronizzato"),
+  "",
+  titolo("  TESTO E STORICO"),
+  "",
+  riga("Ctrl+Shift+C", "copia la selezione"),
+  riga("Ctrl+Shift+V", "incolla"),
+  riga("Ctrl+C", "interrompe il comando in corso"),
+  riga("Ctrl+Shift+F", "cerca nello storico (Invio, Maiusc+Invio, Esc)"),
+  riga("Ctrl+Shift+↑  ↓", "salta al comando precedente o successivo"),
+  riga("clic destro", "Copia, Incolla, Cerca e le altre voci"),
+  "",
+  `  ${verde("▌")} PS C:\\> echo ciao       ${tenue("Ogni comando finito ha accanto un segno:")}`,
+  `  ${rosso("▌")} PS C:\\> dir /nonesiste  ${verde("verde")} ${tenue("se è riuscito,")} ${rosso("rosso")} ${tenue("se è fallito.")}`,
+  "",
+  titolo("  ASPETTO E FINESTRA"),
+  "",
+  riga("clic destro → Tema…", "Airix scuro o chiaro, Solarized scuro o chiaro"),
+  riga("clic destro → Tendina", "finestra a tendina in alto, stile Quake"),
+  riga("Win+\\", "mostra o nasconde la tendina, da ogni programma"),
+  "",
+  titolo("  SHELL"),
+  "",
+  `  ${tenue("Ogni pannello chiede la shell: PowerShell o una distribuzione WSL.")}`,
+  `  ${tenue("Con")} ${tasto("↑ ↓")} ${tenue("e")} ${tasto("Invio")} ${tenue("scegli; senza WSL parte subito PowerShell.")}`,
+  "",
+  `  ${tenue("Buon lavoro!")}`,
+  "",
+];
+
+const colori = ({ terminale }: Tema) => ({
+  ...terminale,
+  overviewRulerBorder: terminale.background,
+});
+
+/**
+ * Mostra la guida in `contenitore`, in un terminale senza shell. Finisce con
+ * `q` o `Esc`, o quando `fermo` scatta.
+ */
+export async function usaGuida(
+  contenitore: HTMLElement,
+  fuoco: boolean,
+  fermo: AbortSignal,
+): Promise<void> {
+  const terminale = new Terminal({
+    fontFamily: '"Cascadia Mono", Consolas, monospace',
+    fontSize: 14,
+    cursorInactiveStyle: "none",
+    cursorStyle: "bar",
+    cursorWidth: 1,
+    disableStdin: false,
+    theme: colori(temaCorrente()),
+  });
+  const adatta = new FitAddon();
+  terminale.loadAddon(adatta);
+  terminale.open(contenitore);
+  adatta.fit();
+  // Il cursore non serve: la guida si legge soltanto.
+  terminale.write("\x1b[?25l");
+  terminale.write(GUIDA.join("\r\n"), () => terminale.scrollToTop());
+
+  let chiudi!: () => void;
+  const chiusa = new Promise<void>((risolvi) => (chiudi = risolvi));
+  fermo.addEventListener("abort", chiudi);
+  terminale.attachCustomKeyEventHandler((evento) => {
+    if (evento.type !== "keydown" || evento.ctrlKey || evento.altKey) return true;
+    const righe = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[evento.key];
+    if (righe) terminale.scrollLines(righe);
+    else if (evento.key === "Home") terminale.scrollToTop();
+    else if (evento.key === "End") terminale.scrollToBottom();
+    else if (evento.key === "q" || evento.key === "Escape") chiudi();
+    return false;
+  });
+  const ignoraTema = osservaTema((tema) => (terminale.options.theme = colori(tema)));
+  const osservatore = new ResizeObserver(() => {
+    if (contenitore.clientWidth > 0 && contenitore.clientHeight > 0) adatta.fit();
+  });
+  osservatore.observe(contenitore);
+  if (fuoco) terminale.focus();
+
+  await chiusa;
+  ignoraTema();
+  osservatore.disconnect();
+  terminale.dispose();
+}

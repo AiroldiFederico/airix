@@ -3,11 +3,13 @@ import type { Profilo } from "./profili";
 
 /**
  * Come sono disposti i pannelli di una sessione: un pannello con la sua shell
- * (`null` se va scelta all'apertura) e la cartella in cui era, o una divisione
- * in due parti, la prima delle quali occupa la frazione `quota` dello spazio.
+ * (`null` se va scelta all'apertura) e la cartella in cui era, la guida, o una
+ * divisione in due parti, la prima delle quali occupa la frazione `quota` dello
+ * spazio.
  */
 export type Disposizione =
   | { profilo: Profilo | null; cartella?: string }
+  | { guida: true }
   | { direzione: Direzione; quota: number; parti: [Disposizione, Disposizione] };
 
 const CHIAVE = "airix.layout";

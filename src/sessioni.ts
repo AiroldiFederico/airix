@@ -32,6 +32,8 @@ export class Sessioni {
   private readonly titolo: Titolo;
   private corrente!: Sessione;
   private create = 0;
+  /** La sessione della guida, se è stata aperta. */
+  private guida?: Sessione;
 
   constructor(private readonly radice: HTMLElement) {
     this.titolo = creaTitolo({
@@ -44,6 +46,8 @@ export class Sessioni {
     radice.append(this.titolo.elemento, this.corpo);
     this.applicaSchede(schedeCorrenti());
     osservaSchede((modo) => this.applicaSchede(modo));
+    // Dal menu del clic destro di un pannello.
+    addEventListener("airix:guida", () => this.apriGuida());
     this.nuova();
   }
 
@@ -128,6 +132,16 @@ export class Sessioni {
     const disposizione = nome === null ? undefined : leggiLayout(nome);
     if (disposizione) this.nuova(disposizione, nome!);
     else this.pannelli.mettiAFuoco();
+  }
+
+  /** Mostra la guida in una sessione sua, o passa a quella se è già aperta. */
+  apriGuida(): void {
+    const aperta = this.aperte.find((sessione) => sessione === this.guida);
+    if (aperta) this.mostra(aperta);
+    else {
+      this.nuova({ guida: true }, "Guida");
+      this.guida = this.aperte.at(-1);
+    }
   }
 
   alternaBarra(): void {

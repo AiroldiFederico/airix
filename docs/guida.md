@@ -1,5 +1,8 @@
 # Guida ai comandi
 
+La stessa guida, illustrata, si apre dentro Airix con `F1` o con il clic destro →
+**Come funziona**, e da sola al primo avvio. Si chiude con `q` o `Esc`.
+
 ## Scelta della shell
 
 Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si apre subito PowerShell.
