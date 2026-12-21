@@ -5,6 +5,23 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- `Ctrl+C` copia se c'è del testo selezionato, altrimenti interrompe il comando;
+  `Ctrl+V` incolla. Come in Windows Terminal.
+- Nel menu del clic destro: Dividi a destra, Dividi in basso e Chiudi pannello,
+  voci raccolte in gruppi e le scorciatoie scritte accanto a ciascuna.
+
+### Cambiato
+- L'input sincronizzato si accende pannello per pannello dal clic destro: ciò
+  che si scrive arriva solo ai pannelli sincronizzati. `Ctrl+Alt+S` sincronizza
+  o stacca tutti i pannelli della sessione.
+
+### Corretto
+- Copia e incolla passano dagli appunti di Windows: prima la copia poteva non
+  riuscire e l'incolla dal menu chiedeva un permesso.
+- `Ctrl+C` interrompe di nuovo i programmi in esecuzione, come `ping`, anche se
+  Airix è stato avviato da un programma che ignora `Ctrl+C`.
+
 ## [1.0.0] - 2026-12-21
 
 Prima versione completa: fine della fase 3 della roadmap.

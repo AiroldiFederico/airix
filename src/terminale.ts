@@ -158,7 +158,10 @@ export async function usaTerminale(
     if (dati.includes("\r")) ultimoInvio = Date.now();
     invia("scrivi_terminale", { dati });
   };
-  const disiscrivi = sincronia.iscrivi(scrivi);
+  // Il bordo arancione segna i pannelli sincronizzati.
+  const disiscrivi = sincronia.iscrivi(scrivi, (attiva) =>
+    contenitore.classList.toggle("sincronizzato", attiva),
+  );
   scritture.set(contenitore, (dati) => sincronia.invia(dati, scrivi));
 
   // Solo tasti e incolla vanno agli altri pannelli: clic del mouse e risposte
@@ -182,38 +185,80 @@ export async function usaTerminale(
     } else if (dallaTastiera) sincronia.invia(dati, scrivi);
     else scrivi(dati);
   });
-  const copia = () =>
-    navigator.clipboard.writeText(terminale.getSelection()).catch(console.error);
+  // Gli appunti di Windows, tramite Rust: quelli del WebView chiedono permessi.
+  const copia = () => {
+    invoke("copia", { testo: terminale.getSelection() }).catch(console.error);
+    // Come in Windows Terminal: copiato il testo, la selezione sparisce.
+    terminale.clearSelection();
+  };
   const incolla = async () => {
-    const testo = await navigator.clipboard.readText();
+    const testo = await invoke<string>("incolla");
+    if (!testo || terminata) return;
     segna();
     terminale.paste(testo);
   };
 
-  contenitore.addEventListener("contextmenu", (evento) =>
+  // Le azioni sui pannelli le esegue la sessione, che li conosce tutti.
+  const aiPannelli = (azione: "riga" | "colonna" | "chiudi") =>
+    contenitore.dispatchEvent(new CustomEvent("airix:pannello", { bubbles: true, detail: azione }));
+  const apri = (azione: () => Promise<unknown>) => () =>
+    void azione().finally(() => terminale.focus());
+
+  contenitore.addEventListener("contextmenu", (evento) => {
+    const sincronizzato = sincronia.attiva(scrivi);
     mostraMenu(evento.clientX, evento.clientY, [
-      { nome: "Copia", attiva: terminale.hasSelection(), azione: copia },
+      {
+        nome: "Dividi a destra",
+        scorciatoia: "Ctrl+Alt+R",
+        attiva: true,
+        azione: () => aiPannelli("riga"),
+      },
+      {
+        nome: "Dividi in basso",
+        scorciatoia: "Ctrl+Alt+D",
+        attiva: true,
+        azione: () => aiPannelli("colonna"),
+      },
+      {
+        nome: "Chiudi pannello",
+        scorciatoia: "Ctrl+Shift+W",
+        attiva: true,
+        azione: () => aiPannelli("chiudi"),
+      },
+      null,
+      {
+        nome: "Copia",
+        scorciatoia: "Ctrl+C",
+        attiva: terminale.hasSelection(),
+        azione: copia,
+      },
       {
         nome: "Incolla",
+        scorciatoia: "Ctrl+V",
         attiva: !terminata,
         azione: () => incolla().catch(console.error),
       },
-      { nome: "Cerca", attiva: true, azione: () => ricerca.apri() },
+      { nome: "Cerca", scorciatoia: "Ctrl+Shift+F", attiva: true, azione: () => ricerca.apri() },
+      null,
       {
-        nome: "Segnalibri…",
+        nome: `${sincronizzato ? "✓ " : ""}Sincronizza questo pannello`,
         attiva: !terminata,
+        azione: () => sincronia.alterna(scrivi),
+      },
+      {
+        nome: sincronia.qualcuna ? "Stacca tutti i pannelli" : "Sincronizza tutti i pannelli",
+        scorciatoia: "Ctrl+Alt+S",
+        attiva: true,
+        azione: () => sincronia.alternaTutte(),
+      },
+      {
+        nome: "Segnalibri",
+        scorciatoia: "Ctrl+Shift+B",
+        attiva: true,
         azione: () => dispatchEvent(new Event("airix:segnalibri")),
       },
-      {
-        nome: "Trigger…",
-        attiva: true,
-        azione: () => void gestisciTrigger().finally(() => terminale.focus()),
-      },
-      {
-        nome: "Come funziona",
-        attiva: true,
-        azione: () => dispatchEvent(new Event("airix:guida")),
-      },
+      { nome: "Trigger…", attiva: true, azione: apri(gestisciTrigger) },
+      null,
       {
         nome: "Tema…",
         attiva: true,
@@ -226,11 +271,13 @@ export async function usaTerminale(
       },
       {
         nome: "Preferenze…",
+        scorciatoia: "Ctrl+,",
         attiva: true,
-        azione: () => void mostraPreferenze().finally(() => terminale.focus()),
+        azione: apri(mostraPreferenze),
       },
       {
         nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
+        scorciatoia: "Win+\\",
         attiva: true,
         azione: () => impostaTendina(!tendinaAttiva()),
       },
@@ -239,26 +286,38 @@ export async function usaTerminale(
         attiva: true,
         azione: alternaNotifiche,
       },
+      null,
       {
-        nome: `${sincronia.accesa ? "✓ " : ""}Input sincronizzato`,
+        nome: "Come funziona",
+        scorciatoia: "F1",
         attiva: true,
-        azione: () => sincronia.alterna(),
+        azione: () => dispatchEvent(new Event("airix:guida")),
       },
-    ]),
-  );
+    ]);
+  });
 
-  // Ctrl+C resta alla shell, per interrompere i comandi.
+  // Come in Windows Terminal: Ctrl+C copia se c'è una selezione, altrimenti
+  // resta alla shell per interrompere il comando; Ctrl+V incolla.
   terminale.attachCustomKeyEventHandler((evento) => {
-    if (!evento.ctrlKey || !evento.shiftKey || evento.altKey) return true;
+    if (!evento.ctrlKey || evento.altKey) return true;
+    const premuto = evento.type === "keydown";
+    if (!evento.shiftKey) {
+      if (evento.code === "KeyC" && terminale.hasSelection()) {
+        evento.preventDefault();
+        if (premuto) copia();
+        return false;
+      }
+      if (evento.code !== "KeyV") return true;
+    }
     switch (evento.code) {
       case "KeyC":
         evento.preventDefault();
-        if (evento.type === "keydown" && terminale.hasSelection()) {
-          copia();
-        }
+        if (premuto && terminale.hasSelection()) copia();
         return false;
       case "KeyV":
-        // Incolla il WebView: xterm.js riceve il testo e lo manda alla shell.
+        // Il testo arriva da Rust: niente incolla del WebView.
+        evento.preventDefault();
+        if (premuto) incolla().catch(console.error);
         return false;
       case "ArrowUp":
       case "ArrowDown":

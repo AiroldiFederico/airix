@@ -98,11 +98,10 @@ export class Sessioni {
       sessione.pannelli.chiudiTutti();
     };
     // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
-    sessione.pannelli.sincronia.osserva((accesa) => {
-      area.classList.toggle("sincronizzata", accesa);
+    sessione.pannelli.sincronia.osserva((qualcuna) => {
       for (const elemento of [voce, scheda]) {
-        elemento.classList.toggle("sincronizzata", accesa);
-        elemento.title = accesa ? "Input sincronizzato" : "";
+        elemento.classList.toggle("sincronizzata", qualcuna);
+        elemento.title = qualcuna ? "Pannelli sincronizzati" : "";
       }
     });
     this.aperte.push(sessione);

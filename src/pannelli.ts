@@ -36,6 +36,15 @@ export class Pannelli {
     disposizione: Disposizione = { profilo: null },
   ) {
     radice.append(this.costruisci(disposizione, true));
+    // Dal menu del clic destro: agisce sul pannello in cui si è cliccato.
+    radice.addEventListener("airix:pannello", (evento) => {
+      const pannello = (evento.target as Element).closest<HTMLElement>(".pannello");
+      if (!pannello || !this.aperti.has(pannello)) return;
+      const azione = (evento as CustomEvent<Direzione | "chiudi">).detail;
+      this.attivo = pannello;
+      if (azione === "chiudi") this.chiudi(pannello);
+      else this.dividi(azione);
+    });
     this.attivo = radice.querySelector<HTMLElement>(".pannello")!;
   }
 

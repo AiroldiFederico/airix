@@ -2,20 +2,39 @@ export interface Voce {
   nome: string;
   attiva: boolean;
   azione: () => void;
+  /** La scorciatoia, mostrata a destra per impararla. */
+  scorciatoia?: string;
 }
+
+/** `null` è una linea che separa i gruppi di voci. */
+export type Voci = (Voce | null)[];
 
 let aperto: (() => void) | undefined;
 
 /** Mostra un menu nel punto indicato; si chiude con un clic o con Esc. */
-export function mostraMenu(x: number, y: number, voci: Voce[]): void {
+export function mostraMenu(x: number, y: number, voci: Voci): void {
   aperto?.();
   const menu = document.createElement("div");
   menu.className = "menu";
   menu.role = "menu";
 
-  for (const { nome, attiva, azione } of voci) {
+  for (const voce of voci) {
+    if (!voce) {
+      const linea = document.createElement("hr");
+      linea.role = "separator";
+      menu.append(linea);
+      continue;
+    }
+    const { nome, attiva, azione, scorciatoia } = voce;
     const pulsante = document.createElement("button");
-    pulsante.textContent = nome;
+    const testo = document.createElement("span");
+    testo.textContent = nome;
+    pulsante.append(testo);
+    if (scorciatoia) {
+      const tasti = document.createElement("kbd");
+      tasti.textContent = scorciatoia;
+      pulsante.append(tasti);
+    }
     pulsante.disabled = !attiva;
     pulsante.role = "menuitem";
     pulsante.onclick = () => {

@@ -16,10 +16,10 @@ Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Alt+R` | divide a destra |
-| `Ctrl+Alt+D` | divide in basso |
+| `Ctrl+Alt+R` o clic destro → Dividi a destra | divide a destra |
+| `Ctrl+Alt+D` o clic destro → Dividi in basso | divide in basso |
 | `Alt+frecce` | passa al pannello vicino |
-| `Ctrl+Shift+W` | chiude il pannello, senza chiedere conferma |
+| `Ctrl+Shift+W` o clic destro → Chiudi pannello | chiude il pannello, senza chiedere conferma |
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
 | Trascinare la maniglia in alto | sposta il pannello |
@@ -118,12 +118,14 @@ intero come `vim` o `htop`.
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Alt+S` o clic destro → Input sincronizzato | accende o spegne l'input sincronizzato della sessione |
+| clic destro → Sincronizza questo pannello | sincronizza o stacca il pannello in cui si clicca |
+| `Ctrl+Alt+S` o clic destro → Sincronizza tutti i pannelli | sincronizza tutti i pannelli della sessione, o li stacca tutti se lo sono già |
 
-Quando è acceso, ciò che si scrive o si incolla in un pannello arriva a tutti i
-pannelli della sessione: comodo per dare lo stesso comando a più shell. I
-pannelli hanno il bordo arancione e la sessione ha il segno ⇄ nella barra. I
-clic del mouse restano al pannello in cui si fanno.
+Ciò che si scrive o si incolla in un pannello sincronizzato arriva a tutti i
+pannelli sincronizzati della sessione; quelli staccati restano indipendenti.
+Comodo per dare lo stesso comando ad alcune shell e non ad altre. I pannelli
+sincronizzati hanno il bordo arancione e la sessione ha il segno ⇄. I pannelli
+nuovi nascono staccati, e i clic del mouse restano al pannello in cui si fanno.
 
 Chiudendo l'ultima sessione si chiude la finestra.
 
@@ -131,10 +133,11 @@ Chiudendo l'ultima sessione si chiude la finestra.
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Shift+C` | copia il testo selezionato |
-| `Ctrl+Shift+V` | incolla |
-| `Ctrl+C` | interrompe il comando in corso |
-| Clic destro | menu con Copia e Incolla |
+| `Ctrl+C` o `Ctrl+Shift+C` | copia il testo selezionato e toglie la selezione |
+| `Ctrl+V` o `Ctrl+Shift+V` | incolla |
+| `Ctrl+C` senza selezione | interrompe il comando in corso |
+| Doppio clic | seleziona una parola, per esempio il nome di un file |
+| Clic destro | menu con dividi, copia, incolla e le altre voci, con le loro scorciatoie |
 | Rotella del mouse | scorre lo storico |
 | `Ctrl+Shift+↑` `Ctrl+Shift+↓` | salta al comando precedente o successivo nello storico |
 

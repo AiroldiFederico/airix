@@ -1,17 +1,25 @@
 // Evita la finestra di console aggiuntiva nella versione finale.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod appunti;
 mod notifiche;
 mod profili;
 mod tendina;
 mod terminale;
 
 fn main() {
+    // Chi avvia Airix può avergli passato "ignora Ctrl+C", che le shell
+    // erediterebbero: Ctrl+C non interromperebbe più i programmi.
+    unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0) };
+
     tauri::Builder::default()
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
         .manage(terminale::Terminali::default())
         .manage(tendina::Tendina::default())
         .invoke_handler(tauri::generate_handler![
+            appunti::copia,
+            appunti::incolla,
             notifiche::notifica,
             profili::elenca_profili,
             terminale::apri_terminale,

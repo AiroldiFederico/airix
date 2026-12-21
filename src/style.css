@@ -251,8 +251,8 @@ body,
   background: var(--evidenza);
 }
 
-/* Input sincronizzato: tutti i pannelli della sessione ricevono i tasti. */
-.sessione.sincronizzata .pannello::after {
+/* Input sincronizzato: i pannelli che ricevono i tasti degli altri. */
+#app .pannello.sincronizzato::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -261,7 +261,7 @@ body,
   pointer-events: none;
 }
 
-.sessione.sincronizzata .pannello:focus-within::after {
+#app .pannello.sincronizzato:focus-within::after {
   border-width: 2px;
 }
 
@@ -667,4 +667,27 @@ body,
   width: 16px;
   height: 16px;
   accent-color: var(--accento);
+}
+
+/* Menu: le scorciatoie a destra di ogni voce, i gruppi separati da una linea. */
+.menu button {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.menu kbd {
+  color: var(--tenue);
+  font: 12px "Segoe UI", sans-serif;
+}
+
+.menu button:hover:enabled kbd {
+  color: inherit;
+}
+
+.menu hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--linea);
 }
