@@ -17,6 +17,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   per niente, a scelta dal clic destro → Schede…
 - Guida dentro l'app con `F1` o dal clic destro → Come funziona: tutti i comandi
   con illustrazioni ASCII, in una sessione sua. Si apre da sola al primo avvio.
+- Notifiche a fine comando: un comando di almeno 10 secondi che finisce mentre
+  Airix non è in primo piano manda una notifica di Windows con esito, riga del
+  comando e durata. Si spengono dal clic destro.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

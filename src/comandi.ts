@@ -22,10 +22,13 @@ export class Comandi {
   private readonly segni: { marker: IMarker; riuscito: boolean; elemento?: HTMLElement }[] =
     [];
 
-  /** `allaFine` riceve il codice d'uscita di ogni comando che finisce. */
+  /**
+   * `allaFine` riceve il codice d'uscita di ogni comando che finisce e la riga
+   * in cui era scritto, prompt compreso.
+   */
   constructor(
     private readonly terminale: Terminal,
-    allaFine: (codice: number) => void = () => {},
+    allaFine: (codice: number, riga: string) => void = () => {},
   ) {
     terminale.parser.registerOscHandler(133, (dati) => {
       const [tipo, codice] = dati.split(";");
@@ -33,7 +36,7 @@ export class Comandi {
       else if (tipo === "D") {
         const numero = Number(codice ?? 0);
         this.fineComando(numero);
-        allaFine(numero);
+        allaFine(numero, this.rigaUltimoPrompt());
       }
       return true;
     });
@@ -53,6 +56,13 @@ export class Comandi {
         : vivi.find((marker) => marker.line > inCima);
     if (meta) this.terminale.scrollToLine(meta.line);
     else if (verso > 0) this.terminale.scrollToBottom();
+  }
+
+  /** Il testo della riga dell'ultimo prompt, con il comando scritto lì. */
+  private rigaUltimoPrompt(): string {
+    const marker = this.prompt.at(-1);
+    if (!marker || marker.isDisposed) return "";
+    return this.terminale.buffer.active.getLine(marker.line)?.translateToString(true) ?? "";
   }
 
   dispose(): void {

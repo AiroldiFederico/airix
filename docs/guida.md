@@ -131,6 +131,14 @@ Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quell
 uso: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro. Il tema vale
 per tutti i pannelli e le sessioni, cambia subito e resta alle prossime aperture.
 
+## Notifiche a fine comando
+
+Un comando di almeno 10 secondi che finisce mentre Airix non è in primo piano
+manda una notifica di Windows: dice se è riuscito o il codice d'errore, la riga
+del comando e quanto è durato. Clic destro → **Notifiche a fine comando** le
+accende o le spegne; la scelta resta alle aperture successive. Funziona con
+PowerShell e bash, come i segni accanto ai comandi.
+
 ## Finestra a tendina
 
 Clic destro → **Finestra a tendina** trasforma la finestra in una tendina, come

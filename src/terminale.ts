@@ -3,6 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { Comandi } from "./comandi";
 import { mostraMenu } from "./menu";
+import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
 import type { Profilo } from "./profili";
 import { MODI, scegliSchede, schedeCorrenti } from "./schede";
 import { Ricerca } from "./ricerca";
@@ -79,7 +80,9 @@ export async function usaTerminale(
   terminale.open(contenitore);
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
-  const comandi = new Comandi(terminale);
+  const comandi = new Comandi(terminale, (codice, riga) =>
+    notificaFine(codice, riga, Date.now() - ultimoInvio),
+  );
   const ignoraTema = osservaTema((tema) => (terminale.options.theme = coloriXterm(tema)));
 
   let chiudi!: () => void;
@@ -128,8 +131,12 @@ export async function usaTerminale(
       .then(async () => invoke(comando, { id: await id, ...argomenti }))
       .catch(console.error);
   };
+  // Quando è partito l'ultimo comando: l'Invio, anche se arriva dalla sincronia.
+  let ultimoInvio = Date.now();
   const scrivi = (dati: string) => {
-    if (!terminata) invia("scrivi_terminale", { dati });
+    if (terminata) return;
+    if (dati.includes("\r")) ultimoInvio = Date.now();
+    invia("scrivi_terminale", { dati });
   };
   const disiscrivi = sincronia.iscrivi(scrivi);
 
@@ -190,6 +197,11 @@ export async function usaTerminale(
         nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
         attiva: true,
         azione: () => impostaTendina(!tendinaAttiva()),
+      },
+      {
+        nome: `${notificheAttive() ? "✓ " : ""}Notifiche a fine comando`,
+        attiva: true,
+        azione: alternaNotifiche,
       },
       {
         nome: `${sincronia.accesa ? "✓ " : ""}Input sincronizzato`,
