@@ -5,6 +5,10 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [0.2.0] - 2026-12-21
+
+Come Tilix: fine della fase 2 della roadmap.
+
 ### Aggiunto
 - Ricerca nello storico del pannello con `Ctrl+Shift+F` o dal menu del clic
   destro: risultati evidenziati, contatore, `Invio` e `Maiusc+Invio` per

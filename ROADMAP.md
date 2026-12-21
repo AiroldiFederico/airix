@@ -31,4 +31,5 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [ ] Segnalibri, trigger, badge
 - [ ] Password nel Gestore credenziali di Windows
 - [ ] Preferenze grafiche
+- [ ] Altri temi
 - [ ] Installer
