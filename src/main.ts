@@ -1,4 +1,5 @@
 import "@xterm/xterm/css/xterm.css";
+import { controllaAllAvvio } from "./aggiornamenti";
 import { ascoltaScorciatoie } from "./scorciatoie";
 import { Sessioni } from "./sessioni";
 
@@ -11,3 +12,5 @@ if (!localStorage.getItem(GUIDA_VISTA)) {
   localStorage.setItem(GUIDA_VISTA, "sì");
   sessioni.apriGuida();
 }
+
+controllaAllAvvio();

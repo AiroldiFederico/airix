@@ -38,6 +38,13 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Altri temi, con lo schema colori del terminale separato dal tema
 - [x] Installer
 
+## Dopo la 1.0 (1.1)
+- [x] Aggiornamento automatico all'avvio, con installer firmati
+- [x] Segnalibri nella barra laterale, con gruppi, rinomina e trascinamento
+- [x] Input sincronizzato pannello per pannello
+- [x] Dividi e chiudi i pannelli dal menu del clic destro
+- [x] Copia e incolla affidabili, `Ctrl+C` e `Ctrl+V` come in Windows Terminal
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

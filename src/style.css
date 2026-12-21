@@ -853,3 +853,47 @@ body,
   color: var(--tenue);
   font-size: 11px;
 }
+
+/* Finestrelle con pulsanti di scelta, come l'aggiornamento disponibile. */
+.finestrella p.principale {
+  color: var(--testo);
+  font-size: 13px;
+}
+
+.finestrella pre.note {
+  max-height: 180px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: 12px "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.finestrella .azioni {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.finestrella .azioni button {
+  padding: 6px 14px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: none;
+  color: var(--testo);
+  font: 13px "Segoe UI", sans-serif;
+}
+
+.finestrella .azioni button.primario {
+  border-color: var(--accento);
+  background: var(--accento);
+  color: #fff;
+}
+
+.finestrella .azioni button:disabled {
+  opacity: 0.6;
+}

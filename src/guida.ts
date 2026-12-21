@@ -131,6 +131,7 @@ const GUIDA = [
   riga("clic destro → Tendina", "finestra a tendina in alto, stile Quake"),
   riga("Win+\\", "mostra o nasconde la tendina, da ogni programma"),
   riga("clic destro → Notifiche", "avvisa a fine comando, se Airix è dietro"),
+  riga("all'avvio", "propone le versioni nuove: Aggiorna ora o Più tardi"),
   "",
   `  ${tenue("Un comando di almeno 10 secondi che finisce mentre Airix non è in primo")}`,
   `  ${tenue("piano manda una notifica di Windows con l'esito e la durata.")}`,

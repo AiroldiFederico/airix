@@ -5,7 +5,13 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.1.0] - 2026-12-21
+
 ### Aggiunto
+- Aggiornamento automatico: all'avvio Airix controlla se su GitHub c'è una
+  versione nuova e la propone; con "Aggiorna ora" la scarica, ne verifica la
+  firma, la installa e si riapre. Si spegne nelle preferenze, dove si può anche
+  cercare un aggiornamento a mano.
 - `Ctrl+C` copia se c'è del testo selezionato, altrimenti interrompe il comando;
   `Ctrl+V` incolla. Come in Windows Terminal.
 - Nel menu del clic destro: Dividi a destra, Dividi in basso e Chiudi pannello,

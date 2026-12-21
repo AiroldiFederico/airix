@@ -1,6 +1,7 @@
 // Evita la finestra di console aggiuntiva nella versione finale.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod aggiornamenti;
 mod appunti;
 mod notifiche;
 mod profili;
@@ -13,11 +14,14 @@ fn main() {
     unsafe { windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0) };
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_notification::init())
         .manage(terminale::Terminali::default())
         .manage(tendina::Tendina::default())
         .invoke_handler(tauri::generate_handler![
+            aggiornamenti::cerca_aggiornamento,
+            aggiornamenti::installa_aggiornamento,
             appunti::copia,
             appunti::incolla,
             notifiche::notifica,

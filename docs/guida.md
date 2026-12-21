@@ -213,6 +213,15 @@ terminali (sfondo, testo e i colori dei programmi) come un altro tema: per
 esempio l'interfaccia di Airix chiaro con il terminale di Dracula. Con "Come il
 tema" segue il tema.
 
+## Aggiornamenti
+
+All'avvio Airix controlla su GitHub se c'è una versione nuova. Se c'è, la
+propone con le sue novità: **Aggiorna ora** la scarica, ne verifica la firma, la
+installa e riapre Airix; **Più tardi** la ripropone al prossimo avvio. Le shell
+aperte si chiudono durante l'aggiornamento. Nelle preferenze si spegne il
+controllo all'avvio e c'è il pulsante **Cerca aggiornamenti ora**. Senza rete il
+controllo all'avvio non dice nulla.
+
 ## Notifiche a fine comando
 
 Un comando di almeno 10 secondi che finisce mentre Airix non è in primo piano

@@ -14,7 +14,8 @@ Scarica `Airix_<versione>_x64-setup.exe` dall'ultima
 [release](https://github.com/AiroldiFederico/airix/releases/latest) e aprilo.
 Airix si installa solo per il tuo utente, senza permessi da amministratore, e
 compare nel menu Start; si disinstalla da Impostazioni → App. Serve Windows 11
-(o Windows 10 con WebView2).
+(o Windows 10 con WebView2). Dalla versione 1.1 Airix propone da solo gli
+aggiornamenti all'avvio.
 
 ## Obiettivo
 
@@ -45,6 +46,28 @@ npm run tauri dev                          # avvia con aggiornamento automatico
 npm run tauri build -- --debug --no-bundle # crea solo l'eseguibile di prova
 npm run tauri build                        # crea l'installer in src-tauri/target/release/bundle/nsis
 ```
+
+### Pubblicare una versione
+
+Gli aggiornamenti automatici accettano solo installer firmati con la chiave di
+Airix. La chiave privata **non** sta nel repository: è in `~/.tauri/airix.key`,
+e senza di lei le versioni installate non riceveranno più aggiornamenti; la
+pubblica è in `src-tauri/tauri.conf.json`.
+
+1. Aggiorna la versione in `package.json`, `src-tauri/Cargo.toml` e
+   `src-tauri/tauri.conf.json`, e scrivi la sua sezione nel changelog.
+2. Compila con la chiave e prepara `latest.json`:
+
+   ```powershell
+   $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw ~/.tauri/airix.key
+   $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
+   npm run tauri build
+   node scripts/latest.mjs
+   ```
+
+3. Crea la release `vX.Y.Z` su GitHub e allega da
+   `src-tauri/target/release/bundle/nsis` l'installer, la sua firma `.sig` e
+   `latest.json`. Airix legge `latest.json` dall'ultima release.
 
 ## Rapporto con Tilix
 

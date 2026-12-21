@@ -1,4 +1,5 @@
 import type { ITerminalOptions } from "@xterm/xterm";
+import { cercaOra, controlloAttivo, impostaControllo } from "./aggiornamenti";
 import { finestrella } from "./finestrella";
 import { MODI, osservaSchede, scegliSchede, schedeCorrenti, type Schede } from "./schede";
 import {
@@ -239,7 +240,18 @@ export async function mostraPreferenze(): Promise<void> {
     const nota = document.createElement("p");
     nota.textContent =
       "Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione";
-    finestra.append(griglia, ripristina, nota);
+    const controlla = document.createElement("input");
+    controlla.type = "checkbox";
+    controlla.onchange = () => impostaControllo(controlla.checked);
+    riga("Cerca aggiornamenti all'avvio", controlla, () => (controlla.checked = controlloAttivo()));
+    const cerca = document.createElement("button");
+    cerca.className = "nuovo";
+    cerca.textContent = "Cerca aggiornamenti ora";
+    cerca.onclick = () => {
+      finestra.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      void cercaOra();
+    };
+    finestra.append(griglia, ripristina, cerca, nota);
     griglia.querySelector("select")!.focus();
   });
 }
