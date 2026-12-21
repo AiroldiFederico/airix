@@ -26,7 +26,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Finestra a tendina (Quake)
 
 ## Fase 3: rifiniture (1.0)
-- [ ] Integrazione con PowerShell e bash (cartella corrente, fine comando)
+- [x] Integrazione con PowerShell e bash (cartella corrente, fine comando)
 - [ ] Notifiche a fine comando
 - [ ] Guida dentro l'app: voce "Come funziona" nel menu del clic destro, che mostra
   in un pannello tutti i comandi e le funzioni con illustrazioni ASCII; si apre

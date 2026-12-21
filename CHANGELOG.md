@@ -9,6 +9,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Cartella corrente: PowerShell e bash la comunicano ad Airix a ogni prompt.
   Dividendo un pannello il nuovo si apre nella stessa cartella, se ha la stessa
   shell, e i layout salvati ricordano la cartella di ogni pannello.
+- Fine dei comandi: accanto a ogni comando finito una barretta verde o rossa
+  secondo l'esito, ripetuta nel righello a destra; `Ctrl+Shift+↑` e
+  `Ctrl+Shift+↓` saltano da un comando all'altro nello storico.
 
 ## [0.2.0] - 2026-12-21
 

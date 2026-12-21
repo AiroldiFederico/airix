@@ -1,6 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
+import { Comandi } from "./comandi";
 import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
 import { Ricerca } from "./ricerca";
@@ -51,12 +52,15 @@ export async function usaTerminale(
     windowsPty: { backend: "conpty", buildNumber: 22000 },
     // Serve alla ricerca per evidenziare i risultati.
     allowProposedApi: true,
+    // Il righello a destra con i segni della ricerca e dei comandi.
+    overviewRuler: { width: 8 },
   });
   const adatta = new FitAddon();
   terminale.loadAddon(adatta);
   terminale.open(contenitore);
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
+  const comandi = new Comandi(terminale);
   const ignoraTema = osservaTema((tema) => (terminale.options.theme = tema.terminale));
 
   let chiudi!: () => void;
@@ -179,6 +183,12 @@ export async function usaTerminale(
       case "KeyV":
         // Incolla il WebView: xterm.js riceve il testo e lo manda alla shell.
         return false;
+      case "ArrowUp":
+      case "ArrowDown":
+        // Salta da un comando all'altro nello storico.
+        evento.preventDefault();
+        if (evento.type === "keydown") comandi.vai(evento.code === "ArrowUp" ? -1 : 1);
+        return false;
       case "KeyF":
         evento.preventDefault();
         if (evento.type === "keydown") ricerca.apri();
@@ -203,6 +213,7 @@ export async function usaTerminale(
   output.onmessage = () => {};
   disiscrivi();
   ignoraTema();
+  comandi.dispose();
   invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();

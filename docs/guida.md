@@ -82,6 +82,12 @@ chiude la finestra.
 | `Ctrl+C` | interrompe il comando in corso |
 | Clic destro | menu con Copia e Incolla |
 | Rotella del mouse | scorre lo storico |
+| `Ctrl+Shift+↑` `Ctrl+Shift+↓` | salta al comando precedente o successivo nello storico |
+
+Ogni comando finito ha accanto, a sinistra, una barretta verde se è riuscito e
+rossa se è fallito, ripetuta nel righello a destra del pannello. Un Invio a
+vuoto non lascia segni. Funziona con PowerShell e con bash; con altre shell,
+come zsh, non compaiono segni.
 
 ## Ricerca nello storico
 

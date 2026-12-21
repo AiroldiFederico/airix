@@ -14,22 +14,43 @@ pub enum Profilo {
     Wsl { distribuzione: String },
 }
 
-/// Aggiunto al prompt di PowerShell, dopo il profilo dell'utente: a ogni prompt
-/// comunica la cartella corrente con OSC 9;9, come in Windows Terminal.
+/// Aggiunto al prompt di PowerShell, dopo il profilo dell'utente. A ogni prompt
+/// comunica, come in Windows Terminal, il codice d'uscita del comando appena
+/// finito (OSC 133;D), la cartella corrente (OSC 9;9) e l'inizio del prompt
+/// (OSC 133;A). Un Invio a vuoto non aggiunge nulla allo storico: lì non è
+/// finito nessun comando.
 const INTEGRAZIONE_POWERSHELL: &str = r#"
 $global:__AirixPrompt = $function:prompt
+$global:__AirixStoria = $null
 function global:prompt {
-  $cartella = $executionContext.SessionState.Path.CurrentLocation
+  $riuscito = $?
+  $codice = if ($riuscito) { 0 } elseif ($global:LASTEXITCODE) { $global:LASTEXITCODE } else { 1 }
+  $e = [char]27
   $segnale = ''
-  if ($cartella.Provider.Name -eq 'FileSystem') {
-    $segnale = "$([char]27)]9;9;`"$($cartella.ProviderPath)`"$([char]27)\"
+  $ultimo = (Get-History -Count 1).Id
+  if ($null -ne $ultimo -and $ultimo -ne $global:__AirixStoria) {
+    $segnale += "$e]133;D;$codice$e\"
   }
+  $global:__AirixStoria = $ultimo
+  $cartella = $executionContext.SessionState.Path.CurrentLocation
+  if ($cartella.Provider.Name -eq 'FileSystem') {
+    $segnale += "$e]9;9;`"$($cartella.ProviderPath)`"$e\"
+  }
+  $segnale += "$e]133;A$e\"
   $segnale + (& $global:__AirixPrompt)
 }
 "#;
 
-/// Per bash: a ogni prompt comunica la cartella corrente con OSC 7.
-const INTEGRAZIONE_BASH: &str = r#"printf '\033]7;file://%s%s\033\\' "$HOSTNAME" "$PWD""#;
+/// Lo stesso per bash, in `PROMPT_COMMAND`: codice d'uscita (OSC 133;D), cartella
+/// (OSC 7) e inizio del prompt (OSC 133;A). `HISTCMD` cambia solo quando si
+/// esegue un comando.
+const INTEGRAZIONE_BASH: &str = concat!(
+    r#"__airix_esito=$?; "#,
+    r#"if [ "$HISTCMD" != "${__airix_storia-}" ]; then "#,
+    r#"[ -n "${__airix_storia-}" ] && printf '\033]133;D;%s\033\\' "$__airix_esito"; "#,
+    r#"__airix_storia=$HISTCMD; fi; "#,
+    r#"printf '\033]7;file://%s%s\033\\\033]133;A\033\\' "$HOSTNAME" "$PWD""#,
+);
 
 impl Profilo {
     /// Il comando che avvia la shell in `cartella`, se c'è, altrimenti in
