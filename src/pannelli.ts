@@ -128,12 +128,112 @@ export class Pannelli {
       if (evento.target === pannello) this.mettiAFuoco();
     });
 
+    pannello.append(this.creaManiglia(pannello));
+
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);
     this.riempi(pannello, profilo, fuoco, fermo.signal)
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;
+  }
+
+  /**
+   * La maniglia per trascinare `pannello` su un altro: vicino a un bordo ci va
+   * accanto da quel lato, al centro si scambiano di posto.
+   */
+  private creaManiglia(pannello: HTMLElement): HTMLElement {
+    const maniglia = document.createElement("div");
+    maniglia.className = "maniglia";
+    maniglia.title = "Trascina per spostare il pannello";
+    let anteprima: HTMLElement | undefined;
+    let meta: { bersaglio: HTMLElement; zona: Zona } | undefined;
+
+    const finisci = () => {
+      anteprima?.remove();
+      anteprima = meta = undefined;
+      pannello.classList.remove("trascinato");
+    };
+
+    // Il fuoco resta al terminale.
+    maniglia.onmousedown = (evento) => evento.preventDefault();
+    maniglia.onpointerdown = (evento) => {
+      if (evento.button !== 0) return;
+      maniglia.setPointerCapture(evento.pointerId);
+      pannello.classList.add("trascinato");
+      anteprima = document.createElement("div");
+      anteprima.className = "anteprima";
+      anteprima.hidden = true;
+      document.body.append(anteprima);
+    };
+    maniglia.onpointermove = (evento) => {
+      if (!anteprima || !maniglia.hasPointerCapture(evento.pointerId)) return;
+      const bersaglio = document
+        .elementFromPoint(evento.clientX, evento.clientY)
+        ?.closest<HTMLElement>(".pannello");
+      if (!bersaglio || bersaglio === pannello || !this.aperti.has(bersaglio)) {
+        anteprima.hidden = true;
+        meta = undefined;
+        return;
+      }
+      const area = bersaglio.getBoundingClientRect();
+      const zona = zonaDi(
+        (evento.clientX - area.x) / area.width,
+        (evento.clientY - area.y) / area.height,
+      );
+      meta = { bersaglio, zona };
+      const [x, y, larghezza, altezza] = {
+        centro: [0, 0, 1, 1],
+        sinistra: [0, 0, 0.5, 1],
+        destra: [0.5, 0, 0.5, 1],
+        sopra: [0, 0, 1, 0.5],
+        sotto: [0, 0.5, 1, 0.5],
+      }[zona];
+      Object.assign(anteprima.style, {
+        left: `${area.x + x * area.width}px`,
+        top: `${area.y + y * area.height}px`,
+        width: `${larghezza * area.width}px`,
+        height: `${altezza * area.height}px`,
+      });
+      anteprima.hidden = false;
+    };
+    maniglia.onpointerup = () => {
+      if (meta) this.sposta(pannello, meta.bersaglio, meta.zona);
+      finisci();
+    };
+    maniglia.onpointercancel = finisci;
+    return maniglia;
+  }
+
+  /** Mette `pannello` nella `zona` di `bersaglio`. */
+  private sposta(pannello: HTMLElement, bersaglio: HTMLElement, zona: Zona): void {
+    if (zona === "centro") {
+      const segnaposto = document.createComment("");
+      pannello.replaceWith(segnaposto);
+      bersaglio.replaceWith(pannello);
+      segnaposto.replaceWith(bersaglio);
+    } else {
+      // Toglie il pannello: la sua divisione lascia il posto all'altra parte.
+      const vecchia = pannello.parentElement!;
+      const vicino = [...vecchia.children].find(
+        (parte) => parte !== pannello && !parte.matches(".bordo"),
+      )!;
+      vecchia.replaceWith(vicino);
+
+      const direzione: Direzione =
+        zona === "sinistra" || zona === "destra" ? "riga" : "colonna";
+      const prima = zona === "sinistra" || zona === "sopra";
+      const divisione = creaDivisione(direzione);
+      bersaglio.replaceWith(divisione);
+      divisione.append(
+        prima ? pannello : bersaglio,
+        creaBordo(divisione, direzione),
+        prima ? bersaglio : pannello,
+      );
+    }
+    // Spostare un elemento nel DOM gli toglie il fuoco: va ridato.
+    this.attivo = pannello;
+    this.mettiAFuoco();
   }
 
   /** Usa la shell finché non termina. */
@@ -156,6 +256,17 @@ export class Pannelli {
     if (!fermo.aborted)
       await usaTerminale(pannello, profilo, this.sincronia, fuoco, fermo);
   }
+}
+
+type Zona = "centro" | "sinistra" | "destra" | "sopra" | "sotto";
+
+/** La zona di un pannello in cui cade il punto (`x`, `y`), in frazioni da 0 a 1. */
+function zonaDi(x: number, y: number): Zona {
+  const daiLati = Math.min(x, 1 - x);
+  const daSopraOSotto = Math.min(y, 1 - y);
+  if (daiLati > 0.25 && daSopraOSotto > 0.25) return "centro";
+  if (daiLati < daSopraOSotto) return x < 0.5 ? "sinistra" : "destra";
+  return y < 0.5 ? "sopra" : "sotto";
 }
 
 function creaDivisione(direzione: Direzione): HTMLElement {

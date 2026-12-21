@@ -19,6 +19,12 @@ Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si
 | `Ctrl+Shift+W` | chiude il pannello, senza chiedere conferma |
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
+| Trascinare la maniglia in alto | sposta il pannello |
+
+Con più pannelli, passando il mouse su uno compare in alto al centro una
+maniglia. Trascinandola su un altro pannello, un riquadro azzurro mostra dove
+finirà: vicino a un bordo va accanto a quel pannello da quel lato, al centro i
+due si scambiano di posto. Rilasciando fuori da un pannello non cambia nulla.
 
 Il pannello attivo ha il bordo azzurro. Anche `exit` chiude il pannello; se la
 shell segnala un errore, il messaggio resta visibile finché si preme `Invio`.

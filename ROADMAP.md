@@ -20,7 +20,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 ## Fase 2: come Tilix (0.2)
 - [x] Input sincronizzato
 - [x] Layout salvati
-- [ ] Trascinamento dei pannelli
+- [x] Trascinamento dei pannelli
 - [x] Ricerca nello storico
 - [x] Temi
 - [ ] Finestra a tendina (Quake)
