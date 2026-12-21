@@ -27,6 +27,12 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Preferenze con `Ctrl+,` o dal clic destro: carattere, dimensione del testo,
   interlinea, cursore, righe di storico, tema e schede, applicati subito.
   `Ctrl+rotella` cambia la dimensione del testo, `Ctrl+0` la riporta a 14.
+- Nove temi nuovi: Dracula, Nord, Gruvbox scuro, One Dark, Monokai, Tokyo Night,
+  Catppuccin Mocha e Latte, GitHub chiaro.
+- Schema colori del terminale nelle preferenze: i colori del solo terminale
+  presi da un altro tema, separati da quelli dell'interfaccia.
+- Il carattere si sceglie scrivendone il nome, con i suggerimenti dei caratteri
+  a spaziatura fissa installati.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

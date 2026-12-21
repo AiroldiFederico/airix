@@ -11,10 +11,17 @@ import { Ricerca } from "./ricerca";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { impostaTendina, tendinaAttiva } from "./tendina";
-import { TEMI, osservaTema, scegliTema, temaCorrente, type Tema } from "./temi";
+import {
+  TEMI,
+  osservaTema,
+  schemaCorrente,
+  scegliTema,
+  temaCorrente,
+  type Schema,
+} from "./temi";
 
 /** I colori del tema per xterm.js; il righello a destra non ha il bordo. */
-const coloriXterm = ({ terminale }: Tema) => ({
+const coloriXterm = ({ terminale }: Schema) => ({
   ...terminale,
   overviewRulerBorder: terminale.background,
 });
@@ -25,7 +32,7 @@ const mostraTemi = (x: number, y: number) =>
     x,
     y,
     TEMI.map((tema) => ({
-      nome: `${tema === temaCorrente() ? "✓ " : "\u2003"}${tema.nome}`,
+      nome: `${tema.nome === temaCorrente().nome ? "✓ " : "\u2003"}${tema.nome}`,
       attiva: true,
       azione: () => scegliTema(tema),
     })),
@@ -73,7 +80,7 @@ export async function usaTerminale(
 ): Promise<void> {
   const terminale = new Terminal({
     ...opzioniTerminale(),
-    theme: coloriXterm(temaCorrente()),
+    theme: coloriXterm(schemaCorrente()),
     // La prima build di Windows 11: basta per far riadattare le righe lunghe.
     windowsPty: { backend: "conpty", buildNumber: 22000 },
     // Serve alla ricerca per evidenziare i risultati.
@@ -90,7 +97,9 @@ export async function usaTerminale(
   const comandi = new Comandi(terminale, (codice, riga) =>
     notificaFine(codice, riga, Date.now() - ultimoInvio),
   );
-  const ignoraTema = osservaTema((tema) => (terminale.options.theme = coloriXterm(tema)));
+  const ignoraTema = osservaTema(
+    () => (terminale.options.theme = coloriXterm(schemaCorrente())),
+  );
   const ignoraPreferenze = osservaPreferenze(() => {
     Object.assign(terminale.options, opzioniTerminale());
     adatta.fit();

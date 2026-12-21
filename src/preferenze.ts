@@ -1,7 +1,14 @@
 import type { ITerminalOptions } from "@xterm/xterm";
 import { finestrella } from "./finestrella";
 import { MODI, osservaSchede, scegliSchede, schedeCorrenti, type Schede } from "./schede";
-import { TEMI, osservaTema, scegliTema, temaCorrente } from "./temi";
+import {
+  TEMI,
+  osservaTema,
+  scegliSchema,
+  scegliTema,
+  schemaScelto,
+  temaCorrente,
+} from "./temi";
 
 type Cursore = "block" | "bar" | "underline";
 
@@ -24,13 +31,49 @@ const PREDEFINITE: Preferenze = {
   storico: 1000,
 };
 
-export const CARATTERI = [
+/** Caratteri a spaziatura fissa diffusi: si propongono quelli installati. */
+const CANDIDATI = [
   "Cascadia Mono",
   "Cascadia Code",
+  "CaskaydiaCove Nerd Font",
+  "CaskaydiaMono Nerd Font",
   "Consolas",
   "Lucida Console",
   "Courier New",
+  "JetBrains Mono",
+  "JetBrainsMono Nerd Font",
+  "Fira Code",
+  "FiraCode Nerd Font",
+  "Fira Mono",
+  "Hack",
+  "Hack Nerd Font",
+  "MesloLGS NF",
+  "Source Code Pro",
+  "IBM Plex Mono",
+  "Iosevka",
+  "Ubuntu Mono",
+  "Roboto Mono",
+  "DejaVu Sans Mono",
+  "Inconsolata",
+  "Victor Mono",
 ];
+
+/**
+ * I candidati installati in Windows. Un carattere c'è se un testo scritto con
+ * lui ha una larghezza diversa da quella dei caratteri di riserva.
+ */
+export function caratteriInstallati(): string[] {
+  const contesto = document.createElement("canvas").getContext("2d")!;
+  const larghezza = (carattere: string) => {
+    contesto.font = `72px ${carattere}`;
+    return contesto.measureText("mmmmmmmmmmlli10OOW@").width;
+  };
+  const riserve = ["monospace", "sans-serif", "serif"];
+  const basi = riserve.map(larghezza);
+  return CANDIDATI.filter((nome) =>
+    riserve.some((riserva, indice) => larghezza(`"${nome}", ${riserva}`) !== basi[indice]),
+  );
+}
 const CURSORI: { cursore: Cursore; nome: string }[] = [
   { cursore: "block", nome: "Blocco" },
   { cursore: "bar", nome: "Barra" },
@@ -127,12 +170,20 @@ export async function mostraPreferenze(): Promise<void> {
       riga(nome, campo, () => (campo.value = String(correnti[chiave])));
     };
 
-    scelta(
-      "Carattere",
-      CARATTERI.map((nome) => ({ valore: nome, nome })),
-      () => correnti.carattere,
-      (carattere) => cambia({ carattere }),
-    );
+    const carattere = document.createElement("input");
+    carattere.type = "text";
+    carattere.spellcheck = false;
+    carattere.placeholder = "Nome del carattere";
+    carattere.setAttribute("list", "airix-caratteri");
+    const suggeriti = document.createElement("datalist");
+    suggeriti.id = "airix-caratteri";
+    for (const nome of caratteriInstallati()) suggeriti.append(new Option(nome));
+    finestra.append(suggeriti);
+    carattere.onchange = () => {
+      const nome = carattere.value.trim();
+      if (nome) cambia({ carattere: nome });
+    };
+    riga("Carattere", carattere, () => (carattere.value = correnti.carattere));
     numero("Dimensione del testo", "dimensione", 1);
     numero("Interlinea", "interlinea", 0.1);
     scelta(
@@ -151,6 +202,15 @@ export async function mostraPreferenze(): Promise<void> {
       TEMI.map(({ nome }) => ({ valore: nome, nome })),
       () => temaCorrente().nome,
       (nome) => scegliTema(TEMI.find((tema) => tema.nome === nome)!),
+    );
+    scelta(
+      "Schema colori del terminale",
+      [
+        { valore: "", nome: "Come il tema" },
+        ...TEMI.map(({ nome }) => ({ valore: nome, nome })),
+      ],
+      () => schemaScelto() ?? "",
+      (nome) => scegliSchema(nome || null),
     );
     scelta(
       "Schede",

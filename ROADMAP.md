@@ -35,7 +35,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Trigger: azioni quando nell'output compare un testo
 - [x] Barra del titolo integrata, con schede in alto, a sinistra o nessuna
 - [x] Preferenze grafiche: carattere, dimensione, interlinea, cursore, storico
-- [ ] Altri temi
+- [x] Altri temi, con lo schema colori del terminale separato dal tema
 - [ ] Installer
 
 ## Extra

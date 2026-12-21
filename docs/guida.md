@@ -166,12 +166,13 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 
 | Voce | Scelte |
 |---|---|
-| Carattere | Cascadia Mono, Cascadia Code, Consolas, Lucida Console, Courier New |
+| Carattere | si scrive il nome di un carattere installato; i suggerimenti sono quelli a spaziatura fissa che Airix trova, come Cascadia Mono, Consolas, JetBrains Mono, Fira Code o i Nerd Font |
 | Dimensione del testo | da 8 a 32 (predefinita 14) |
 | Interlinea | da 1 a 2 |
 | Cursore | blocco, barra o sottolineato; lampeggiante o fisso |
 | Righe di storico | quante righe restano scorrendo indietro (predefinite 1000) |
 | Tema, Schede | le stesse scelte del clic destro |
+| Schema colori del terminale | i colori del solo terminale presi da un altro tema, o "Come il tema" |
 
 | Comando | Effetto |
 |---|---|
@@ -184,8 +185,15 @@ toccare tema e schede.
 ## Temi
 
 Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quello in
-uso: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro. Il tema vale
-per tutti i pannelli e le sessioni, cambia subito e resta alle prossime aperture.
+uso: Airix scuro e chiaro, Solarized scuro e chiaro, Dracula, Nord, Gruvbox
+scuro, One Dark, Monokai, Tokyo Night, Catppuccin Mocha e Latte, GitHub chiaro.
+Il tema colora tutta l'app, barra del titolo, menu e terminali, cambia subito e
+resta alle prossime aperture.
+
+Nelle preferenze, **Schema colori del terminale** colora solo l'interno dei
+terminali (sfondo, testo e i colori dei programmi) come un altro tema: per
+esempio l'interfaccia di Airix chiaro con il terminale di Dracula. Con "Come il
+tema" segue il tema.
 
 ## Notifiche a fine comando
 

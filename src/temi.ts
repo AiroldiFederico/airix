@@ -146,26 +146,289 @@ export const TEMI: Tema[] = [
       sincronia: SOLARIZED.yellow,
     },
   },
+  // Temi di altri autori, ricavati dalle loro tavolozze pubbliche.
+  daTavolozza("Dracula", true, {
+    background: "#282a36",
+    foreground: "#f8f8f2",
+    cursor: "#f8f8f2",
+    selectionBackground: "#44475a",
+    black: "#21222c",
+    red: "#ff5555",
+    green: "#50fa7b",
+    yellow: "#f1fa8c",
+    blue: "#bd93f9",
+    magenta: "#ff79c6",
+    cyan: "#8be9fd",
+    white: "#f8f8f2",
+    brightBlack: "#6272a4",
+    brightRed: "#ff6e6e",
+    brightGreen: "#69ff94",
+    brightYellow: "#ffffa5",
+    brightBlue: "#d6acff",
+    brightMagenta: "#ff92df",
+    brightCyan: "#a4ffff",
+    brightWhite: "#ffffff",
+  }),
+  daTavolozza("Nord", true, {
+    background: "#2e3440",
+    foreground: "#d8dee9",
+    cursor: "#d8dee9",
+    selectionBackground: "#434c5e",
+    black: "#3b4252",
+    red: "#bf616a",
+    green: "#a3be8c",
+    yellow: "#ebcb8b",
+    blue: "#81a1c1",
+    magenta: "#b48ead",
+    cyan: "#88c0d0",
+    white: "#e5e9f0",
+    brightBlack: "#4c566a",
+    brightRed: "#bf616a",
+    brightGreen: "#a3be8c",
+    brightYellow: "#ebcb8b",
+    brightBlue: "#81a1c1",
+    brightMagenta: "#b48ead",
+    brightCyan: "#8fbcbb",
+    brightWhite: "#eceff4",
+  }),
+  daTavolozza("Gruvbox scuro", true, {
+    background: "#282828",
+    foreground: "#ebdbb2",
+    cursor: "#ebdbb2",
+    selectionBackground: "#504945",
+    black: "#282828",
+    red: "#cc241d",
+    green: "#98971a",
+    yellow: "#d79921",
+    blue: "#458588",
+    magenta: "#b16286",
+    cyan: "#689d6a",
+    white: "#a89984",
+    brightBlack: "#928374",
+    brightRed: "#fb4934",
+    brightGreen: "#b8bb26",
+    brightYellow: "#fabd2f",
+    brightBlue: "#83a598",
+    brightMagenta: "#d3869b",
+    brightCyan: "#8ec07c",
+    brightWhite: "#ebdbb2",
+  }),
+  daTavolozza("One Dark", true, {
+    background: "#282c34",
+    foreground: "#abb2bf",
+    cursor: "#528bff",
+    selectionBackground: "#3e4451",
+    black: "#3f4451",
+    red: "#e06c75",
+    green: "#98c379",
+    yellow: "#e5c07b",
+    blue: "#61afef",
+    magenta: "#c678dd",
+    cyan: "#56b6c2",
+    white: "#abb2bf",
+    brightBlack: "#5c6370",
+    brightRed: "#ef596f",
+    brightGreen: "#89ca78",
+    brightYellow: "#e5c07b",
+    brightBlue: "#61afef",
+    brightMagenta: "#d55fde",
+    brightCyan: "#2bbac5",
+    brightWhite: "#ffffff",
+  }),
+  daTavolozza("Monokai", true, {
+    background: "#272822",
+    foreground: "#f8f8f2",
+    cursor: "#f8f8f0",
+    selectionBackground: "#49483e",
+    black: "#272822",
+    red: "#f92672",
+    green: "#a6e22e",
+    yellow: "#f4bf75",
+    blue: "#66d9ef",
+    magenta: "#ae81ff",
+    cyan: "#a1efe4",
+    white: "#f8f8f2",
+    brightBlack: "#75715e",
+    brightRed: "#f92672",
+    brightGreen: "#a6e22e",
+    brightYellow: "#f4bf75",
+    brightBlue: "#66d9ef",
+    brightMagenta: "#ae81ff",
+    brightCyan: "#a1efe4",
+    brightWhite: "#f9f8f5",
+  }),
+  daTavolozza("Tokyo Night", true, {
+    background: "#1a1b26",
+    foreground: "#c0caf5",
+    cursor: "#c0caf5",
+    selectionBackground: "#33467c",
+    black: "#15161e",
+    red: "#f7768e",
+    green: "#9ece6a",
+    yellow: "#e0af68",
+    blue: "#7aa2f7",
+    magenta: "#bb9af7",
+    cyan: "#7dcfff",
+    white: "#a9b1d6",
+    brightBlack: "#414868",
+    brightRed: "#f7768e",
+    brightGreen: "#9ece6a",
+    brightYellow: "#e0af68",
+    brightBlue: "#7aa2f7",
+    brightMagenta: "#bb9af7",
+    brightCyan: "#7dcfff",
+    brightWhite: "#c0caf5",
+  }),
+  daTavolozza("Catppuccin Mocha", true, {
+    background: "#1e1e2e",
+    foreground: "#cdd6f4",
+    cursor: "#f5e0dc",
+    selectionBackground: "#585b70",
+    black: "#45475a",
+    red: "#f38ba8",
+    green: "#a6e3a1",
+    yellow: "#f9e2af",
+    blue: "#89b4fa",
+    magenta: "#f5c2e7",
+    cyan: "#94e2d5",
+    white: "#bac2de",
+    brightBlack: "#585b70",
+    brightRed: "#f38ba8",
+    brightGreen: "#a6e3a1",
+    brightYellow: "#f9e2af",
+    brightBlue: "#89b4fa",
+    brightMagenta: "#f5c2e7",
+    brightCyan: "#94e2d5",
+    brightWhite: "#a6adc8",
+  }),
+  daTavolozza("Catppuccin Latte", false, {
+    background: "#eff1f5",
+    foreground: "#4c4f69",
+    cursor: "#dc8a78",
+    selectionBackground: "#acb0be",
+    black: "#5c5f77",
+    red: "#d20f39",
+    green: "#40a02b",
+    yellow: "#df8e1d",
+    blue: "#1e66f5",
+    magenta: "#ea76cb",
+    cyan: "#179299",
+    white: "#acb0be",
+    brightBlack: "#6c6f85",
+    brightRed: "#d20f39",
+    brightGreen: "#40a02b",
+    brightYellow: "#df8e1d",
+    brightBlue: "#1e66f5",
+    brightMagenta: "#ea76cb",
+    brightCyan: "#179299",
+    brightWhite: "#bcc0cc",
+  }),
+  daTavolozza("GitHub chiaro", false, {
+    background: "#ffffff",
+    foreground: "#24292f",
+    cursor: "#0969da",
+    selectionBackground: "#add6ff",
+    black: "#24292f",
+    red: "#cf222e",
+    green: "#116329",
+    yellow: "#4d2d00",
+    blue: "#0969da",
+    magenta: "#8250df",
+    cyan: "#1b7c83",
+    white: "#6e7781",
+    brightBlack: "#57606a",
+    brightRed: "#a40e26",
+    brightGreen: "#1a7f37",
+    brightYellow: "#633c01",
+    brightBlue: "#218bff",
+    brightMagenta: "#a475f9",
+    brightCyan: "#3192aa",
+    brightWhite: "#8c959f",
+  }),
 ];
 
-const CHIAVE = "airix.tema";
-let corrente = TEMI.find(({ nome }) => nome === localStorage.getItem(CHIAVE)) ?? TEMI[0];
-const osservatori = new Set<(tema: Tema) => void>();
+/** Mescola due colori `#rrggbb`: `quota` è quanto del secondo. */
+function mescola(primo: string, secondo: string, quota: number): string {
+  const canali = (colore: string) =>
+    [1, 3, 5].map((inizio) => parseInt(colore.slice(inizio, inizio + 2), 16));
+  const [a, b] = [canali(primo), canali(secondo)];
+  return `#${a
+    .map((valore, indice) =>
+      Math.round(valore + (b[indice] - valore) * quota)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
 
+/** Un tema completo da una tavolozza di terminale: l'interfaccia si ricava da lì. */
+function daTavolozza(nome: string, scuro: boolean, terminale: Tema["terminale"]): Tema {
+  const { background: sfondo, foreground: testo } = terminale;
+  return {
+    nome,
+    scuro,
+    terminale,
+    interfaccia: {
+      superficie: mescola(sfondo, scuro ? "#000000" : testo, scuro ? 0.2 : 0.05),
+      linea: mescola(sfondo, testo, 0.15),
+      tenue: mescola(testo, sfondo, 0.35),
+      accento: terminale.blue ?? "#3b8eea",
+      sincronia: terminale.yellow ?? "#d7a03a",
+    },
+  };
+}
+
+/** I colori del terminale: quelli del tema, o di un altro tema scelto apposta. */
+export interface Schema {
+  nome: string;
+  scuro: boolean;
+  terminale: Tema["terminale"];
+}
+
+const CHIAVE = "airix.tema";
+const CHIAVE_SCHEMA = "airix.schema";
+const trova = (nome: string | null) => TEMI.find((tema) => tema.nome === nome);
+let corrente = trova(localStorage.getItem(CHIAVE)) ?? TEMI[0];
+/** Il tema da cui prendere i colori del terminale; senza, quelli del tema. */
+let schema = trova(localStorage.getItem(CHIAVE_SCHEMA));
+const osservatori = new Set<() => void>();
+
+/** Il tema dell'interfaccia. */
 export const temaCorrente = (): Tema => corrente;
+
+/** Il nome del tema scelto per il terminale, o `null` se è quello del tema. */
+export const schemaScelto = (): string | null => schema?.nome ?? null;
+
+/** I colori effettivi del terminale. */
+export function schemaCorrente(): Schema {
+  const { nome, scuro, terminale } = schema ?? corrente;
+  return { nome, scuro, terminale };
+}
 
 /** Applica il tema a tutta l'app e lo ricorda per le prossime aperture. */
 export function scegliTema(tema: Tema): void {
   corrente = tema;
   localStorage.setItem(CHIAVE, tema.nome);
-  applica();
-  for (const osservatore of osservatori) osservatore(tema);
+  avvisa();
 }
 
-/** Avvisa a ogni cambio di tema; la funzione restituita smette. */
-export function osservaTema(osservatore: (tema: Tema) => void): () => void {
+/** Colora il terminale come il tema `nome`; `null` torna ai colori del tema. */
+export function scegliSchema(nome: string | null): void {
+  schema = trova(nome);
+  if (schema) localStorage.setItem(CHIAVE_SCHEMA, schema.nome);
+  else localStorage.removeItem(CHIAVE_SCHEMA);
+  avvisa();
+}
+
+/** Avvisa a ogni cambio di tema o di schema; la funzione restituita smette. */
+export function osservaTema(osservatore: () => void): () => void {
   osservatori.add(osservatore);
   return () => osservatori.delete(osservatore);
+}
+
+function avvisa(): void {
+  applica();
+  for (const osservatore of osservatori) osservatore();
 }
 
 /** Le variabili CSS che usa style.css. */
@@ -175,6 +438,8 @@ function applica(): void {
   radice.colorScheme = scuro ? "dark" : "light";
   radice.setProperty("--sfondo", terminale.background);
   radice.setProperty("--testo", terminale.foreground);
+  // Dietro ai terminali, perché non si veda un bordo di un altro colore.
+  radice.setProperty("--sfondo-terminale", schemaCorrente().terminale.background);
   for (const [nome, valore] of Object.entries(interfaccia))
     radice.setProperty(`--${nome}`, valore);
 }

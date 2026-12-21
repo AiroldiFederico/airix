@@ -1,6 +1,6 @@
 :root {
   --evidenza: color-mix(in srgb, var(--testo) 10%, var(--superficie));
-  background: var(--sfondo);
+  background: var(--sfondo-terminale);
 }
 
 html,
@@ -113,7 +113,7 @@ body,
   height: 100%;
   overflow: hidden;
   outline: none;
-  background: var(--sfondo);
+  background: var(--sfondo-terminale);
 }
 
 /* Il pannello attivo si distingue solo se ce n'è più di uno. */
@@ -644,6 +644,7 @@ body,
 }
 
 .preferenze select,
+.preferenze input[type="text"],
 .preferenze input[type="number"] {
   box-sizing: border-box;
   width: 100%;

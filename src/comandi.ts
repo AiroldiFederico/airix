@@ -1,12 +1,12 @@
 import type { IMarker, Terminal } from "@xterm/xterm";
-import { osservaTema, temaCorrente } from "./temi";
+import { osservaTema, schemaCorrente } from "./temi";
 
 const colori = (riuscito: boolean) =>
   riuscito
-    ? temaCorrente().scuro
+    ? schemaCorrente().scuro
       ? "#3fb950"
       : "#1a7f37"
-    : temaCorrente().scuro
+    : schemaCorrente().scuro
       ? "#f85149"
       : "#cf222e";
 

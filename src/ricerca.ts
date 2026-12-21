@@ -1,10 +1,10 @@
 import { SearchAddon, type ISearchOptions } from "@xterm/addon-search";
 import type { Terminal } from "@xterm/xterm";
-import { temaCorrente } from "./temi";
+import { schemaCorrente } from "./temi";
 
 /** Evidenziazione dei risultati: scura sui temi scuri, chiara su quelli chiari. */
 const opzioni = (): ISearchOptions => ({
-  decorations: temaCorrente().scuro
+  decorations: schemaCorrente().scuro
     ? {
         matchBackground: "#5a4a1e",
         matchOverviewRuler: "#a08040",

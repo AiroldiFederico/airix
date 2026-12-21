@@ -1,7 +1,7 @@
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { opzioniTerminale, osservaPreferenze } from "./preferenze";
-import { osservaTema, temaCorrente, type Tema } from "./temi";
+import { osservaTema, schemaCorrente, type Schema } from "./temi";
 
 // Colori ANSI: seguono il tema, come l'output dei programmi.
 const titolo = (testo: string) => `\x1b[1;34m${testo}\x1b[0m`;
@@ -123,7 +123,8 @@ const GUIDA = [
   riga("Ctrl+,", "preferenze: carattere, dimensione, cursore, storico"),
   riga("Ctrl+rotella", "ingrandisce o rimpicciolisce il testo"),
   riga("Ctrl+0", "torna alla dimensione normale"),
-  riga("clic destro → Tema…", "Airix scuro o chiaro, Solarized scuro o chiaro"),
+  riga("clic destro → Tema…", "13 temi: Airix, Solarized, Dracula, Nord…"),
+  riga("Preferenze → Schema", "colori del solo terminale, da un altro tema"),
   riga("clic destro → Tendina", "finestra a tendina in alto, stile Quake"),
   riga("Win+\\", "mostra o nasconde la tendina, da ogni programma"),
   riga("clic destro → Notifiche", "avvisa a fine comando, se Airix è dietro"),
@@ -146,7 +147,7 @@ const carattere = () => {
   return { fontFamily, fontSize, lineHeight };
 };
 
-const colori = ({ terminale }: Tema) => ({
+const colori = ({ terminale }: Schema) => ({
   ...terminale,
   overviewRulerBorder: terminale.background,
 });
@@ -166,7 +167,7 @@ export async function usaGuida(
     cursorStyle: "bar",
     cursorWidth: 1,
     disableStdin: false,
-    theme: colori(temaCorrente()),
+    theme: colori(schemaCorrente()),
   });
   const adatta = new FitAddon();
   terminale.loadAddon(adatta);
@@ -188,7 +189,7 @@ export async function usaGuida(
     else if (evento.key === "q" || evento.key === "Escape") chiudi();
     return false;
   });
-  const ignoraTema = osservaTema((tema) => (terminale.options.theme = colori(tema)));
+  const ignoraTema = osservaTema(() => (terminale.options.theme = colori(schemaCorrente())));
   const ignoraPreferenze = osservaPreferenze(() => {
     Object.assign(terminale.options, carattere());
     adatta.fit();
