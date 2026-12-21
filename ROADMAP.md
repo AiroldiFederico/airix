@@ -36,7 +36,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Barra del titolo integrata, con schede in alto, a sinistra o nessuna
 - [x] Preferenze grafiche: carattere, dimensione, interlinea, cursore, storico
 - [x] Altri temi, con lo schema colori del terminale separato dal tema
-- [ ] Installer
+- [x] Installer
 
 ## Extra
 

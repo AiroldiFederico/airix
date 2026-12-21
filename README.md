@@ -4,8 +4,17 @@
 
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
 
-> **Stato:** inizio sviluppo. Pannelli con PowerShell o WSL, divisibili e
-> ridimensionabili, raccolti in sessioni. Per il resto vedi la [roadmap](ROADMAP.md).
+> **Stato:** versione 1.0. Pannelli e sessioni con PowerShell o WSL, input
+> sincronizzato, layout, segnalibri, trigger, temi e finestra a tendina. Le idee
+> per il futuro sono nella [roadmap](ROADMAP.md).
+
+## Installazione
+
+Scarica `Airix_<versione>_x64-setup.exe` dall'ultima
+[release](https://github.com/AiroldiFederico/airix/releases/latest) e aprilo.
+Airix si installa solo per il tuo utente, senza permessi da amministratore, e
+compare nel menu Start; si disinstalla da Impostazioni → App. Serve Windows 11
+(o Windows 10 con WebView2).
 
 ## Obiettivo
 
@@ -34,6 +43,7 @@ strumenti C++ di Visual Studio Build Tools.
 npm install
 npm run tauri dev                          # avvia con aggiornamento automatico
 npm run tauri build -- --debug --no-bundle # crea solo l'eseguibile di prova
+npm run tauri build                        # crea l'installer in src-tauri/target/release/bundle/nsis
 ```
 
 ## Rapporto con Tilix

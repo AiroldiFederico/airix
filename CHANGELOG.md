@@ -5,7 +5,14 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.0.0] - 2026-12-21
+
+Prima versione completa: fine della fase 3 della roadmap.
+
 ### Aggiunto
+- Installer per Windows: si installa per l'utente, senza permessi da
+  amministratore, con il collegamento nel menu Start e la disinstallazione da
+  Impostazioni → App.
 - Cartella corrente: PowerShell e bash la comunicano ad Airix a ogni prompt.
   Dividendo un pannello il nuovo si apre nella stessa cartella, se ha la stessa
   shell, e i layout salvati ricordano la cartella di ogni pannello.
