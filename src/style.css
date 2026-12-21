@@ -262,3 +262,78 @@ body,
   content: " ⇄";
   color: var(--sincronia);
 }
+
+.finestrella {
+  position: fixed;
+  top: 48px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 24px));
+  padding: 12px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  outline: none;
+  background: var(--superficie);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 40%);
+  color: var(--testo);
+  font: 13px "Segoe UI", sans-serif;
+  transform: translateX(-50%);
+}
+
+.finestrella h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.finestrella p {
+  margin: 0;
+  color: var(--tenue);
+  font-size: 12px;
+}
+
+.finestrella input {
+  padding: 6px 8px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  outline: none;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: 13px "Cascadia Mono", Consolas, monospace;
+}
+
+.finestrella input:focus {
+  border-color: var(--accento);
+}
+
+.finestrella .elenco {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.finestrella .elenco button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  outline: none;
+  background: none;
+  color: var(--testo);
+  font: 13px "Cascadia Mono", Consolas, monospace;
+  text-align: left;
+}
+
+.finestrella .elenco button:hover {
+  background: var(--evidenza);
+}
+
+.finestrella .elenco button:focus {
+  background: var(--accento);
+  color: #fff;
+}

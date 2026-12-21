@@ -10,10 +10,11 @@ export const elencaProfili = () => invoke<Profilo[]>("elenca_profili");
 const nome = (profilo: Profilo) =>
   profilo.tipo === "wsl" ? profilo.distribuzione : "PowerShell";
 
-/** Mostra l'elenco dei profili e restituisce quello scelto. */
+/** Mostra l'elenco dei profili e restituisce quello scelto. Con `fuoco` il primo prende la tastiera. */
 export function scegliProfilo(
   contenitore: HTMLElement,
   profili: Profilo[],
+  fuoco = true,
 ): Promise<Profilo> {
   return new Promise((scelto) => {
     const menu = document.createElement("div");
@@ -39,6 +40,6 @@ export function scegliProfilo(
 
     menu.append(...pulsanti);
     contenitore.append(menu);
-    pulsanti[0]?.focus();
+    if (fuoco) pulsanti[0]?.focus();
   });
 }

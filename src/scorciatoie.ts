@@ -10,6 +10,8 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Alt+ArrowUp": ({ pannelli }) => pannelli.spostati(0, -1),
   "Alt+ArrowDown": ({ pannelli }) => pannelli.spostati(0, 1),
   "Ctrl+Shift+KeyT": (sessioni) => sessioni.nuova(),
+  "Ctrl+Shift+KeyS": (sessioni) => void sessioni.salvaLayout().catch(console.error),
+  "Ctrl+Shift+KeyO": (sessioni) => void sessioni.apriLayout().catch(console.error),
   "Ctrl+PageUp": (sessioni) => sessioni.scorri(-1),
   "Ctrl+PageDown": (sessioni) => sessioni.scorri(1),
   F12: (sessioni) => sessioni.alternaBarra(),

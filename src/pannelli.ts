@@ -1,8 +1,9 @@
-import { elencaProfili, scegliProfilo } from "./profili";
+import type { Disposizione } from "./layout";
+import { elencaProfili, scegliProfilo, type Profilo } from "./profili";
 import { Sincronia } from "./sincronia";
 import { usaTerminale } from "./terminale";
 
-type Direzione = "riga" | "colonna";
+export type Direzione = "riga" | "colonna";
 
 /** Trascinando un bordo, nessuna parte scende sotto questi pixel. */
 const MINIMO = 60;
@@ -15,16 +16,22 @@ const MINIMO = 60;
 export class Pannelli {
   /** Per ogni pannello aperto, ciò che ne ferma il terminale. */
   private readonly aperti = new Map<HTMLElement, AbortController>();
+  /** La shell di ogni pannello, una volta scelta. */
+  private readonly profili = new Map<HTMLElement, Profilo>();
   private attivo: HTMLElement;
   readonly sincronia = new Sincronia();
 
-  /** Riempie `radice` con un primo pannello; `alTermine` segue l'ultimo. */
+  /**
+   * Riempie `radice` con un pannello, o con quelli di `disposizione`;
+   * `alTermine` segue la chiusura dell'ultimo.
+   */
   constructor(
-    radice: HTMLElement,
+    private readonly radice: HTMLElement,
     private readonly alTermine: () => void,
+    disposizione: Disposizione = { profilo: null },
   ) {
-    this.attivo = this.creaPannello();
-    radice.append(this.attivo);
+    radice.append(this.costruisci(disposizione, true));
+    this.attivo = radice.querySelector<HTMLElement>(".pannello")!;
   }
 
   mettiAFuoco(pannello = this.attivo): void {
@@ -32,14 +39,13 @@ export class Pannelli {
   }
 
   dividi(direzione: Direzione): void {
-    const divisione = document.createElement("div");
-    divisione.className = `divisione ${direzione}`;
+    const divisione = creaDivisione(direzione);
     this.attivo.replaceWith(divisione);
     // Il nuovo pannello prende il fuoco da solo quando mostra il suo contenuto.
     divisione.append(
       this.attivo,
       creaBordo(divisione, direzione),
-      this.creaPannello(),
+      this.creaPannello(null, true),
     );
   }
 
@@ -47,6 +53,7 @@ export class Pannelli {
     const fermo = this.aperti.get(pannello);
     if (!fermo) return;
     this.aperti.delete(pannello);
+    this.profili.delete(pannello);
     fermo.abort();
 
     if (this.aperti.size === 0) {
@@ -83,7 +90,35 @@ export class Pannelli {
     }
   }
 
-  private creaPannello(): HTMLElement {
+  /** Come sono disposti i pannelli e quale shell ha ciascuno. */
+  descrivi(parte = this.radice.firstElementChild as HTMLElement): Disposizione {
+    if (parte.matches(".pannello"))
+      return { profilo: this.profili.get(parte) ?? null };
+    const [prima, , seconda] = parte.children as unknown as HTMLElement[];
+    return {
+      direzione: parte.classList.contains("riga") ? "riga" : "colonna",
+      quota: Number(parte.dataset.quota ?? 0.5),
+      parti: [this.descrivi(prima), this.descrivi(seconda)],
+    };
+  }
+
+  /** Crea i pannelli di `disposizione`; `fuoco` va al primo. */
+  private costruisci(disposizione: Disposizione, fuoco: boolean): HTMLElement {
+    if ("profilo" in disposizione)
+      return this.creaPannello(disposizione.profilo, fuoco);
+    const { direzione, quota, parti } = disposizione;
+    const divisione = creaDivisione(direzione);
+    divisione.append(
+      this.costruisci(parti[0], fuoco),
+      creaBordo(divisione, direzione),
+      this.costruisci(parti[1], false),
+    );
+    ripartisci(divisione, quota);
+    return divisione;
+  }
+
+  /** Senza `profilo` fa scegliere la shell. */
+  private creaPannello(profilo: Profilo | null, fuoco: boolean): HTMLElement {
     const pannello = document.createElement("div");
     pannello.className = "pannello";
     pannello.tabIndex = -1;
@@ -95,35 +130,51 @@ export class Pannelli {
 
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);
-    riempi(pannello, this.sincronia, fermo.signal)
+    this.riempi(pannello, profilo, fuoco, fermo.signal)
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;
   }
+
+  /** Usa la shell finché non termina. */
+  private async riempi(
+    pannello: HTMLElement,
+    preferito: Profilo | null,
+    fuoco: boolean,
+    fermo: AbortSignal,
+  ): Promise<void> {
+    const profili = await elencaProfili();
+    // Una distribuzione WSL salvata in un layout può non esserci più.
+    const salvato = profili.find(
+      (profilo) => JSON.stringify(profilo) === JSON.stringify(preferito),
+    );
+    // Senza WSL c'è solo PowerShell: inutile chiedere.
+    const profilo =
+      salvato ??
+      (profili.length > 1 ? await scegliProfilo(pannello, profili, fuoco) : profili[0]);
+    this.profili.set(pannello, profilo);
+    if (!fermo.aborted)
+      await usaTerminale(pannello, profilo, this.sincronia, fuoco, fermo);
+  }
 }
 
-/** Fa scegliere la shell e la usa finché non termina. */
-async function riempi(
-  pannello: HTMLElement,
-  sincronia: Sincronia,
-  fermo: AbortSignal,
-): Promise<void> {
-  const profili = await elencaProfili();
-  // Senza WSL c'è solo PowerShell: inutile chiedere.
-  const profilo =
-    profili.length > 1 ? await scegliProfilo(pannello, profili) : profili[0];
-  if (!fermo.aborted) await usaTerminale(pannello, profilo, sincronia, fermo);
+function creaDivisione(direzione: Direzione): HTMLElement {
+  const divisione = document.createElement("div");
+  divisione.className = `divisione ${direzione}`;
+  return divisione;
+}
+
+/** Dà alla prima parte di `divisione` la frazione `quota` dello spazio. */
+function ripartisci(divisione: HTMLElement, quota: number): void {
+  divisione.dataset.quota = String(quota);
+  divisione.style.setProperty("--prima", `${quota * 100}fr`);
+  divisione.style.setProperty("--seconda", `${(1 - quota) * 100}fr`);
 }
 
 /** Il bordo si trascina per ridimensionare; il doppio clic torna a metà. */
 function creaBordo(divisione: HTMLElement, direzione: Direzione): HTMLElement {
   const bordo = document.createElement("div");
   bordo.className = "bordo";
-
-  const ripartisci = (quota: number) => {
-    divisione.style.setProperty("--prima", `${quota * 100}fr`);
-    divisione.style.setProperty("--seconda", `${(1 - quota) * 100}fr`);
-  };
 
   // Il fuoco resta al terminale.
   bordo.onmousedown = (evento) => evento.preventDefault();
@@ -138,8 +189,8 @@ function creaBordo(divisione: HTMLElement, direzione: Direzione): HTMLElement {
         ? [evento.clientX - area.x, area.width]
         : [evento.clientY - area.y, area.height];
     const minima = Math.min(MINIMO / totale, 0.5);
-    ripartisci(Math.min(Math.max(posizione / totale, minima), 1 - minima));
+    ripartisci(divisione, Math.min(Math.max(posizione / totale, minima), 1 - minima));
   };
-  bordo.ondblclick = () => ripartisci(0.5);
+  bordo.ondblclick = () => ripartisci(divisione, 0.5);
   return bordo;
 }

@@ -1,4 +1,11 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import {
+  chiediNome,
+  leggiLayout,
+  salvaLayout,
+  scegliLayout,
+  type Disposizione,
+} from "./layout";
 import { Pannelli } from "./pannelli";
 
 interface Sessione {
@@ -26,13 +33,14 @@ export class Sessioni {
     return this.corrente.pannelli;
   }
 
-  nuova(): void {
+  /** Apre una sessione con un pannello, o con i pannelli di `disposizione`. */
+  nuova(disposizione?: Disposizione, nome = `Sessione ${++this.create}`): void {
     const area = document.createElement("div");
     area.className = "sessione";
     this.radice.append(area);
 
     const voce = document.createElement("button");
-    voce.textContent = `Sessione ${++this.create}`;
+    voce.textContent = nome;
     // Il fuoco resta al terminale.
     voce.onmousedown = (evento) => evento.preventDefault();
     this.barra.append(voce);
@@ -40,7 +48,7 @@ export class Sessioni {
     const sessione: Sessione = {
       area,
       voce,
-      pannelli: new Pannelli(area, () => this.elimina(sessione)),
+      pannelli: new Pannelli(area, () => this.elimina(sessione), disposizione),
     };
     voce.onclick = () => this.mostra(sessione);
     // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
@@ -59,6 +67,25 @@ export class Sessioni {
   scorri(passo: 1 | -1): void {
     const indice = this.aperte.indexOf(this.corrente) + passo;
     this.mostra(this.aperte.at(indice % this.aperte.length)!);
+  }
+
+  /** Salva con un nome il layout della sessione visibile, che prende quel nome. */
+  async salvaLayout(): Promise<void> {
+    const sessione = this.corrente;
+    const nome = await chiediNome(sessione.voce.textContent ?? "");
+    if (nome) {
+      salvaLayout(nome, sessione.pannelli.descrivi());
+      sessione.voce.textContent = nome;
+    }
+    this.pannelli.mettiAFuoco();
+  }
+
+  /** Fa scegliere un layout salvato e lo apre in una nuova sessione. */
+  async apriLayout(): Promise<void> {
+    const nome = await scegliLayout();
+    const disposizione = nome === null ? undefined : leggiLayout(nome);
+    if (disposizione) this.nuova(disposizione, nome!);
+    else this.pannelli.mettiAFuoco();
   }
 
   alternaBarra(): void {

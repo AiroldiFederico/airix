@@ -35,6 +35,19 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | Clic sul nome nella barra | passa a quella sessione |
 | `F12` | mostra o nasconde la barra laterale |
 
+### Layout salvati
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+S` | salva con un nome il layout della sessione |
+| `Ctrl+Shift+O` | apre un layout salvato in una nuova sessione |
+| `Canc` nell'elenco | elimina il layout selezionato |
+
+Il layout ricorda come sono divisi i pannelli, le loro proporzioni e la shell di
+ciascuno; non i comandi né la cartella corrente. Salvando con un nome già usato si
+sostituisce quel layout, e la sessione prende il nome del layout. Se una
+distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell.
+
 ### Input sincronizzato
 
 | Comando | Effetto |

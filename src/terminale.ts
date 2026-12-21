@@ -23,12 +23,14 @@ const mostraTemi = (x: number, y: number) =>
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
  * quando la shell esce senza errori o quando `fermo` scatta. Se invece la shell
  * segnala un errore aspetta Invio, così resta il tempo di leggere. Ciò che si
- * scrive passa per `sincronia`, che può mandarlo anche agli altri pannelli.
+ * scrive passa per `sincronia`, che può mandarlo anche agli altri pannelli. Con
+ * `fuoco` il terminale prende subito la tastiera.
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
   profilo: Profilo,
   sincronia: Sincronia,
+  fuoco: boolean,
   fermo: AbortSignal,
 ): Promise<void> {
   const terminale = new Terminal({
@@ -166,7 +168,7 @@ export async function usaTerminale(
   });
   osservatore.observe(contenitore);
 
-  terminale.focus();
+  if (fuoco) terminale.focus();
 
   await chiuso;
   output.onmessage = () => {};

@@ -13,6 +13,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   scrive in un pannello arriva a tutti quelli della sessione.
 - Temi: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro, da
   scegliere con il clic destro → Tema…; la scelta resta alle aperture successive.
+- Layout salvati: `Ctrl+Shift+S` salva divisioni, proporzioni e shell dei
+  pannelli della sessione, `Ctrl+Shift+O` li riapre in una nuova sessione.
 
 ## [0.1.0] - 2026-12-18
 
