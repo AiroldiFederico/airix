@@ -30,6 +30,10 @@ Il pannello attivo ha il bordo azzurro. Anche `exit` chiude il pannello; se la
 shell segnala un errore, il messaggio resta visibile finché si preme `Invio`.
 Chiudendo l'ultimo pannello si chiude la sessione.
 
+Dividendo un pannello, il nuovo si apre nella stessa cartella se si sceglie la
+stessa shell: PowerShell e bash comunicano ad Airix la cartella a ogni prompt.
+Altre shell, come zsh, per ora si aprono nella cartella personale.
+
 ## Sessioni
 
 Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
@@ -49,10 +53,11 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | `Ctrl+Shift+O` | apre un layout salvato in una nuova sessione |
 | `Canc` nell'elenco | elimina il layout selezionato |
 
-Il layout ricorda come sono divisi i pannelli, le loro proporzioni e la shell di
-ciascuno; non i comandi né la cartella corrente. Salvando con un nome già usato si
+Il layout ricorda come sono divisi i pannelli, le loro proporzioni, la shell e
+la cartella di ciascuno; non i comandi. Salvando con un nome già usato si
 sostituisce quel layout, e la sessione prende il nome del layout. Se una
-distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell.
+distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell; se non
+c'è più una cartella di Windows, PowerShell parte dalla cartella personale.
 
 ### Input sincronizzato
 

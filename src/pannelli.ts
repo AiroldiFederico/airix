@@ -18,6 +18,8 @@ export class Pannelli {
   private readonly aperti = new Map<HTMLElement, AbortController>();
   /** La shell di ogni pannello, una volta scelta. */
   private readonly profili = new Map<HTMLElement, Profilo>();
+  /** La cartella corrente di ogni pannello, quando la shell la comunica. */
+  private readonly cartelle = new Map<HTMLElement, Cartella>();
   private attivo: HTMLElement;
   readonly sincronia = new Sincronia();
 
@@ -41,11 +43,12 @@ export class Pannelli {
   dividi(direzione: Direzione): void {
     const divisione = creaDivisione(direzione);
     this.attivo.replaceWith(divisione);
-    // Il nuovo pannello prende il fuoco da solo quando mostra il suo contenuto.
+    // Il nuovo pannello prende il fuoco da solo quando mostra il suo contenuto,
+    // e si apre nella cartella di quello attivo se ha la stessa shell.
     divisione.append(
       this.attivo,
       creaBordo(divisione, direzione),
-      this.creaPannello(null, true),
+      this.creaPannello(null, true, this.cartelle.get(this.attivo)),
     );
   }
 
@@ -54,6 +57,7 @@ export class Pannelli {
     if (!fermo) return;
     this.aperti.delete(pannello);
     this.profili.delete(pannello);
+    this.cartelle.delete(pannello);
     fermo.abort();
 
     if (this.aperti.size === 0) {
@@ -93,7 +97,10 @@ export class Pannelli {
   /** Come sono disposti i pannelli e quale shell ha ciascuno. */
   descrivi(parte = this.radice.firstElementChild as HTMLElement): Disposizione {
     if (parte.matches(".pannello"))
-      return { profilo: this.profili.get(parte) ?? null };
+      return {
+        profilo: this.profili.get(parte) ?? null,
+        cartella: this.cartelle.get(parte)?.percorso,
+      };
     const [prima, , seconda] = parte.children as unknown as HTMLElement[];
     return {
       direzione: parte.classList.contains("riga") ? "riga" : "colonna",
@@ -104,8 +111,14 @@ export class Pannelli {
 
   /** Crea i pannelli di `disposizione`; `fuoco` va al primo. */
   private costruisci(disposizione: Disposizione, fuoco: boolean): HTMLElement {
-    if ("profilo" in disposizione)
-      return this.creaPannello(disposizione.profilo, fuoco);
+    if ("profilo" in disposizione) {
+      const { profilo, cartella } = disposizione;
+      return this.creaPannello(
+        profilo,
+        fuoco,
+        profilo && cartella ? { profilo, percorso: cartella } : undefined,
+      );
+    }
     const { direzione, quota, parti } = disposizione;
     const divisione = creaDivisione(direzione);
     divisione.append(
@@ -117,8 +130,15 @@ export class Pannelli {
     return divisione;
   }
 
-  /** Senza `profilo` fa scegliere la shell. */
-  private creaPannello(profilo: Profilo | null, fuoco: boolean): HTMLElement {
+  /**
+   * Senza `profilo` fa scegliere la shell; se è quella di `cartella`, la avvia
+   * in quella cartella.
+   */
+  private creaPannello(
+    profilo: Profilo | null,
+    fuoco: boolean,
+    cartella?: Cartella,
+  ): HTMLElement {
     const pannello = document.createElement("div");
     pannello.className = "pannello";
     pannello.tabIndex = -1;
@@ -132,7 +152,7 @@ export class Pannelli {
 
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);
-    this.riempi(pannello, profilo, fuoco, fermo.signal)
+    this.riempi(pannello, profilo, cartella, fuoco, fermo.signal)
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;
@@ -240,23 +260,40 @@ export class Pannelli {
   private async riempi(
     pannello: HTMLElement,
     preferito: Profilo | null,
+    cartella: Cartella | undefined,
     fuoco: boolean,
     fermo: AbortSignal,
   ): Promise<void> {
     const profili = await elencaProfili();
     // Una distribuzione WSL salvata in un layout può non esserci più.
-    const salvato = profili.find(
-      (profilo) => JSON.stringify(profilo) === JSON.stringify(preferito),
-    );
+    const salvato = preferito && profili.find((profilo) => uguali(profilo, preferito));
     // Senza WSL c'è solo PowerShell: inutile chiedere.
     const profilo =
       salvato ??
       (profili.length > 1 ? await scegliProfilo(pannello, profili, fuoco) : profili[0]);
     this.profili.set(pannello, profilo);
-    if (!fermo.aborted)
-      await usaTerminale(pannello, profilo, this.sincronia, fuoco, fermo);
+    if (fermo.aborted) return;
+    // Un percorso di Windows non vale in WSL, e viceversa.
+    const stessaShell = cartella && uguali(cartella.profilo, profilo);
+    await usaTerminale(pannello, {
+      profilo,
+      cartella: stessaShell ? cartella.percorso : null,
+      sincronia: this.sincronia,
+      fuoco,
+      fermo,
+      allaCartella: (percorso) => this.cartelle.set(pannello, { profilo, percorso }),
+    });
   }
 }
+
+/** Una cartella e la shell in cui vale il suo percorso. */
+interface Cartella {
+  profilo: Profilo;
+  percorso: string;
+}
+
+const uguali = (primo: Profilo, secondo: Profilo) =>
+  JSON.stringify(primo) === JSON.stringify(secondo);
 
 type Zona = "centro" | "sinistra" | "destra" | "sopra" | "sotto";
 

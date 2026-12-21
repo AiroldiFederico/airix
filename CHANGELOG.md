@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Cartella corrente: PowerShell e bash la comunicano ad Airix a ogni prompt.
+  Dividendo un pannello il nuovo si apre nella stessa cartella, se ha la stessa
+  shell, e i layout salvati ricordano la cartella di ogni pannello.
+
 ## [0.2.0] - 2026-12-21
 
 Come Tilix: fine della fase 2 della roadmap.

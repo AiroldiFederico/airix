@@ -28,6 +28,9 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 ## Fase 3: rifiniture (1.0)
 - [ ] Integrazione con PowerShell e bash (cartella corrente, fine comando)
 - [ ] Notifiche a fine comando
+- [ ] Guida dentro l'app: voce "Come funziona" nel menu del clic destro, che mostra
+  in un pannello tutti i comandi e le funzioni con illustrazioni ASCII; si apre
+  da sola al primo avvio
 - [ ] Segnalibri, trigger, badge
 - [ ] Password nel Gestore credenziali di Windows
 - [ ] Preferenze grafiche

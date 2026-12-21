@@ -20,19 +20,27 @@ const mostraTemi = (x: number, y: number) =>
     })),
   );
 
+export interface Opzioni {
+  profilo: Profilo;
+  /** Dove avviare la shell; senza, nella cartella personale. */
+  cartella: string | null;
+  /** Ciò che si scrive passa di qui, che può mandarlo anche agli altri pannelli. */
+  sincronia: Sincronia;
+  /** Se il terminale prende subito la tastiera. */
+  fuoco: boolean;
+  fermo: AbortSignal;
+  /** Chiamata quando la shell comunica la sua cartella corrente. */
+  allaCartella: (cartella: string) => void;
+}
+
 /**
  * Apre un terminale che riempie `contenitore` e ne segue le dimensioni. Finisce
  * quando la shell esce senza errori o quando `fermo` scatta. Se invece la shell
- * segnala un errore aspetta Invio, così resta il tempo di leggere. Ciò che si
- * scrive passa per `sincronia`, che può mandarlo anche agli altri pannelli. Con
- * `fuoco` il terminale prende subito la tastiera.
+ * segnala un errore aspetta Invio, così resta il tempo di leggere.
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
-  profilo: Profilo,
-  sincronia: Sincronia,
-  fuoco: boolean,
-  fermo: AbortSignal,
+  { profilo, cartella, sincronia, fuoco, fermo, allaCartella }: Opzioni,
 ): Promise<void> {
   const terminale = new Terminal({
     fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -67,8 +75,23 @@ export async function usaTerminale(
     else termina(`processo terminato con codice ${dati}`);
   };
 
+  // La cartella corrente, che PowerShell comunica con OSC 9;9 e bash con OSC 7.
+  terminale.parser.registerOscHandler(9, (dati) => {
+    // Gli altri OSC 9 sono notifiche: qui non servono.
+    const [, percorso] = /^9;"?(.*?)"?$/.exec(dati) ?? [];
+    if (!percorso) return false;
+    allaCartella(percorso);
+    return true;
+  });
+  terminale.parser.registerOscHandler(7, (dati) => {
+    const percorso = percorsoDiUrl(dati);
+    if (percorso) allaCartella(percorso);
+    return true;
+  });
+
   const id = invoke<number>("apri_terminale", {
     profilo,
+    cartella,
     colonne: terminale.cols,
     righe: terminale.rows,
     output,
@@ -183,4 +206,16 @@ export async function usaTerminale(
   invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();
+}
+
+/** Il percorso di un URL `file://host/percorso`, come lo manda OSC 7. */
+function percorsoDiUrl(url: string): string | null {
+  const [, percorso] = /^file:\/\/[^/]*(\/.*)$/.exec(url) ?? [];
+  if (!percorso) return null;
+  try {
+    return decodeURIComponent(percorso);
+  } catch {
+    // bash manda il percorso così com'è: un % isolato non è una codifica.
+    return percorso;
+  }
 }

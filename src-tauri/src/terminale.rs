@@ -33,13 +33,15 @@ fn dimensione(colonne: u16, righe: u16) -> PtySize {
     }
 }
 
-/// Avvia la shell del profilo e restituisce l'id del terminale. I byte prodotti
-/// arrivano su `output`; per ultimo arriva, come numero, il codice di uscita.
+/// Avvia la shell del profilo, in `cartella` se c'è, e restituisce l'id del
+/// terminale. I byte prodotti arrivano su `output`; per ultimo arriva, come
+/// numero, il codice di uscita.
 #[tauri::command]
 pub fn apri_terminale(
     app: AppHandle,
     terminali: State<Terminali>,
     profilo: Profilo,
+    cartella: Option<String>,
     colonne: u16,
     righe: u16,
     output: Channel<InvokeResponseBody>,
@@ -50,7 +52,8 @@ pub fn apri_terminale(
     let mut lettore = pty.master.try_clone_reader().map_err(|e| e.to_string())?;
     let mut scrittore = pty.master.take_writer().map_err(|e| e.to_string())?;
 
-    let comando = profilo.comando(app.path().home_dir().ok().as_deref());
+    let casa = app.path().home_dir().ok();
+    let comando = profilo.comando(casa.as_deref(), cartella.as_deref());
     let mut shell = pty
         .slave
         .spawn_command(comando)
