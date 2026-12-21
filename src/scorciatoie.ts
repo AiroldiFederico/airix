@@ -1,3 +1,4 @@
+import { mostraPreferenze, zoom } from "./preferenze";
 import type { Sessioni } from "./sessioni";
 
 const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
@@ -16,6 +17,11 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+PageDown": (sessioni) => sessioni.scorri(1),
   F12: (sessioni) => sessioni.alternaBarra(),
   F1: (sessioni) => sessioni.apriGuida(),
+  "Ctrl+Comma": (sessioni) =>
+    void mostraPreferenze().finally(() => sessioni.pannelli.mettiAFuoco()),
+  "Ctrl+Digit0": () => zoom(0),
+  "Ctrl+NumpadAdd": () => zoom(1),
+  "Ctrl+NumpadSubtract": () => zoom(-1),
   "Ctrl+Shift+KeyB": (sessioni) => void sessioni.apriSegnalibri().catch(console.error),
 };
 
@@ -23,6 +29,18 @@ export function ascoltaScorciatoie(sessioni: Sessioni): void {
   // Il menu del WebView offre anche "Aggiorna", che chiuderebbe tutti i
   // terminali: al suo posto c'è quello dei pannelli.
   window.addEventListener("contextmenu", (evento) => evento.preventDefault());
+
+  // Ctrl+rotella cambia la dimensione del testo, invece di ingrandire la pagina.
+  window.addEventListener(
+    "wheel",
+    (evento) => {
+      if (!evento.ctrlKey) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      if (evento.deltaY) zoom(evento.deltaY < 0 ? 1 : -1);
+    },
+    { capture: true, passive: false },
+  );
 
   // In cattura, così le scorciatoie non arrivano anche alla shell.
   window.addEventListener(

@@ -24,6 +24,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   connessioni salvati con un nome, da cercare e usare nel pannello attivo.
 - Trigger dal clic destro: quando nell'output compare un testo, o una
   espressione regolare tra barre, la riga si colora o arriva una notifica.
+- Preferenze con `Ctrl+,` o dal clic destro: carattere, dimensione del testo,
+  interlinea, cursore, righe di storico, tema e schede, applicati subito.
+  `Ctrl+rotella` cambia la dimensione del testo, `Ctrl+0` la riporta a 14.
 
 ### Corretto
 - Il righello a destra del terminale non ha più un bordo bianco.

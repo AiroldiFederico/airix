@@ -159,6 +159,28 @@ del testo selezionato, la barra si apre già pronta a cercarlo.
 > Incollando più righe in PowerShell, ogni riga seguita da un a capo viene
 > eseguita subito.
 
+## Preferenze
+
+`Ctrl+,` o clic destro → **Preferenze…** apre la finestra delle preferenze. Ogni
+modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
+
+| Voce | Scelte |
+|---|---|
+| Carattere | Cascadia Mono, Cascadia Code, Consolas, Lucida Console, Courier New |
+| Dimensione del testo | da 8 a 32 (predefinita 14) |
+| Interlinea | da 1 a 2 |
+| Cursore | blocco, barra o sottolineato; lampeggiante o fisso |
+| Righe di storico | quante righe restano scorrendo indietro (predefinite 1000) |
+| Tema, Schede | le stesse scelte del clic destro |
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+rotella` o `Ctrl+tastierino +` `-` | ingrandisce o rimpicciolisce il testo |
+| `Ctrl+0` | riporta il testo alla dimensione 14 |
+
+Il pulsante in fondo alla finestra ripristina carattere, cursore e storico, senza
+toccare tema e schede.
+
 ## Temi
 
 Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quello in

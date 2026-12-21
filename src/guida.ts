@@ -1,5 +1,6 @@
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
+import { opzioniTerminale, osservaPreferenze } from "./preferenze";
 import { osservaTema, temaCorrente, type Tema } from "./temi";
 
 // Colori ANSI: seguono il tema, come l'output dei programmi.
@@ -119,6 +120,9 @@ const GUIDA = [
   "",
   titolo("  ASPETTO E FINESTRA"),
   "",
+  riga("Ctrl+,", "preferenze: carattere, dimensione, cursore, storico"),
+  riga("Ctrl+rotella", "ingrandisce o rimpicciolisce il testo"),
+  riga("Ctrl+0", "torna alla dimensione normale"),
   riga("clic destro → Tema…", "Airix scuro o chiaro, Solarized scuro o chiaro"),
   riga("clic destro → Tendina", "finestra a tendina in alto, stile Quake"),
   riga("Win+\\", "mostra o nasconde la tendina, da ogni programma"),
@@ -136,6 +140,12 @@ const GUIDA = [
   "",
 ];
 
+/** Della guida contano solo carattere, dimensione e interlinea. */
+const carattere = () => {
+  const { fontFamily, fontSize, lineHeight } = opzioniTerminale();
+  return { fontFamily, fontSize, lineHeight };
+};
+
 const colori = ({ terminale }: Tema) => ({
   ...terminale,
   overviewRulerBorder: terminale.background,
@@ -151,8 +161,7 @@ export async function usaGuida(
   fermo: AbortSignal,
 ): Promise<void> {
   const terminale = new Terminal({
-    fontFamily: '"Cascadia Mono", Consolas, monospace',
-    fontSize: 14,
+    ...carattere(),
     cursorInactiveStyle: "none",
     cursorStyle: "bar",
     cursorWidth: 1,
@@ -180,6 +189,10 @@ export async function usaGuida(
     return false;
   });
   const ignoraTema = osservaTema((tema) => (terminale.options.theme = colori(tema)));
+  const ignoraPreferenze = osservaPreferenze(() => {
+    Object.assign(terminale.options, carattere());
+    adatta.fit();
+  });
   const osservatore = new ResizeObserver(() => {
     if (contenitore.clientWidth > 0 && contenitore.clientHeight > 0) adatta.fit();
   });
@@ -188,6 +201,7 @@ export async function usaGuida(
 
   await chiusa;
   ignoraTema();
+  ignoraPreferenze();
   osservatore.disconnect();
   terminale.dispose();
 }

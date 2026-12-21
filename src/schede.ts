@@ -21,6 +21,7 @@ export function scegliSchede(modo: Schede): void {
   for (const osservatore of osservatori) osservatore(modo);
 }
 
-export function osservaSchede(osservatore: (modo: Schede) => void): void {
+export function osservaSchede(osservatore: (modo: Schede) => void): () => void {
   osservatori.add(osservatore);
+  return () => osservatori.delete(osservatore);
 }

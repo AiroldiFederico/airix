@@ -6,6 +6,7 @@ import { mostraMenu } from "./menu";
 import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
 import type { Profilo } from "./profili";
 import { MODI, scegliSchede, schedeCorrenti } from "./schede";
+import { mostraPreferenze, opzioniTerminale, osservaPreferenze } from "./preferenze";
 import { Ricerca } from "./ricerca";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
@@ -71,9 +72,7 @@ export async function usaTerminale(
   { profilo, cartella, sincronia, fuoco, fermo, allaCartella }: Opzioni,
 ): Promise<void> {
   const terminale = new Terminal({
-    fontFamily: '"Cascadia Mono", Consolas, monospace',
-    fontSize: 14,
-    cursorBlink: true,
+    ...opzioniTerminale(),
     theme: coloriXterm(temaCorrente()),
     // La prima build di Windows 11: basta per far riadattare le righe lunghe.
     windowsPty: { backend: "conpty", buildNumber: 22000 },
@@ -92,6 +91,10 @@ export async function usaTerminale(
     notificaFine(codice, riga, Date.now() - ultimoInvio),
   );
   const ignoraTema = osservaTema((tema) => (terminale.options.theme = coloriXterm(tema)));
+  const ignoraPreferenze = osservaPreferenze(() => {
+    Object.assign(terminale.options, opzioniTerminale());
+    adatta.fit();
+  });
 
   let chiudi!: () => void;
   const chiuso = new Promise<void>((risolvi) => (chiudi = risolvi));
@@ -213,6 +216,11 @@ export async function usaTerminale(
         azione: () => mostraSchede(evento.clientX, evento.clientY),
       },
       {
+        nome: "Preferenze…",
+        attiva: true,
+        azione: () => void mostraPreferenze().finally(() => terminale.focus()),
+      },
+      {
         nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
         attiva: true,
         azione: () => impostaTendina(!tendinaAttiva()),
@@ -274,6 +282,7 @@ export async function usaTerminale(
   disiscrivi();
   scritture.delete(contenitore);
   ignoraTema();
+  ignoraPreferenze();
   comandi.dispose();
   invia("chiudi_terminale", {});
   osservatore.disconnect();
