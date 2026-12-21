@@ -1,0 +1,25 @@
+import { invoke } from "@tauri-apps/api/core";
+import { avvisa } from "./menu";
+
+const CHIAVE = "airix.tendina";
+let attiva = false;
+
+export const tendinaAttiva = (): boolean => attiva;
+
+/**
+ * Accende o spegne la finestra a tendina: senza cornice, in alto sullo schermo,
+ * mostrata e nascosta con Win+\ da qualunque programma. La scelta resta alle
+ * aperture successive.
+ */
+export async function impostaTendina(accesa: boolean): Promise<void> {
+  try {
+    await invoke("imposta_tendina", { attiva: accesa });
+    attiva = accesa;
+    localStorage.setItem(CHIAVE, String(accesa));
+    if (accesa) avvisa("Finestra a tendina: Win+\\ la mostra e la nasconde.");
+  } catch (errore) {
+    avvisa(`Finestra a tendina non disponibile: ${errore}.`);
+  }
+}
+
+if (localStorage.getItem(CHIAVE) === "true") impostaTendina(true);

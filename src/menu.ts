@@ -54,3 +54,13 @@ export function mostraMenu(x: number, y: number, voci: Voce[]): void {
   addEventListener("blur", chiudi);
   aperto = chiudi;
 }
+
+/** Mostra per qualche secondo un breve messaggio in basso nella finestra. */
+export function avvisa(testo: string): void {
+  const avviso = document.createElement("div");
+  avviso.className = "avviso";
+  avviso.role = "status";
+  avviso.textContent = testo;
+  document.body.append(avviso);
+  setTimeout(() => avviso.remove(), 5000);
+}

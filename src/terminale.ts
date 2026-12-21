@@ -5,6 +5,7 @@ import { mostraMenu } from "./menu";
 import type { Profilo } from "./profili";
 import { Ricerca } from "./ricerca";
 import type { Sincronia } from "./sincronia";
+import { impostaTendina, tendinaAttiva } from "./tendina";
 import { TEMI, osservaTema, scegliTema, temaCorrente } from "./temi";
 
 /** L'elenco dei temi, con il segno su quello in uso. */
@@ -128,6 +129,11 @@ export async function usaTerminale(
         nome: "Tema…",
         attiva: true,
         azione: () => mostraTemi(evento.clientX, evento.clientY),
+      },
+      {
+        nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
+        attiva: true,
+        azione: () => impostaTendina(!tendinaAttiva()),
       },
       {
         nome: `${sincronia.accesa ? "✓ " : ""}Input sincronizzato`,

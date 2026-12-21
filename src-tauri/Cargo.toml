@@ -15,4 +15,5 @@ tauri-build = { version = "2", features = [] }
 portable-pty = "0.9"
 serde = { version = "1.0.230", features = ["derive"] }
 tauri = { version = "2", features = [] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading"] }
 winreg = "0.56"

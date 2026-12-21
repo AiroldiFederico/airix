@@ -100,6 +100,22 @@ Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quell
 uso: Airix scuro, Airix chiaro, Solarized scuro e Solarized chiaro. Il tema vale
 per tutti i pannelli e le sessioni, cambia subito e resta alle prossime aperture.
 
+## Finestra a tendina
+
+Clic destro → **Finestra a tendina** trasforma la finestra in una tendina, come
+in Quake: senza cornice, sempre in primo piano, larga quanto lo schermo e alta
+poco meno della metà, appoggiata in alto. Non compare nella barra delle
+applicazioni.
+
+| Comando | Effetto |
+|---|---|
+| `Win+\` (il tasto a sinistra di `1`) | mostra la tendina, o la nasconde se è già in primo piano |
+
+La tendina scende sullo schermo in cui si trova il mouse. La stessa voce del menu
+torna alla finestra normale. La scelta resta alle aperture successive. Se un
+altro programma usa già `Win+\`, per esempio la modalità Quake di Windows
+Terminal, compare un avviso e la tendina non si attiva.
+
 ## Problemi noti
 
 - In Ubuntu, se il prompt è più largo del pannello e va a capo, stringendo e poi

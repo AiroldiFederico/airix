@@ -23,7 +23,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Trascinamento dei pannelli
 - [x] Ricerca nello storico
 - [x] Temi
-- [ ] Finestra a tendina (Quake)
+- [x] Finestra a tendina (Quake)
 
 ## Fase 3: rifiniture (1.0)
 - [ ] Integrazione con PowerShell e bash (cartella corrente, fine comando)

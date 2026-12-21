@@ -17,6 +17,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   pannelli della sessione, `Ctrl+Shift+O` li riapre in una nuova sessione.
 - Pannelli spostabili trascinando la maniglia in alto: accanto a un altro
   pannello, da un lato a scelta, o al suo posto scambiandoli.
+- Finestra a tendina (Quake) dal menu del clic destro: `Win+\` la mostra e la
+  nasconde da qualunque programma, sullo schermo in cui c'è il mouse.
 
 ## [0.1.0] - 2026-12-18
 
