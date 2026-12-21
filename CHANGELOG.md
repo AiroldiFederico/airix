@@ -10,6 +10,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   `Ctrl+V` incolla. Come in Windows Terminal.
 - Nel menu del clic destro: Dividi a destra, Dividi in basso e Chiudi pannello,
   voci raccolte in gruppi e le scorciatoie scritte accanto a ciascuna.
+- Segnalibri nella barra laterale (`F12`), divisi in gruppi richiudibili: clic
+  per usarli, doppio clic per rinominarli, trascinamento per spostarli, clic
+  destro per modificarli, spostarli o eliminarli. Il modulo ha anche il gruppo.
 
 ### Cambiato
 - L'input sincronizzato si accende pannello per pannello dal clic destro: ciò

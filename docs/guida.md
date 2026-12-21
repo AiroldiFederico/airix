@@ -47,7 +47,7 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
 | Clic su una scheda o su un nome nella barra laterale | passa a quella sessione |
 | ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli |
-| `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale |
+| `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale, con i segnalibri |
 
 ### Schede
 
@@ -83,20 +83,35 @@ c'è più una cartella di Windows, PowerShell parte dalla cartella personale.
 ### Segnalibri
 
 Cartelle, comandi e connessioni (per esempio `ssh utente@server`) che usi
-spesso, salvati con un nome.
+spesso, salvati con un nome. Stanno nella barra laterale, che si apre con `F12`,
+con il pulsante in alto a sinistra o con clic destro → Segnalibri nella barra;
+con le schede a sinistra stanno sotto le sessioni.
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Shift+B` o clic destro → Segnalibri… | apre l'elenco; scrivendo si filtra per nome o valore |
-| `Invio` o clic | usa il segnalibro nel pannello attivo |
-| `Maiusc+Invio` | scrive il comando senza eseguirlo |
-| `Ctrl+N` o + Nuovo segnalibro | aggiunge un segnalibro |
-| `Canc` | elimina il segnalibro selezionato |
+| Clic | usa il segnalibro nel pannello attivo |
+| `Maiusc+clic` | scrive il comando senza eseguirlo |
+| Doppio clic sul nome | rinomina il segnalibro o il gruppo; `Invio` conferma, `Esc` annulla |
+| Trascinare | sposta il segnalibro in un altro gruppo, o prima di un altro segnalibro; in cima lo toglie dal gruppo |
+| Clic sul nome di un gruppo | lo chiude o lo apre |
+| Clic destro su un segnalibro | Usa, Scrivi senza eseguire, Rinomina, Modifica, Sposta in, Elimina |
+| Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Rinomina gruppo, Elimina gruppo |
+| `+` accanto a Segnalibri | nuovo segnalibro o nuovo gruppo |
 
 Una cartella porta il pannello lì con `cd`; un comando o una connessione si
 eseguono. Aggiungendo una cartella, Airix propone quella del pannello attivo.
-Con l'input sincronizzato acceso, il segnalibro arriva a tutti i pannelli
-della sessione. Usa percorsi di Windows per PowerShell e di Linux per WSL.
+Eliminando un gruppo i suoi segnalibri restano, senza gruppo. Con il pannello
+sincronizzato, il segnalibro arriva a tutti i pannelli sincronizzati. Usa
+percorsi di Windows per PowerShell e di Linux per WSL.
+
+Per cercarli da tastiera c'è anche la ricerca veloce:
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+B` o clic destro → Cerca segnalibro | apre l'elenco; scrivendo si filtra per nome o valore |
+| `Invio` / `Maiusc+Invio` | usa il segnalibro / lo scrive senza eseguirlo |
+| `Ctrl+N` | aggiunge un segnalibro |
+| `Canc` | elimina il segnalibro selezionato |
 
 ### Trigger
 

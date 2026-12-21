@@ -8,6 +8,8 @@ export interface Segnalibro {
   tipo: Tipo;
   /** La cartella, il comando o il comando di connessione (`ssh …`). */
   valore: string;
+  /** Il gruppo in cui sta nella barra laterale; senza, sta in cima. */
+  gruppo?: string;
 }
 
 const TIPI: { tipo: Tipo; nome: string; segno: string; esempio: string }[] = [
@@ -16,18 +18,104 @@ const TIPI: { tipo: Tipo; nome: string; segno: string; esempio: string }[] = [
   { tipo: "connessione", nome: "Connessione", segno: "⇄", esempio: "ssh utente@server" },
 ];
 
-const CHIAVE = "airix.segnalibri";
+export const segnoDi = (tipo: Tipo): string =>
+  TIPI.find((voce) => voce.tipo === tipo)!.segno;
 
-const tutti = (): Segnalibro[] => {
+const CHIAVE = "airix.segnalibri";
+const CHIAVE_GRUPPI = "airix.gruppi";
+const osservatori = new Set<() => void>();
+
+function leggi<T>(chiave: string): T[] {
   try {
-    return JSON.parse(localStorage.getItem(CHIAVE) ?? "[]");
+    return JSON.parse(localStorage.getItem(chiave) ?? "[]");
   } catch {
     return [];
   }
-};
+}
 
-const salva = (segnalibri: Segnalibro[]) =>
+/** I segnalibri nell'ordine in cui stanno nella barra. */
+export const tutti = (): Segnalibro[] => leggi<Segnalibro>(CHIAVE);
+
+/** I gruppi, anche vuoti, nell'ordine in cui stanno nella barra. */
+export function gruppi(): string[] {
+  const elenco = leggi<string>(CHIAVE_GRUPPI);
+  for (const { gruppo } of tutti())
+    if (gruppo && !elenco.includes(gruppo)) elenco.push(gruppo);
+  return elenco;
+}
+
+function salva(segnalibri: Segnalibro[], elencoGruppi = gruppi()): void {
   localStorage.setItem(CHIAVE, JSON.stringify(segnalibri));
+  localStorage.setItem(CHIAVE_GRUPPI, JSON.stringify(elencoGruppi));
+  for (const osservatore of osservatori) osservatore();
+}
+
+/** Avvisa a ogni cambio di segnalibri o gruppi. */
+export function osservaSegnalibri(osservatore: () => void): void {
+  osservatori.add(osservatore);
+}
+
+/**
+ * Salva `segnalibro` al posto di quello chiamato `vecchio` (o di uno con lo
+ * stesso nome), nella stessa posizione; se è nuovo, in fondo.
+ */
+export function salvaSegnalibro(segnalibro: Segnalibro, vecchio = segnalibro.nome): void {
+  const elenco = tutti().filter(
+    ({ nome }) => nome === vecchio || nome !== segnalibro.nome,
+  );
+  const posto = elenco.findIndex(({ nome }) => nome === vecchio);
+  if (posto >= 0) elenco[posto] = segnalibro;
+  else elenco.push(segnalibro);
+  salva(elenco);
+}
+
+export function eliminaSegnalibro(nome: string): void {
+  salva(tutti().filter((segnalibro) => segnalibro.nome !== nome));
+}
+
+/** Sposta un segnalibro in `gruppo`, prima di `prima` o in fondo al gruppo. */
+export function spostaSegnalibro(nome: string, gruppo?: string, prima?: string): void {
+  const elenco = tutti();
+  const segnalibro = elenco.find((voce) => voce.nome === nome);
+  if (!segnalibro || nome === prima) return;
+  const resto = elenco.filter((voce) => voce !== segnalibro);
+  const spostato = { ...segnalibro, gruppo: gruppo || undefined };
+  let posto = resto.findIndex((voce) => voce.nome === prima);
+  if (posto < 0) {
+    // In fondo al gruppo: dopo il suo ultimo segnalibro.
+    const ultimo = resto.findLastIndex((voce) => (voce.gruppo ?? "") === (gruppo ?? ""));
+    posto = ultimo < 0 ? resto.length : ultimo + 1;
+  }
+  resto.splice(posto, 0, spostato);
+  salva(resto);
+}
+
+export function aggiungiGruppo(nome: string): void {
+  if (!gruppi().includes(nome)) salva(tutti(), [...gruppi(), nome]);
+}
+
+export function rinominaGruppo(vecchio: string, nuovo: string): void {
+  if (!nuovo || vecchio === nuovo) return;
+  const elencoGruppi = gruppi()
+    .map((nome) => (nome === vecchio ? nuovo : nome))
+    .filter((nome, indice, elenco) => elenco.indexOf(nome) === indice);
+  salva(
+    tutti().map((segnalibro) =>
+      segnalibro.gruppo === vecchio ? { ...segnalibro, gruppo: nuovo } : segnalibro,
+    ),
+    elencoGruppi,
+  );
+}
+
+/** Toglie il gruppo; i suoi segnalibri restano, senza gruppo. */
+export function eliminaGruppo(nome: string): void {
+  salva(
+    tutti().map((segnalibro) =>
+      segnalibro.gruppo === nome ? { ...segnalibro, gruppo: undefined } : segnalibro,
+    ),
+    gruppi().filter((gruppo) => gruppo !== nome),
+  );
+}
 
 /** Ciò che va scritto nella shell per usare il segnalibro. */
 export function testoDa({ tipo, valore }: Segnalibro, esegui: boolean): string {
@@ -51,8 +139,8 @@ export async function scegliSegnalibro(cartella?: string): Promise<Scelta | null
   for (;;) {
     const scelta = await elenco();
     if (scelta !== "nuovo") return scelta;
-    const nuovo = await chiediSegnalibro(cartella);
-    if (nuovo) salva([...tutti().filter(({ nome }) => nome !== nuovo.nome), nuovo]);
+    const nuovo = await chiediSegnalibro({ cartella });
+    if (nuovo) salvaSegnalibro(nuovo);
   }
 }
 
@@ -121,7 +209,7 @@ function elenco(): Promise<Scelta | "nuovo" | null> {
         // Con del testo nel campo, Canc cancella il testo.
         evento.preventDefault();
         const via = visibili[scelto];
-        salva(tutti().filter(({ nome }) => nome !== via.nome));
+        eliminaSegnalibro(via.nome);
         mostra();
       } else if (evento.key === "n" && evento.ctrlKey) {
         evento.preventDefault();
@@ -133,15 +221,32 @@ function elenco(): Promise<Scelta | "nuovo" | null> {
   });
 }
 
-/** Il modulo per un segnalibro nuovo; `null` se si annulla. */
-function chiediSegnalibro(cartella?: string): Promise<Segnalibro | null> {
-  return finestrella<Segnalibro>("Nuovo segnalibro", (finestra, fine) => {
-    let tipo: Tipo = "comando";
+
+/** Dati per il modulo: la cartella da proporre, il gruppo, o il segnalibro da modificare. */
+export interface Modulo {
+  cartella?: string;
+  gruppo?: string;
+  iniziale?: Segnalibro;
+}
+
+/** Il modulo per un segnalibro nuovo o da modificare; `null` se si annulla. */
+export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promise<Segnalibro | null> {
+  const titolo = iniziale ? "Modifica segnalibro" : "Nuovo segnalibro";
+  return finestrella<Segnalibro>(titolo, (finestra, fine) => {
+    let tipo: Tipo = iniziale?.tipo ?? "comando";
     const tipi = document.createElement("div");
     tipi.className = "tipi";
     tipi.role = "radiogroup";
     const nome = campo("Nome", "Come lo cercherai");
     const valore = campo("Valore", "");
+    const campoGruppo = campo("Gruppo", "Facoltativo: per esempio Lavoro");
+    const suggeriti = document.createElement("datalist");
+    suggeriti.id = "airix-gruppi";
+    for (const nomeGruppo of gruppi()) suggeriti.append(new Option(nomeGruppo));
+    campoGruppo.input.setAttribute("list", suggeriti.id);
+    nome.input.value = iniziale?.nome ?? "";
+    valore.input.value = iniziale?.valore ?? "";
+    campoGruppo.input.value = iniziale?.gruppo ?? gruppo ?? "";
     const nota = document.createElement("p");
     nota.textContent = "Invio salva · Esc annulla · Tab passa al campo successivo";
 
@@ -154,7 +259,7 @@ function chiediSegnalibro(cartella?: string): Promise<Segnalibro | null> {
       return pulsante;
     });
     const scegli = (scelto: Tipo) => {
-      const prima = TIPI.find((voce) => voce.tipo === tipo)!;
+      const prima = tipo;
       tipo = scelto;
       const voce = TIPI.find((voce) => voce.tipo === scelto)!;
       pulsanti.forEach((pulsante, indice) =>
@@ -164,19 +269,36 @@ function chiediSegnalibro(cartella?: string): Promise<Segnalibro | null> {
       // La cartella del pannello è la proposta ovvia per una cartella.
       if (scelto === "cartella" && cartella && !valore.input.value)
         valore.input.value = cartella;
-      else if (prima.tipo === "cartella" && valore.input.value === cartella)
+      else if (prima === "cartella" && scelto !== "cartella" && valore.input.value === cartella)
         valore.input.value = "";
     };
     tipi.append(...pulsanti);
-    finestra.append(tipi, nome.etichetta, valore.etichetta, nota);
-    scegli("comando");
+    finestra.append(
+      tipi,
+      nome.etichetta,
+      valore.etichetta,
+      campoGruppo.etichetta,
+      suggeriti,
+      nota,
+    );
+    scegli(tipo);
 
     finestra.addEventListener("keydown", (evento) => {
       if (evento.key !== "Enter") return;
       evento.preventDefault();
-      const dati = { nome: nome.input.value.trim(), valore: valore.input.value.trim() };
-      if (!dati.nome) nome.input.focus();
-      else if (!dati.valore) valore.input.focus();
+      const dati = {
+        nome: nome.input.value.trim(),
+        valore: valore.input.value.trim(),
+        gruppo: campoGruppo.input.value.trim() || undefined,
+      };
+      const occupato =
+        dati.nome !== iniziale?.nome && tutti().some((voce) => voce.nome === dati.nome);
+      if (!dati.nome || occupato) {
+        nota.textContent = occupato
+          ? "C'è già un segnalibro con questo nome: scegline un altro."
+          : nota.textContent;
+        nome.input.focus();
+      } else if (!dati.valore) valore.input.focus();
       else fine({ ...dati, tipo });
     });
     nome.input.focus();

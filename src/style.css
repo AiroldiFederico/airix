@@ -29,7 +29,7 @@ body,
 .barra {
   display: flex;
   flex-direction: column;
-  flex: 0 0 160px;
+  flex: 0 0 210px;
   gap: 2px;
   box-sizing: border-box;
   padding: 6px;
@@ -38,7 +38,7 @@ body,
   background: var(--superficie);
 }
 
-.barra button {
+.barra .sessioni button {
   flex: none;
   padding: 8px 10px;
   border: 0;
@@ -49,11 +49,11 @@ body,
   text-align: left;
 }
 
-.barra button:hover {
+.barra .sessioni button:hover {
   background: var(--evidenza);
 }
 
-.barra button[aria-current="true"] {
+.barra .sessioni button[aria-current="true"] {
   background: color-mix(in srgb, var(--testo) 18%, var(--superficie));
   color: var(--testo);
 }
@@ -265,7 +265,7 @@ body,
   border-width: 2px;
 }
 
-.barra button.sincronizzata::after {
+.barra .sessioni button.sincronizzata::after {
   content: " ⇄";
   color: var(--sincronia);
 }
@@ -690,4 +690,166 @@ body,
   margin: 4px 0;
   border: 0;
   border-top: 1px solid var(--linea);
+}
+
+/* Barra laterale: le sessioni solo con le schede a sinistra, poi i segnalibri. */
+.barra .sessioni {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: 6px;
+}
+
+#app:not([data-schede="sinistra"]) .barra .sessioni {
+  display: none;
+}
+
+.segnalibri-barra {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--testo);
+  font: 13px "Segoe UI", sans-serif;
+}
+
+.segnalibri-barra header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 6px 8px;
+  color: var(--tenue);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.segnalibri-barra .piu {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--tenue);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.segnalibri-barra .piu:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+.segnalibri-barra .voci {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 4px;
+}
+
+.testa-gruppo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  outline: none;
+  color: var(--tenue);
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+}
+
+.testa-gruppo .nome {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.testa-gruppo small {
+  font-weight: 400;
+}
+
+.testa-gruppo:hover,
+.voce-segnalibro:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+.gruppo .voci {
+  padding-left: 12px;
+}
+
+.voce-segnalibro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: default;
+  user-select: none;
+}
+
+.voce-segnalibro .segno {
+  flex: 0 0 1em;
+  color: var(--accento);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  text-align: center;
+}
+
+.voce-segnalibro .nome {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.voce-segnalibro.trascinato {
+  opacity: 0.4;
+}
+
+/* Dove si lascia un segnalibro trascinato. */
+.segnalibri-barra .sopra {
+  box-shadow: inset 0 2px 0 var(--accento);
+}
+
+.segnalibri-barra .voci.sopra,
+.testa-gruppo.sopra {
+  background: color-mix(in srgb, var(--accento) 15%, transparent);
+}
+
+.segnalibri-barra input.rinomina {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--accento);
+  border-radius: 3px;
+  outline: none;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: inherit;
+}
+
+.segnalibri-barra .vuoto {
+  margin: 4px 8px;
+  color: var(--tenue);
+  font-size: 12px;
+}
+
+/* Mentre si trascina, la zona in cima accoglie chi esce da un gruppo. */
+.segnalibri-barra.trascinando .sciolti {
+  min-height: 30px;
+  border: 1px dashed var(--linea);
+  border-radius: 4px;
+}
+
+.segnalibri-barra.trascinando .sciolti:empty::before {
+  content: attr(data-vuoto);
+  align-self: center;
+  margin: auto;
+  color: var(--tenue);
+  font-size: 11px;
 }

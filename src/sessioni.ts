@@ -8,6 +8,7 @@ import {
 } from "./layout";
 import { avvisa } from "./menu";
 import { Pannelli } from "./pannelli";
+import { BarraSegnalibri } from "./barraSegnalibri";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
 import { creaTitolo, type Titolo } from "./titolo";
@@ -30,6 +31,8 @@ interface Sessione {
 export class Sessioni {
   private readonly aperte: Sessione[] = [];
   private readonly barra = document.createElement("nav");
+  /** Nella barra laterale: le sessioni, visibili solo con le schede a sinistra. */
+  private readonly elencoSessioni = document.createElement("div");
   private readonly corpo = document.createElement("div");
   private readonly titolo: Titolo;
   private corrente!: Sessione;
@@ -43,6 +46,17 @@ export class Sessioni {
       nuova: () => this.nuova(),
     });
     this.barra.className = "barra";
+    this.elencoSessioni.className = "sessioni";
+    const segnalibri = new BarraSegnalibri({
+      usa: (segnalibro, esegui) => {
+        if (!this.pannelli.scriviNellAttivo(testoDa(segnalibro, esegui)))
+          avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+        this.pannelli.mettiAFuoco();
+      },
+      cartella: () => this.pannelli.cartellaAttiva(),
+      torna: () => this.pannelli.mettiAFuoco(),
+    });
+    this.barra.append(this.elencoSessioni, segnalibri.elemento);
     this.corpo.className = "corpo";
     this.corpo.append(this.barra);
     radice.append(this.titolo.elemento, this.corpo);
@@ -50,7 +64,10 @@ export class Sessioni {
     osservaSchede((modo) => this.applicaSchede(modo));
     // Dal menu del clic destro di un pannello.
     addEventListener("airix:guida", () => this.apriGuida());
-    addEventListener("airix:segnalibri", () => void this.apriSegnalibri().catch(console.error));
+    addEventListener("airix:segnalibri", () => (this.barra.hidden = false));
+    addEventListener("airix:cerca-segnalibri", () =>
+      void this.apriSegnalibri().catch(console.error),
+    );
     this.nuova();
   }
 
@@ -77,7 +94,7 @@ export class Sessioni {
     // Il fuoco resta al terminale.
     for (const elemento of [voce, scheda])
       elemento.onmousedown = (evento) => evento.preventDefault();
-    this.barra.append(voce);
+    this.elencoSessioni.append(voce);
     this.titolo.schede.append(scheda);
 
     const sessione: Sessione = {

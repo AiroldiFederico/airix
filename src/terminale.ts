@@ -252,10 +252,16 @@ export async function usaTerminale(
         azione: () => sincronia.alternaTutte(),
       },
       {
-        nome: "Segnalibri",
-        scorciatoia: "Ctrl+Shift+B",
+        nome: "Segnalibri nella barra",
+        scorciatoia: "F12",
         attiva: true,
         azione: () => dispatchEvent(new Event("airix:segnalibri")),
+      },
+      {
+        nome: "Cerca segnalibro",
+        scorciatoia: "Ctrl+Shift+B",
+        attiva: !terminata,
+        azione: () => dispatchEvent(new Event("airix:cerca-segnalibri")),
       },
       { nome: "Trigger…", attiva: true, azione: apri(gestisciTrigger) },
       null,
