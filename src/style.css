@@ -844,7 +844,9 @@ body,
   background: color-mix(in srgb, var(--accento) 15%, transparent);
 }
 
-.segnalibri-barra input.rinomina {
+.segnalibri-barra input.rinomina,
+.titolo input.rinomina,
+.barra .sessioni input.rinomina {
   flex: 1;
   min-width: 0;
   padding: 1px 4px;
@@ -854,6 +856,20 @@ body,
   background: var(--sfondo);
   color: var(--testo);
   font: inherit;
+}
+
+/* Il nome di una sessione mentre si rinomina. */
+.titolo input.rinomina {
+  flex: 0 1 14em;
+  width: 14em;
+  max-width: 100%;
+  align-self: center;
+  text-align: center;
+}
+
+.barra .sessioni input.rinomina {
+  flex: none;
+  padding: 7px 9px;
 }
 
 .segnalibri-barra .vuoto {

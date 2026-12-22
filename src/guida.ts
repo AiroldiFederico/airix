@@ -58,6 +58,7 @@ const GUIDA = [
   "",
   riga("Ctrl+Shift+T  o  +", "nuova sessione"),
   riga("Ctrl+PagSu  Ctrl+PagGiù", "sessione precedente o successiva"),
+  riga("doppio clic sul nome", "rinomina la sessione (scheda, barra o titolo)"),
   riga("x sulla scheda", "chiude la sessione con i suoi pannelli"),
   riga("clic con la rotella", "sulla scheda: la chiude, come nei browser"),
   riga("F12  o  [≡]", "mostra o nasconde la barra laterale"),

@@ -10,6 +10,7 @@ import { avvisa } from "./menu";
 import { Pannelli } from "./pannelli";
 import { BarraSegnalibri } from "./barraSegnalibri";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
+import { rinominaInLinea } from "./rinomina";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
 import { creaTitolo, type Titolo } from "./titolo";
 
@@ -57,6 +58,8 @@ export class Sessioni {
       torna: () => this.pannelli.mettiAFuoco(),
     });
     this.barra.append(this.elencoSessioni, segnalibri.elemento);
+    // Senza schede, si rinomina dal nome al centro della barra del titolo.
+    this.titolo.nome.ondblclick = () => this.chiediNome(this.corrente, this.titolo.nome);
     this.corpo.className = "corpo";
     this.corpo.append(this.barra);
     radice.append(this.titolo.elemento, this.corpo);
@@ -106,6 +109,11 @@ export class Sessioni {
     };
     this.rinomina(sessione, nome);
     voce.onclick = scheda.onclick = () => this.mostra(sessione);
+    // Doppio clic sul nome: si rinomina, come i segnalibri.
+    voce.ondblclick = () => this.chiediNome(sessione, voce);
+    scheda.ondblclick = (evento) => {
+      if (evento.target !== chiudi) this.chiediNome(sessione, etichetta);
+    };
     // Clic con la rotella su una scheda: la chiude, come nei browser.
     scheda.onauxclick = (evento) => {
       if (evento.button === 1) sessione.pannelli.chiudiTutti();
@@ -184,6 +192,16 @@ export class Sessioni {
     this.radice.dataset.schede = modo;
     // La barra laterale si apre comunque con F12 o con il suo pulsante.
     this.barra.hidden = modo !== "sinistra" || this.aperte.length < 2;
+  }
+
+  /** Trasforma `etichetta` in un campo per dare un nome nuovo alla sessione. */
+  private chiediNome(sessione: Sessione, etichetta: HTMLElement): void {
+    rinominaInLinea(
+      etichetta,
+      sessione.nome,
+      (nome) => this.rinomina(sessione, nome),
+      () => this.pannelli.mettiAFuoco(),
+    );
   }
 
   private rinomina(sessione: Sessione, nome: string): void {

@@ -54,6 +54,7 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | `Ctrl+Shift+T` o `+` nella barra del titolo | apre una nuova sessione |
 | `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
 | Clic su una scheda o su un nome nella barra laterale | passa a quella sessione |
+| Doppio clic sul nome della sessione | lo rinomina: nella scheda, nella barra laterale o, senza schede, al centro della barra del titolo; `Invio` conferma, `Esc` annulla |
 | ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli |
 | `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale, con i segnalibri |
 

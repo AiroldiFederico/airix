@@ -46,9 +46,13 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
   const schede = document.createElement("div");
   schede.className = "schede";
   schede.role = "tablist";
+  // Il riquadro trascina la finestra; il testo, con il doppio clic, si rinomina.
+  const riquadroNome = document.createElement("div");
+  riquadroNome.className = "nome-sessione";
+  riquadroNome.dataset.tauriDragRegion = "";
   const nome = document.createElement("span");
-  nome.className = "nome-sessione";
-  nome.dataset.tauriDragRegion = "";
+  nome.title = "Doppio clic per rinominare la sessione";
+  riquadroNome.append(nome);
   // Lo spazio libero, da cui si trascina la finestra.
   const vuoto = document.createElement("div");
   vuoto.className = "vuoto";
@@ -71,7 +75,7 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
     pulsante(ICONE.barra, "Barra laterale (F12)", () => azioni.alternaBarra()),
     schede,
     pulsante(ICONE.nuova, "Nuova sessione (Ctrl+Shift+T)", () => azioni.nuova()),
-    nome,
+    riquadroNome,
     vuoto,
     controlli,
   );

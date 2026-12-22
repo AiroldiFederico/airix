@@ -9,6 +9,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Badge: dal clic destro → Badge… una scritta grande e tenue sullo sfondo del
   pannello, per esempio "PRODUZIONE", che si adatta alla larghezza del pannello.
   I layout salvati la ricordano.
+- Le sessioni si rinominano con un doppio clic sul nome: nella scheda, nella
+  barra laterale o, senza schede, al centro della barra del titolo.
 
 ## [1.1.0] - 2026-12-21
 
