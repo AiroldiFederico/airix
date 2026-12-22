@@ -38,7 +38,7 @@ se un container nel frattempo è fermo, si sceglie di nuovo la shell.
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
 | Trascinare la maniglia in alto | sposta il pannello |
-| Clic destro → Badge… | scrive sullo sfondo del pannello una scritta grande e tenue |
+| Clic destro → Badge… | dà al pannello un'etichetta, per esempio PRODUZIONE, nella pillola in alto a destra |
 
 Con più pannelli, passando il mouse su uno compare in alto al centro una
 maniglia. Trascinandola su un altro pannello, un riquadro azzurro mostra dove
@@ -53,22 +53,25 @@ Dividendo un pannello, il nuovo si apre nella stessa cartella se si sceglie la
 stessa shell: PowerShell e bash comunicano ad Airix la cartella a ogni prompt.
 Altre shell, come zsh, per ora si aprono nella cartella personale.
 
-Il badge è una scritta grande e tenue al centro del pannello, per esempio
-"PRODUZIONE" o il nome di un server, per non confondere i pannelli. Si
-rimpicciolisce da sola per stare nel pannello e non ferma i clic né la
-selezione. Si cambia dallo stesso menu; con il campo vuoto si toglie. Segue il
-pannello quando lo si sposta, ma non passa a quello nuovo quando si divide. I
-layout salvati ricordano il badge di ogni pannello.
+In alto a destra, ogni pannello ha una pillola che dice dove si trova: il nome
+della shell (PowerShell, Ubuntu…), del container oppure, dopo un `ssh`,
+`utente@server`. Uscendo dal server torna il nome della shell. Il server viene
+riconosciuto se il suo prompt scrive il titolo come `utente@server: cartella`,
+come fanno Ubuntu, Debian e la maggior parte delle distribuzioni. Lo stesso
+compare, tenue, accanto al nome della sessione nella scheda, nella barra
+laterale e nella barra del titolo, per il pannello attivo, e nel nome della
+finestra nella barra delle applicazioni.
 
-I pannelli senza un badge scelto mostrano da soli dove si trovano: il nome
-della shell (PowerShell, Ubuntu…) oppure, dopo un `ssh`, `utente@server`.
-Lo stesso compare, tenue, accanto al nome della sessione nella scheda, nella
-barra laterale e nella barra del titolo, per il pannello attivo, e nel nome
-della finestra nella barra delle applicazioni. Uscendo dal server torna il nome
-della shell. Il server viene riconosciuto se il suo prompt scrive il titolo
-come `utente@server: cartella`, come fanno Ubuntu, Debian e la maggior parte
-delle distribuzioni. Nelle preferenze, **Badge con la shell o la macchina**
-spegne il badge automatico.
+Il badge è un'etichetta scelta da te, per esempio "PRODUZIONE", per non
+confondere i pannelli: compare nella pillola, in evidenza nel colore del tema.
+Si cambia dallo stesso menu; con il campo vuoto si toglie. Segue il pannello
+quando lo si sposta, ma non passa a quello nuovo quando si divide. I layout
+salvati ricordano il badge di ogni pannello.
+
+La pillola non ferma i clic: avvicinando il mouse sbiadisce, per leggere e
+selezionare il testo sotto, e con la ricerca aperta si nasconde. Nelle
+preferenze, **Mostra la shell o la macchina nel pannello** la lascia solo ai
+pannelli con un badge.
 
 ## Sessioni
 

@@ -122,7 +122,11 @@ export function scegliProfilo(
         if (indice < 0) continue;
         const scelta = (nome: string) => () =>
           scegli({ tipo: "docker", distribuzione, contenitore: nome });
-        pulsanti[indice].after(...rami(distribuzione, contenitori, scelta));
+        // Una didascalia: sono container dentro la distribuzione, non altre shell.
+        const didascalia = document.createElement("div");
+        didascalia.className = "didascalia";
+        didascalia.textContent = `Container Docker in ${distribuzione}`;
+        pulsanti[indice].after(didascalia, ...rami(distribuzione, contenitori, scelta));
       }
     });
   });

@@ -49,7 +49,7 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 
 Idee da fare quando capita, fuori dalle fasi.
 
-- [x] Badge: una scritta grande e tenue sullo sfondo del pannello, per esempio
+- [x] Badge: un'etichetta del pannello, per esempio
   "PRODUZIONE", per non confondere i pannelli
 - [ ] Password nel Gestore credenziali di Windows, da inserire nel terminale senza
   scriverle

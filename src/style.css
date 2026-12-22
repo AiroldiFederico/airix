@@ -126,27 +126,50 @@ body,
   pointer-events: none;
 }
 
-/* Il badge: una scritta grande e tenue sopra al terminale, che non ferma i
-   clic. Le scritte lunghe si rimpiccioliscono per stare nel pannello. */
-.pannello {
-  container-type: size;
-}
-
-.badge {
+/* La pillola in alto a destra del pannello: il badge scelto, in evidenza, e
+   dove si trova la shell. Non ferma i clic; con la ricerca aperta si toglie. */
+.pillola {
   position: absolute;
-  inset: 0;
+  top: 6px;
+  right: 18px;
   z-index: 5;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  max-width: calc(100% - 60px);
   overflow: hidden;
-  color: var(--testo-terminale);
-  font: 700 min(30cqh, calc(85cqw / var(--em))) / 1 "Segoe UI", sans-serif;
-  letter-spacing: 0.04em;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--superficie) 88%, transparent);
+  font: 600 11px / 18px "Segoe UI", sans-serif;
   white-space: nowrap;
-  opacity: 0.09;
   pointer-events: none;
   user-select: none;
+  transition: opacity 0.15s;
+}
+
+.pillola.scostata {
+  opacity: 0.12;
+}
+
+.pillola span {
+  overflow: hidden;
+  padding: 0 9px;
+  text-overflow: ellipsis;
+}
+
+.pillola .badge {
+  flex: none;
+  max-width: 60%;
+  background: var(--accento);
+  color: #fff;
+  letter-spacing: 0.03em;
+}
+
+.pillola .dove {
+  color: var(--tenue);
+}
+
+.pannello:has(.ricerca:not([hidden])) > .pillola {
+  display: none;
 }
 
 /* Il segno di un comando finito, nel margine a sinistra della sua riga. */
@@ -210,6 +233,13 @@ body,
 
 .profili > button {
   flex: none;
+}
+
+.profili .didascalia {
+  flex: none;
+  margin: 2px 0 -4px 18px;
+  color: var(--tenue);
+  font: 11px "Segoe UI", sans-serif;
 }
 
 .profili .gruppo-container {

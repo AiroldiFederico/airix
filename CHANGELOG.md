@@ -6,9 +6,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 ## [Non rilasciato]
 
 ### Aggiunto
-- Badge: dal clic destro → Badge… una scritta grande e tenue sullo sfondo del
-  pannello, per esempio "PRODUZIONE", che si adatta alla larghezza del pannello.
-  I layout salvati la ricordano.
+- Una pillola in alto a destra di ogni pannello dice dove si trova: la shell, il
+  container o `utente@server` dopo un `ssh`. Col mouse vicino sbiadisce; si
+  spegne nelle preferenze.
+- Badge: dal clic destro → Badge… un'etichetta per il pannello, per esempio
+  "PRODUZIONE", in evidenza nella pillola. I layout salvati la ricordano.
 - Le sessioni si rinominano con un doppio clic sul nome: nella scheda, nella
   barra laterale o, senza schede, al centro della barra del titolo.
 - Passando il mouse sulla barretta verde o rossa accanto a un comando si vedono
@@ -16,8 +18,6 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Si vede sempre dove si trova il pannello attivo: la shell, o `utente@server`
   dopo un `ssh`, accanto al nome della sessione nella scheda, nella barra
   laterale, nella barra del titolo e nella barra delle applicazioni.
-- Badge automatico: i pannelli senza badge mostrano sullo sfondo la shell o il
-  server su cui si trovano. Si spegne nelle preferenze.
 - Container Docker nella scelta della shell: sotto ogni distribuzione WSL avviata
   compaiono i suoi container attivi, raggruppati per progetto di docker compose;
   scegliendone uno si apre direttamente la sua shell. I layout li ricordano.

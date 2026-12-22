@@ -1,38 +1,33 @@
 import { finestrella } from "./finestrella";
 
 /**
- * Mostra `testo` grande e tenue sullo sfondo di `pannello`, per esempio
- * "PRODUZIONE"; con un testo vuoto lo toglie.
+ * La pillola in alto a destra di `pannello`: il badge scelto, in evidenza, per
+ * esempio "PRODUZIONE", e dove si trova la shell, come "Ubuntu" o
+ * "root@server". Senza nessuno dei due la pillola sparisce.
  */
-export function mostraBadge(pannello: HTMLElement, testo: string): void {
-  let badge = pannello.querySelector<HTMLElement>(":scope > .badge");
-  if (!testo) return badge?.remove();
-  if (!badge) {
-    badge = document.createElement("div");
-    badge.className = "badge";
-    badge.setAttribute("aria-hidden", "true");
-    pannello.append(badge);
+export function mostraBadge(pannello: HTMLElement, badge?: string, ambiente?: string): void {
+  let pillola = pannello.querySelector<HTMLElement>(":scope > .pillola");
+  if (!badge && !ambiente) return pillola?.remove();
+  if (!pillola) {
+    pillola = document.createElement("div");
+    pillola.className = "pillola";
+    pannello.append(pillola);
   }
-  badge.textContent = testo;
-  // Il CSS rimpicciolisce le scritte larghe perché stiano nel pannello.
-  badge.style.setProperty("--em", String(Math.max(larghezzaInEm(testo), 2)));
-}
-
-/** Spaziatura tra le lettere del badge, in em: uguale a style.css. */
-const SPAZIATURA = 0.04;
-
-let misuratore: CanvasRenderingContext2D | null | undefined;
-
-/**
- * Quanto è larga la scritta del badge, in em. Si misura su un canvas, che non
- * deve essere visibile: va anche con il pannello di una sessione nascosta.
- */
-function larghezzaInEm(testo: string): number {
-  misuratore ??= document.createElement("canvas").getContext("2d");
-  const lettere = [...testo].length;
-  if (!misuratore) return lettere * 0.75;
-  misuratore.font = '700 100px "Segoe UI", sans-serif';
-  return misuratore.measureText(testo).width / 100 + lettere * SPAZIATURA;
+  const parti: HTMLElement[] = [];
+  if (badge) {
+    const scelto = document.createElement("span");
+    scelto.className = "badge";
+    scelto.textContent = badge;
+    parti.push(scelto);
+  }
+  if (ambiente) {
+    const dove = document.createElement("span");
+    dove.className = "dove";
+    dove.textContent = ambiente;
+    parti.push(dove);
+  }
+  pillola.replaceChildren(...parti);
+  pillola.title = [badge, ambiente].filter(Boolean).join(" · ");
 }
 
 /** Chiede il testo del badge; `null` se si annulla, vuoto per toglierlo. */

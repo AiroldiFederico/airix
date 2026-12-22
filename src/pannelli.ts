@@ -93,10 +93,10 @@ export class Pannelli {
     if (pannello === this.attivo) for (const osservatore of this.osservatori) osservatore();
   }
 
-  /** Il badge scelto; senza, se le preferenze lo vogliono, l'ambiente. */
+  /** La pillola: il badge scelto e, se le preferenze lo vogliono, l'ambiente. */
   private aggiornaBadge(pannello: HTMLElement): void {
-    const automatico = preferenze().badgeAutomatico ? this.ambiente(pannello) : undefined;
-    mostraBadge(pannello, this.badge.get(pannello) ?? automatico ?? "");
+    const ambiente = preferenze().badgeAutomatico ? this.ambiente(pannello) : undefined;
+    mostraBadge(pannello, this.badge.get(pannello), ambiente);
   }
 
   mettiAFuoco(pannello = this.attivo): void {
@@ -255,6 +255,17 @@ export class Pannelli {
     });
 
     pannello.append(this.creaManiglia(pannello));
+    // La pillola copre l'angolo del testo: con il mouse vicino si fa da parte.
+    pannello.addEventListener("mousemove", (evento) => {
+      const pillola = pannello.querySelector<HTMLElement>(":scope > .pillola");
+      if (!pillola) return;
+      const area = pillola.getBoundingClientRect();
+      const vicino = evento.clientX > area.left - 24 && evento.clientY < area.bottom + 24;
+      pillola.classList.toggle("scostata", vicino);
+    });
+    pannello.addEventListener("mouseleave", () =>
+      pannello.querySelector(":scope > .pillola")?.classList.remove("scostata"),
+    );
 
     const fermo = new AbortController();
     this.aperti.set(pannello, fermo);

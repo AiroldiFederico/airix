@@ -190,7 +190,7 @@ export async function mostraPreferenze(): Promise<void> {
     automatico.type = "checkbox";
     automatico.onchange = () => cambia({ badgeAutomatico: automatico.checked });
     riga(
-      "Badge con la shell o la macchina",
+      "Mostra la shell o la macchina nel pannello",
       automatico,
       () => (automatico.checked = correnti.badgeAutomatico),
     );
