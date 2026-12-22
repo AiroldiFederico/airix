@@ -932,8 +932,20 @@ body,
   text-overflow: ellipsis;
 }
 
-.voce-segnalibro.trascinato {
+.voce-segnalibro.trascinato,
+.gruppo.trascinato {
   opacity: 0.4;
+}
+
+/* I sottogruppi rientrano di un livello, con una linea che li lega al padre. */
+.gruppo .voci {
+  margin-left: 13px;
+  padding-left: 6px;
+  border-left: 1px solid var(--linea);
+}
+
+.gruppo .testa-gruppo {
+  margin-top: 2px;
 }
 
 /* Dove si lascia un segnalibro trascinato. */

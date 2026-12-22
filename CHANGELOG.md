@@ -21,6 +21,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Container Docker nella scelta della shell: sotto ogni distribuzione WSL avviata
   compaiono i suoi container attivi, raggruppati per progetto di docker compose;
   scegliendone uno si apre direttamente la sua shell. I layout li ricordano.
+- Gruppi di segnalibri uno dentro l'altro: si trascina un gruppo dentro un
+  altro, o si crea un sottogruppo dal clic destro. Nel modulo il gruppo si
+  scrive come percorso, `Lavoro/Clienti`.
 
 ### Cambiato
 - Nelle preferenze il carattere si sceglie da un elenco a tendina, senza

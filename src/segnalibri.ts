@@ -8,8 +8,45 @@ export interface Segnalibro {
   tipo: Tipo;
   /** La cartella, il comando o il comando di connessione (`ssh …`). */
   valore: string;
-  /** Il gruppo in cui sta nella barra laterale; senza, sta in cima. */
+  /**
+   * Il gruppo in cui sta nella barra laterale, come percorso: "Lavoro" o, per
+   * un sottogruppo, "Lavoro/Clienti". Senza, sta in cima.
+   */
   gruppo?: string;
+}
+
+/** Tra un gruppo e i suoi sottogruppi nel percorso; non può stare in un nome. */
+export const SEPARATORE = "/";
+
+/** Il nome di un gruppo, senza i gruppi che lo contengono. */
+export const nomeGruppo = (percorso: string): string => percorso.split(SEPARATORE).at(-1)!;
+
+/** Il gruppo che contiene `percorso`; nessuno per quelli al primo livello. */
+export function padreDi(percorso: string): string | undefined {
+  const fine = percorso.lastIndexOf(SEPARATORE);
+  return fine < 0 ? undefined : percorso.slice(0, fine);
+}
+
+/** Vero se `percorso` è `gruppo` o sta dentro di lui, a qualunque livello. */
+export const dentro = (percorso: string, gruppo: string): boolean =>
+  percorso === gruppo || percorso.startsWith(gruppo + SEPARATORE);
+
+/** "Lavoro / Clienti/" diventa "Lavoro/Clienti"; vuoto se non resta nulla. */
+export const pulisciPercorso = (percorso: string): string =>
+  percorso
+    .split(SEPARATORE)
+    .map((parte) => parte.trim())
+    .filter(Boolean)
+    .join(SEPARATORE);
+
+/** Un nome di gruppo, senza il separatore dei percorsi. */
+export const pulisciNome = (nome: string): string => nome.replaceAll(SEPARATORE, "-").trim();
+
+/** `percorso` con `gruppo` (o lui stesso) sostituito da `nuovo`, se ci sta dentro. */
+function sposta(percorso: string, gruppo: string, nuovo: string | undefined): string | undefined {
+  if (!dentro(percorso, gruppo)) return percorso;
+  const resto = percorso.slice(gruppo.length + 1);
+  return [nuovo, resto].filter(Boolean).join(SEPARATORE) || undefined;
 }
 
 const TIPI: { tipo: Tipo; nome: string; segno: string; esempio: string }[] = [
@@ -36,13 +73,25 @@ function leggi<T>(chiave: string): T[] {
 /** I segnalibri nell'ordine in cui stanno nella barra. */
 export const tutti = (): Segnalibro[] => leggi<Segnalibro>(CHIAVE);
 
-/** I gruppi, anche vuoti, nell'ordine in cui stanno nella barra. */
+/**
+ * I percorsi dei gruppi, anche vuoti, nell'ordine in cui stanno nella barra:
+ * ci sono sempre anche i gruppi che contengono gli altri.
+ */
 export function gruppi(): string[] {
-  const elenco = leggi<string>(CHIAVE_GRUPPI);
-  for (const { gruppo } of tutti())
-    if (gruppo && !elenco.includes(gruppo)) elenco.push(gruppo);
+  const elenco: string[] = [];
+  const aggiungi = (percorso: string) => {
+    const padre = padreDi(percorso);
+    if (padre) aggiungi(padre);
+    if (!elenco.includes(percorso)) elenco.push(percorso);
+  };
+  for (const percorso of leggi<string>(CHIAVE_GRUPPI)) aggiungi(percorso);
+  for (const { gruppo } of tutti()) if (gruppo) aggiungi(gruppo);
   return elenco;
 }
+
+/** I gruppi direttamente dentro `padre`, o al primo livello. */
+export const sottogruppi = (padre?: string): string[] =>
+  gruppi().filter((percorso) => padreDi(percorso) === padre);
 
 function salva(segnalibri: Segnalibro[], elencoGruppi = gruppi()): void {
   localStorage.setItem(CHIAVE, JSON.stringify(segnalibri));
@@ -90,31 +139,55 @@ export function spostaSegnalibro(nome: string, gruppo?: string, prima?: string):
   salva(resto);
 }
 
-export function aggiungiGruppo(nome: string): void {
-  if (!gruppi().includes(nome)) salva(tutti(), [...gruppi(), nome]);
+/** Aggiunge il gruppo `percorso`, con i gruppi che lo contengono. */
+export function aggiungiGruppo(percorso: string): void {
+  percorso = pulisciPercorso(percorso);
+  if (percorso && !gruppi().includes(percorso)) salva(tutti(), [...gruppi(), percorso]);
 }
 
-export function rinominaGruppo(vecchio: string, nuovo: string): void {
-  if (!nuovo || vecchio === nuovo) return;
+/**
+ * Porta il gruppo `gruppo`, con tutto ciò che contiene, al percorso `nuovo`;
+ * con `nuovo` vuoto il contenuto sale al primo livello.
+ */
+function riporta(gruppo: string, nuovo: string | undefined): void {
   const elencoGruppi = gruppi()
-    .map((nome) => (nome === vecchio ? nuovo : nome))
-    .filter((nome, indice, elenco) => elenco.indexOf(nome) === indice);
+    .map((percorso) => sposta(percorso, gruppo, nuovo))
+    .filter((percorso): percorso is string => percorso !== undefined)
+    .filter((percorso, indice, elenco) => elenco.indexOf(percorso) === indice);
   salva(
     tutti().map((segnalibro) =>
-      segnalibro.gruppo === vecchio ? { ...segnalibro, gruppo: nuovo } : segnalibro,
+      segnalibro.gruppo ? { ...segnalibro, gruppo: sposta(segnalibro.gruppo, gruppo, nuovo) } : segnalibro,
     ),
     elencoGruppi,
   );
 }
 
-/** Toglie il gruppo; i suoi segnalibri restano, senza gruppo. */
-export function eliminaGruppo(nome: string): void {
-  salva(
-    tutti().map((segnalibro) =>
-      segnalibro.gruppo === nome ? { ...segnalibro, gruppo: undefined } : segnalibro,
-    ),
-    gruppi().filter((gruppo) => gruppo !== nome),
-  );
+/** Dà al gruppo un nome nuovo, nello stesso posto; il percorso nuovo, o nulla. */
+export function rinominaGruppo(percorso: string, nome: string): string | undefined {
+  nome = pulisciNome(nome);
+  const padre = padreDi(percorso);
+  const nuovo = padre ? `${padre}${SEPARATORE}${nome}` : nome;
+  if (!nome || nuovo === percorso) return undefined;
+  riporta(percorso, nuovo);
+  return nuovo;
+}
+
+/**
+ * Mette il gruppo, con tutto ciò che contiene, dentro `padre`, o al primo
+ * livello. Un gruppo non può finire dentro sé stesso. Il percorso nuovo, o nulla.
+ */
+export function spostaGruppo(percorso: string, padre?: string): string | undefined {
+  if (padre && dentro(padre, percorso)) return undefined;
+  const nome = nomeGruppo(percorso);
+  const nuovo = padre ? `${padre}${SEPARATORE}${nome}` : nome;
+  if (nuovo === percorso) return undefined;
+  riporta(percorso, nuovo);
+  return nuovo;
+}
+
+/** Toglie il gruppo; segnalibri e sottogruppi salgono nel gruppo che lo conteneva. */
+export function eliminaGruppo(percorso: string): void {
+  riporta(percorso, padreDi(percorso));
 }
 
 /** Ciò che va scritto nella shell per usare il segnalibro. */
@@ -239,7 +312,7 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
     tipi.role = "radiogroup";
     const nome = campo("Nome", "Come lo cercherai");
     const valore = campo("Valore", "");
-    const campoGruppo = campo("Gruppo", "Facoltativo: per esempio Lavoro");
+    const campoGruppo = campo("Gruppo", "Facoltativo: per esempio Lavoro o Lavoro/Clienti");
     const suggeriti = document.createElement("datalist");
     suggeriti.id = "airix-gruppi";
     for (const nomeGruppo of gruppi()) suggeriti.append(new Option(nomeGruppo));
@@ -289,7 +362,7 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
       const dati = {
         nome: nome.input.value.trim(),
         valore: valore.input.value.trim(),
-        gruppo: campoGruppo.input.value.trim() || undefined,
+        gruppo: pulisciPercorso(campoGruppo.input.value) || undefined,
       };
       const occupato =
         dati.nome !== iniziale?.nome && tutti().some((voce) => voce.nome === dati.nome);

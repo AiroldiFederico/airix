@@ -11,9 +11,14 @@ use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 #[serde(tag = "tipo", rename_all = "lowercase")]
 pub enum Profilo {
     PowerShell,
-    Wsl { distribuzione: String },
+    Wsl {
+        distribuzione: String,
+    },
     /// Un container Docker attivo, raggiunto dal `docker` di una distribuzione WSL.
-    Docker { distribuzione: String, contenitore: String },
+    Docker {
+        distribuzione: String,
+        contenitore: String,
+    },
 }
 
 /// Va nella cartella `$1`, se c'è ancora, e avvia bash se il container lo ha,
@@ -181,12 +186,17 @@ fn distribuzioni_accese() -> Vec<String> {
         return Vec::new();
     };
     let caratteri: Vec<u16> = byte
-        .chunks_exact(2)
-        .map(|coppia| u16::from_le_bytes([coppia[0], coppia[1]]))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|coppia| u16::from_le_bytes(*coppia))
         .collect();
     String::from_utf16_lossy(&caratteri)
         .lines()
-        .map(|riga| riga.trim_matches(|c: char| c.is_whitespace() || c == '\0').to_string())
+        .map(|riga| {
+            riga.trim_matches(|c: char| c.is_whitespace() || c == '\0')
+                .to_string()
+        })
         .filter(|riga| !riga.is_empty())
         .collect()
 }

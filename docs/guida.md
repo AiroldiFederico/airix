@@ -126,15 +126,23 @@ con le schede a sinistra stanno sotto le sessioni.
 | Clic | usa il segnalibro nel pannello attivo |
 | `Maiusc+clic` | scrive il comando senza eseguirlo |
 | Doppio clic sul nome | rinomina il segnalibro o il gruppo; `Invio` conferma, `Esc` annulla |
-| Trascinare | sposta il segnalibro in un altro gruppo, o prima di un altro segnalibro; in cima lo toglie dal gruppo |
+| Trascinare un segnalibro | lo sposta in un altro gruppo, o prima di un altro segnalibro; in cima lo toglie dai gruppi |
+| Trascinare un gruppo | lo mette dentro un altro gruppo, con tutto il suo contenuto; in cima lo riporta al primo livello |
 | Clic sul nome di un gruppo | lo chiude o lo apre |
 | Clic destro su un segnalibro | Usa, Scrivi senza eseguire, Rinomina, Modifica, Sposta in, Elimina |
-| Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Rinomina gruppo, Elimina gruppo |
+| Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Nuovo sottogruppo, Rinomina gruppo, Sposta in, Elimina gruppo |
+
+I gruppi possono stare uno dentro l'altro, come cartelle: per esempio Lavoro →
+Clienti → Rossi. Il numero accanto a un gruppo conta anche i segnalibri dei
+suoi sottogruppi. Nel modulo di un segnalibro, il gruppo si scrive come
+percorso, `Lavoro/Clienti`, e i gruppi che mancano si creano da soli; per
+questo il nome di un gruppo non può contenere `/`.
 | `+` accanto a Segnalibri | nuovo segnalibro o nuovo gruppo |
 
 Una cartella porta il pannello lì con `cd`; un comando o una connessione si
 eseguono. Aggiungendo una cartella, Airix propone quella del pannello attivo.
-Eliminando un gruppo i suoi segnalibri restano, senza gruppo. Con il pannello
+Eliminando un gruppo i suoi segnalibri e sottogruppi restano, e salgono nel
+gruppo che lo conteneva. Con il pannello
 sincronizzato, il segnalibro arriva a tutti i pannelli sincronizzati. Usa
 percorsi di Windows per PowerShell e di Linux per WSL.
 

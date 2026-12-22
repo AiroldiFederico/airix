@@ -1,15 +1,21 @@
 import { mostraMenu } from "./menu";
 import { rinominaInLinea } from "./rinomina";
 import {
+  SEPARATORE,
   aggiungiGruppo,
   chiediSegnalibro,
+  dentro,
   eliminaGruppo,
   eliminaSegnalibro,
   gruppi,
+  nomeGruppo,
   osservaSegnalibri,
+  padreDi,
   rinominaGruppo,
   salvaSegnalibro,
   segnoDi,
+  sottogruppi,
+  spostaGruppo,
   spostaSegnalibro,
   tutti,
   type Segnalibro,
@@ -27,16 +33,18 @@ export interface Azioni {
 const CHIAVE_CHIUSI = "airix.gruppiChiusi";
 /** Il tempo per distinguere un clic da un doppio clic. */
 const DOPPIO_CLIC = 250;
-const TIPO_TRASCINATO = "application/x-airix-segnalibro";
+const TIPO_SEGNALIBRO = "application/x-airix-segnalibro";
+const TIPO_GRUPPO = "application/x-airix-gruppo";
 
 /**
- * I segnalibri nella barra laterale, divisi in gruppi richiudibili: clic per
- * usarli, doppio clic per rinominarli, clic destro per le altre azioni,
- * trascinamento per spostarli.
+ * I segnalibri nella barra laterale, in un albero di gruppi richiudibili, anche
+ * uno dentro l'altro: clic per usarli, doppio clic per rinominarli, clic destro
+ * per le altre azioni, trascinamento per spostare segnalibri e gruppi.
  */
 export class BarraSegnalibri {
   readonly elemento = document.createElement("section");
   private readonly elenco = document.createElement("div");
+  /** I percorsi dei gruppi chiusi. */
   private chiusi = new Set<string>(leggiChiusi());
 
   constructor(private readonly azioni: Azioni) {
@@ -64,70 +72,15 @@ export class BarraSegnalibri {
   private mostra(): void {
     const segnalibri = tutti();
     const parti: HTMLElement[] = [];
-    // Quelli senza gruppo stanno in cima, e lì si trascina per toglierli da un gruppo.
+    // Quelli senza gruppo stanno in cima, e lì si trascina per toglierli da un
+    // gruppo, o per riportare un gruppo al primo livello.
     const sciolti = document.createElement("div");
     sciolti.className = "voci sciolti";
-    sciolti.dataset.vuoto = "Lascia qui per toglierlo dal gruppo";
+    sciolti.dataset.vuoto = "Lascia qui per portarlo fuori dai gruppi";
     sciolti.append(...segnalibri.filter((s) => !s.gruppo).map((s) => this.voce(s)));
     this.bersaglio(sciolti, undefined);
     parti.push(sciolti);
-
-    for (const nome of gruppi()) {
-      const gruppo = document.createElement("div");
-      gruppo.className = "gruppo";
-      const chiuso = this.chiusi.has(nome);
-      const testa = document.createElement("div");
-      testa.className = "testa-gruppo";
-      testa.tabIndex = -1;
-      const freccia = document.createElement("span");
-      freccia.className = "freccia";
-      freccia.textContent = chiuso ? "▸" : "▾";
-      const etichetta = document.createElement("span");
-      etichetta.className = "nome";
-      etichetta.textContent = nome;
-      const conta = document.createElement("small");
-      const membri = segnalibri.filter((s) => s.gruppo === nome);
-      conta.textContent = String(membri.length);
-      testa.append(freccia, etichetta, conta);
-      testa.onmousedown = (evento) => evento.preventDefault();
-      testa.onclick = () => this.alterna(nome);
-      testa.ondblclick = () =>
-        rinominaInLinea(etichetta, nome, (nuovo) => rinominaGruppo(nome, nuovo), () =>
-          this.azioni.torna(),
-        );
-      testa.oncontextmenu = (evento) => {
-        evento.preventDefault();
-        mostraMenu(evento.clientX, evento.clientY, [
-          {
-            nome: "Nuovo segnalibro nel gruppo",
-            attiva: true,
-            azione: () => this.nuovo(nome),
-          },
-          {
-            nome: "Rinomina gruppo",
-            attiva: true,
-            azione: () =>
-              rinominaInLinea(etichetta, nome, (nuovo) => rinominaGruppo(nome, nuovo), () =>
-                this.azioni.torna(),
-              ),
-          },
-          null,
-          {
-            nome: "Elimina gruppo (i segnalibri restano)",
-            attiva: true,
-            azione: () => eliminaGruppo(nome),
-          },
-        ]);
-      };
-      this.bersaglio(testa, nome);
-      const voci = document.createElement("div");
-      voci.className = "voci";
-      voci.hidden = chiuso;
-      voci.append(...membri.map((s) => this.voce(s)));
-      this.bersaglio(voci, nome);
-      gruppo.append(testa, voci);
-      parti.push(gruppo);
-    }
+    parti.push(...sottogruppi().map((percorso) => this.gruppo(percorso, segnalibri)));
 
     if (segnalibri.length === 0 && gruppi().length === 0) {
       const vuoto = document.createElement("p");
@@ -136,6 +89,99 @@ export class BarraSegnalibri {
       parti.push(vuoto);
     }
     this.elenco.replaceChildren(...parti);
+  }
+
+  /** Un gruppo: la testa e, sotto, i suoi sottogruppi e poi i suoi segnalibri. */
+  private gruppo(percorso: string, segnalibri: Segnalibro[]): HTMLElement {
+    const gruppo = document.createElement("div");
+    gruppo.className = "gruppo";
+    const chiuso = this.chiusi.has(percorso);
+    const testa = document.createElement("div");
+    testa.className = "testa-gruppo";
+    testa.tabIndex = -1;
+    testa.draggable = true;
+    testa.title = percorso.replaceAll(SEPARATORE, " › ");
+    const freccia = document.createElement("span");
+    freccia.className = "freccia";
+    freccia.textContent = chiuso ? "▸" : "▾";
+    const etichetta = document.createElement("span");
+    etichetta.className = "nome";
+    etichetta.textContent = nomeGruppo(percorso);
+    // Il numero conta anche i segnalibri dei sottogruppi.
+    const conta = document.createElement("small");
+    conta.textContent = String(
+      segnalibri.filter((s) => s.gruppo && dentro(s.gruppo, percorso)).length,
+    );
+    testa.append(freccia, etichetta, conta);
+
+    const rinomina = () =>
+      rinominaInLinea(
+        etichetta,
+        nomeGruppo(percorso),
+        (nome) => this.rinominaChiusi(percorso, rinominaGruppo(percorso, nome)),
+        () => this.azioni.torna(),
+      );
+    // Il clic aspetta un attimo: se diventa un doppio clic, si rinomina.
+    let attesa: number | undefined;
+    testa.onclick = (evento) => {
+      if ((evento.target as Element).matches("input")) return;
+      clearTimeout(attesa);
+      attesa = setTimeout(() => {
+        this.alterna(percorso);
+        this.azioni.torna();
+      }, DOPPIO_CLIC);
+    };
+    testa.ondblclick = () => {
+      clearTimeout(attesa);
+      rinomina();
+    };
+    testa.oncontextmenu = (evento) => {
+      evento.preventDefault();
+      evento.stopPropagation();
+      mostraMenu(evento.clientX, evento.clientY, [
+        {
+          nome: "Nuovo segnalibro nel gruppo",
+          attiva: true,
+          azione: () => this.nuovo(percorso),
+        },
+        { nome: "Nuovo sottogruppo", attiva: true, azione: () => this.nuovoGruppo(percorso) },
+        null,
+        { nome: "Rinomina gruppo", attiva: true, azione: rinomina },
+        {
+          nome: "Sposta in…",
+          attiva: true,
+          azione: () => this.spostaGruppoIn(percorso, evento.clientX, evento.clientY),
+        },
+        null,
+        {
+          nome: "Elimina gruppo (il contenuto resta)",
+          attiva: true,
+          azione: () => this.elimina(percorso),
+        },
+      ]);
+    };
+    testa.ondragstart = (evento) => {
+      evento.dataTransfer?.setData(TIPO_GRUPPO, percorso);
+      evento.dataTransfer!.effectAllowed = "move";
+      gruppo.classList.add("trascinato");
+      this.elemento.classList.add("trascinando");
+    };
+    testa.ondragend = () => {
+      gruppo.classList.remove("trascinato");
+      this.elemento.classList.remove("trascinando");
+    };
+    this.bersaglio(testa, percorso);
+
+    const voci = document.createElement("div");
+    voci.className = "voci";
+    voci.hidden = chiuso;
+    voci.append(
+      ...sottogruppi(percorso).map((figlio) => this.gruppo(figlio, segnalibri)),
+      ...segnalibri.filter((s) => s.gruppo === percorso).map((s) => this.voce(s)),
+    );
+    this.bersaglio(voci, percorso);
+    gruppo.append(testa, voci);
+    return gruppo;
   }
 
   private voce(segnalibro: Segnalibro): HTMLElement {
@@ -202,7 +248,8 @@ export class BarraSegnalibri {
       ]);
     };
     voce.ondragstart = (evento) => {
-      evento.dataTransfer?.setData(TIPO_TRASCINATO, segnalibro.nome);
+      evento.stopPropagation();
+      evento.dataTransfer?.setData(TIPO_SEGNALIBRO, segnalibro.nome);
       evento.dataTransfer!.effectAllowed = "move";
       voce.classList.add("trascinato");
       this.elemento.classList.add("trascinando");
@@ -216,35 +263,82 @@ export class BarraSegnalibri {
     return voce;
   }
 
-  /** Dove si può lasciare un segnalibro trascinato. */
+  /**
+   * Dove si può lasciare un segnalibro o un gruppo trascinato: finisce in
+   * `gruppo` (al primo livello senza), un segnalibro prima di `prima`.
+   */
   private bersaglio(elemento: HTMLElement, gruppo?: string, prima?: string): void {
+    const accetta = (evento: DragEvent) =>
+      [TIPO_SEGNALIBRO, TIPO_GRUPPO].some((tipo) => evento.dataTransfer?.types.includes(tipo));
     elemento.addEventListener("dragover", (evento) => {
-      if (!evento.dataTransfer?.types.includes(TIPO_TRASCINATO)) return;
+      if (!accetta(evento)) return;
       evento.preventDefault();
       evento.stopPropagation();
       elemento.classList.add("sopra");
     });
     elemento.addEventListener("dragleave", () => elemento.classList.remove("sopra"));
     elemento.addEventListener("drop", (evento) => {
-      const nome = evento.dataTransfer?.getData(TIPO_TRASCINATO);
       elemento.classList.remove("sopra");
-      if (!nome) return;
+      const segnalibro = evento.dataTransfer?.getData(TIPO_SEGNALIBRO);
+      const trascinato = evento.dataTransfer?.getData(TIPO_GRUPPO);
+      if (!segnalibro && !trascinato) return;
       evento.preventDefault();
       evento.stopPropagation();
-      if (gruppo) this.apri(gruppo);
       this.elemento.classList.remove("trascinando");
-      spostaSegnalibro(nome, gruppo, prima);
+      if (gruppo) this.apri(gruppo);
+      if (segnalibro) spostaSegnalibro(segnalibro, gruppo, prima);
+      else if (trascinato) this.rinominaChiusi(trascinato, spostaGruppo(trascinato, gruppo));
     });
   }
 
   private alterna(gruppo: string): void {
     if (!this.chiusi.delete(gruppo)) this.chiusi.add(gruppo);
-    localStorage.setItem(CHIAVE_CHIUSI, JSON.stringify([...this.chiusi]));
+    this.salvaChiusi();
     this.mostra();
   }
 
+  /** Apre `gruppo` e i gruppi che lo contengono. */
   private apri(gruppo: string): void {
-    if (this.chiusi.has(gruppo)) this.alterna(gruppo);
+    let cambiato = false;
+    for (let percorso: string | undefined = gruppo; percorso; percorso = padreDi(percorso))
+      cambiato = this.chiusi.delete(percorso) || cambiato;
+    if (cambiato) {
+      this.salvaChiusi();
+      this.mostra();
+    }
+  }
+
+  /** Dopo un cambio di percorso, i gruppi chiusi restano chiusi. */
+  private rinominaChiusi(vecchio: string, nuovo: string | undefined): void {
+    if (!nuovo) return;
+    this.chiusi = new Set(
+      [...this.chiusi].map((percorso) =>
+        dentro(percorso, vecchio) ? nuovo + percorso.slice(vecchio.length) : percorso,
+      ),
+    );
+    this.salvaChiusi();
+    this.mostra();
+  }
+
+  /** Elimina il gruppo; i sottogruppi chiusi, saliti di un livello, restano chiusi. */
+  private elimina(percorso: string): void {
+    const padre = padreDi(percorso);
+    eliminaGruppo(percorso);
+    this.chiusi = new Set(
+      [...this.chiusi]
+        .filter((chiuso) => chiuso !== percorso)
+        .map((chiuso) =>
+          dentro(chiuso, percorso)
+            ? [padre, chiuso.slice(percorso.length + 1)].filter(Boolean).join(SEPARATORE)
+            : chiuso,
+        ),
+    );
+    this.salvaChiusi();
+    this.mostra();
+  }
+
+  private salvaChiusi(): void {
+    localStorage.setItem(CHIAVE_CHIUSI, JSON.stringify([...this.chiusi]));
   }
 
   private async nuovo(gruppo?: string): Promise<void> {
@@ -256,16 +350,24 @@ export class BarraSegnalibri {
     this.azioni.torna();
   }
 
-  private nuovoGruppo(): void {
+  /** Un gruppo nuovo, dentro `padre` o al primo livello, da rinominare subito. */
+  private nuovoGruppo(padre?: string): void {
+    const percorsoDi = (nome: string) => (padre ? `${padre}${SEPARATORE}${nome}` : nome);
     let nome = "Nuovo gruppo";
-    for (let numero = 2; gruppi().includes(nome); numero++) nome = `Nuovo gruppo ${numero}`;
-    aggiungiGruppo(nome);
-    // Appena creato, si rinomina subito.
-    const etichette = [...this.elenco.querySelectorAll<HTMLElement>(".testa-gruppo .nome")];
-    const etichetta = etichette.find((elemento) => elemento.textContent === nome);
+    for (let numero = 2; gruppi().includes(percorsoDi(nome)); numero++)
+      nome = `Nuovo gruppo ${numero}`;
+    const percorso = percorsoDi(nome);
+    if (padre) this.apri(padre);
+    aggiungiGruppo(percorso);
+    const etichetta = [...this.elenco.querySelectorAll<HTMLElement>(".testa-gruppo")]
+      .find((testa) => testa.title === percorso.replaceAll(SEPARATORE, " › "))
+      ?.querySelector<HTMLElement>(".nome");
     if (etichetta)
-      rinominaInLinea(etichetta, nome, (nuovo) => rinominaGruppo(nome, nuovo), () =>
-        this.azioni.torna(),
+      rinominaInLinea(
+        etichetta,
+        nome,
+        (nuovo) => this.rinominaChiusi(percorso, rinominaGruppo(percorso, nuovo)),
+        () => this.azioni.torna(),
       );
   }
 
@@ -275,22 +377,51 @@ export class BarraSegnalibri {
     this.azioni.torna();
   }
 
-  private sposta(segnalibro: Segnalibro, x: number, y: number): void {
-    mostraMenu(x, y, [
+  /** Le voci di un menu con tutti i gruppi, rientrati secondo il livello. */
+  private vociGruppi(attuale: string | undefined, scegli: (gruppo?: string) => void, escluso?: string) {
+    return [
       {
-        nome: `${segnalibro.gruppo ? "" : "✓ "}Senza gruppo`,
+        nome: `${attuale ? "\u2003" : "✓ "}Fuori dai gruppi`,
         attiva: true,
-        azione: () => spostaSegnalibro(segnalibro.nome),
+        azione: () => scegli(undefined),
       },
-      ...gruppi().map((gruppo) => ({
-        nome: `${segnalibro.gruppo === gruppo ? "✓ " : ""}${gruppo}`,
-        attiva: true,
-        azione: () => {
-          this.apri(gruppo);
-          spostaSegnalibro(segnalibro.nome, gruppo);
+      ...gruppi()
+        .filter((percorso) => !escluso || !dentro(percorso, escluso))
+        .map((percorso) => ({
+          nome: `${attuale === percorso ? "✓ " : "\u2003"}${"\u2003".repeat(
+            percorso.split(SEPARATORE).length - 1,
+          )}${nomeGruppo(percorso)}`,
+          attiva: true,
+          azione: () => scegli(percorso),
+        })),
+    ];
+  }
+
+  private sposta(segnalibro: Segnalibro, x: number, y: number): void {
+    mostraMenu(
+      x,
+      y,
+      this.vociGruppi(segnalibro.gruppo, (gruppo) => {
+        if (gruppo) this.apri(gruppo);
+        spostaSegnalibro(segnalibro.nome, gruppo);
+      }),
+    );
+  }
+
+  /** Un gruppo si sposta in un altro, ma non in sé stesso o nei suoi sottogruppi. */
+  private spostaGruppoIn(percorso: string, x: number, y: number): void {
+    mostraMenu(
+      x,
+      y,
+      this.vociGruppi(
+        padreDi(percorso),
+        (padre) => {
+          if (padre) this.apri(padre);
+          this.rinominaChiusi(percorso, spostaGruppo(percorso, padre));
         },
-      })),
-    ]);
+        percorso,
+      ),
+    );
   }
 }
 
