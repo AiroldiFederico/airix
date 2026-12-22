@@ -22,6 +22,8 @@ export interface Preferenze {
   cursore: Cursore;
   lampeggia: boolean;
   storico: number;
+  /** Nei pannelli senza badge, la shell o la macchina remota come badge. */
+  badgeAutomatico: boolean;
 }
 
 const PREDEFINITE: Preferenze = {
@@ -31,6 +33,7 @@ const PREDEFINITE: Preferenze = {
   cursore: "block",
   lampeggia: true,
   storico: 1000,
+  badgeAutomatico: true,
 };
 
 /**
@@ -183,6 +186,14 @@ export async function mostraPreferenze(): Promise<void> {
     lampeggia.onchange = () => cambia({ lampeggia: lampeggia.checked });
     riga("Cursore lampeggiante", lampeggia, () => (lampeggia.checked = correnti.lampeggia));
     numero("Righe di storico", "storico", 1000);
+    const automatico = document.createElement("input");
+    automatico.type = "checkbox";
+    automatico.onchange = () => cambia({ badgeAutomatico: automatico.checked });
+    riga(
+      "Badge con la shell o la macchina",
+      automatico,
+      () => (automatico.checked = correnti.badgeAutomatico),
+    );
     scelta(
       "Tema",
       TEMI.map(({ nome }) => ({ valore: nome, nome })),
@@ -221,7 +232,7 @@ export async function mostraPreferenze(): Promise<void> {
     const ripristina = document.createElement("button");
     ripristina.className = "nuovo";
     ripristina.textContent = "Ripristina carattere, cursore e storico";
-    ripristina.onclick = () => cambia(PREDEFINITE);
+    ripristina.onclick = () => cambia({ ...PREDEFINITE, badgeAutomatico: correnti.badgeAutomatico });
     const nota = document.createElement("p");
     nota.textContent =
       "Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione";

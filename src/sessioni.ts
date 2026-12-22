@@ -14,6 +14,12 @@ import { rinominaInLinea } from "./rinomina";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
 import { creaTitolo, type Titolo } from "./titolo";
 
+function creaAmbiente(): HTMLElement {
+  const ambiente = document.createElement("small");
+  ambiente.className = "ambiente";
+  return ambiente;
+}
+
 interface Sessione {
   nome: string;
   area: HTMLElement;
@@ -84,16 +90,21 @@ export class Sessioni {
     area.className = "sessione";
     this.corpo.append(area);
 
+    // Nella voce e nella scheda: il nome, poi tenue l'ambiente del pannello attivo.
     const voce = document.createElement("button");
+    const nomeVoce = document.createElement("span");
+    nomeVoce.className = "nome";
+    voce.append(nomeVoce, creaAmbiente());
     const scheda = document.createElement("div");
     scheda.className = "scheda";
     scheda.role = "tab";
     const etichetta = document.createElement("span");
+    etichetta.className = "nome";
     const chiudi = document.createElement("button");
     chiudi.className = "chiudi-scheda";
     chiudi.textContent = "\uE8BB";
     chiudi.title = "Chiudi la sessione";
-    scheda.append(etichetta, chiudi);
+    scheda.append(etichetta, creaAmbiente(), chiudi);
     // Il fuoco resta al terminale.
     for (const elemento of [voce, scheda])
       elemento.onmousedown = (evento) => evento.preventDefault();
@@ -110,10 +121,11 @@ export class Sessioni {
     this.rinomina(sessione, nome);
     voce.onclick = scheda.onclick = () => this.mostra(sessione);
     // Doppio clic sul nome: si rinomina, come i segnalibri.
-    voce.ondblclick = () => this.chiediNome(sessione, voce);
+    voce.ondblclick = () => this.chiediNome(sessione, nomeVoce);
     scheda.ondblclick = (evento) => {
       if (evento.target !== chiudi) this.chiediNome(sessione, etichetta);
     };
+    sessione.pannelli.osservaAmbiente(() => this.mostraAmbiente(sessione));
     // Clic con la rotella su una scheda: la chiude, come nei browser.
     scheda.onauxclick = (evento) => {
       if (evento.button === 1) sessione.pannelli.chiudiTutti();
@@ -124,10 +136,8 @@ export class Sessioni {
     };
     // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
     sessione.pannelli.sincronia.osserva((qualcuna) => {
-      for (const elemento of [voce, scheda]) {
-        elemento.classList.toggle("sincronizzata", qualcuna);
-        elemento.title = qualcuna ? "Pannelli sincronizzati" : "";
-      }
+      for (const elemento of [voce, scheda]) elemento.classList.toggle("sincronizzata", qualcuna);
+      this.mostraAmbiente(sessione);
     });
     this.aperte.push(sessione);
     // A sinistra, con la seconda sessione la barra diventa utile.
@@ -206,10 +216,29 @@ export class Sessioni {
 
   private rinomina(sessione: Sessione, nome: string): void {
     sessione.nome = nome;
-    sessione.voce.textContent = nome;
-    sessione.scheda.firstElementChild!.textContent = nome;
-    sessione.scheda.setAttribute("aria-label", nome);
-    if (sessione === this.corrente) this.titolo.nome.textContent = nome;
+    for (const elemento of [sessione.voce, sessione.scheda])
+      elemento.querySelector(".nome")!.textContent = nome;
+    this.mostraAmbiente(sessione);
+  }
+
+  /**
+   * Accanto al nome, l'ambiente del pannello attivo della sessione: la shell,
+   * o la macchina remota dopo un ssh. Lo dice anche la finestra di Windows.
+   */
+  private mostraAmbiente(sessione: Sessione): void {
+    const ambiente = sessione.pannelli.ambiente() ?? "";
+    for (const elemento of [sessione.voce, sessione.scheda]) {
+      elemento.querySelector(".ambiente")!.textContent = ambiente;
+      const sincronizzata = elemento.classList.contains("sincronizzata");
+      elemento.title = [sessione.nome, ambiente, sincronizzata && "Pannelli sincronizzati"]
+        .filter(Boolean)
+        .join(" · ");
+    }
+    sessione.scheda.setAttribute("aria-label", sessione.nome);
+    if (sessione !== this.corrente) return;
+    this.titolo.nome.textContent = sessione.nome;
+    this.titolo.ambiente.textContent = ambiente;
+    document.title = ambiente ? `${sessione.nome} · ${ambiente} - Airix` : `${sessione.nome} - Airix`;
   }
 
   private mostra(sessione: Sessione): void {
@@ -219,7 +248,7 @@ export class Sessioni {
       voce.ariaCurrent = String(voce === sessione.voce);
       scheda.ariaSelected = String(scheda === sessione.scheda);
     }
-    this.titolo.nome.textContent = sessione.nome;
+    this.mostraAmbiente(sessione);
     sessione.voce.scrollIntoView({ block: "nearest" });
     sessione.scheda.scrollIntoView({ inline: "nearest" });
     sessione.pannelli.mettiAFuoco();

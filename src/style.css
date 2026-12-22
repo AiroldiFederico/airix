@@ -522,6 +522,47 @@ body,
   text-overflow: ellipsis;
 }
 
+/* L'ambiente del pannello attivo, tenue accanto al nome della sessione: in
+   poco spazio si accorcia prima lui del nome. */
+.ambiente {
+  overflow: hidden;
+  color: var(--tenue);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ambiente:empty {
+  display: none;
+}
+
+.scheda {
+  flex-basis: 250px;
+}
+
+.scheda span {
+  flex: 0 1 auto;
+}
+
+.scheda .ambiente {
+  flex: 0 3 auto;
+  min-width: 0;
+}
+
+.scheda .chiudi-scheda {
+  flex: none;
+  margin-left: auto;
+}
+
+.barra .sessioni button .ambiente {
+  display: block;
+  margin-top: 2px;
+}
+
+.nome-sessione .ambiente {
+  margin-left: 8px;
+}
+
 .scheda:hover {
   background: var(--evidenza);
 }

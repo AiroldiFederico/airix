@@ -7,8 +7,15 @@ export type Profilo =
 
 export const elencaProfili = () => invoke<Profilo[]>("elenca_profili");
 
-const nome = (profilo: Profilo) =>
+/** Il nome con cui la shell si mostra: nell'elenco, nelle schede, nel badge. */
+export const nomeProfilo = (profilo: Profilo): string =>
   profilo.tipo === "wsl" ? profilo.distribuzione : "PowerShell";
+const nome = nomeProfilo;
+
+/** Il nome di questo computer, in minuscolo; vuoto se Windows non lo dice. */
+export const computer: Promise<string> = invoke<string>("nome_computer")
+  .then((nome) => nome.toLowerCase())
+  .catch(() => "");
 
 /** Mostra l'elenco dei profili e restituisce quello scelto. Con `fuoco` il primo prende la tastiera. */
 export function scegliProfilo(

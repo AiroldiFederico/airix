@@ -68,6 +68,11 @@ export interface Opzioni {
   fermo: AbortSignal;
   /** Chiamata quando la shell comunica la sua cartella corrente. */
   allaCartella: (cartella: string) => void;
+  /**
+   * Chiamata quando il titolo dice su quale macchina si trova la shell, come
+   * `utente@server`: lo mandano bash (anche via ssh) e PowerShell con Airix.
+   */
+  allaMacchina: (utente: string, macchina: string) => void;
 }
 
 /**
@@ -77,7 +82,7 @@ export interface Opzioni {
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
-  { profilo, cartella, sincronia, fuoco, fermo, allaCartella }: Opzioni,
+  { profilo, cartella, sincronia, fuoco, fermo, allaCartella, allaMacchina }: Opzioni,
 ): Promise<void> {
   const terminale = new Terminal({
     ...opzioniTerminale(),
@@ -129,6 +134,11 @@ export async function usaTerminale(
     if (!percorso) return false;
     allaCartella(percorso);
     return true;
+  });
+  // Il titolo di solito comincia con `utente@macchina:`, come il prompt di bash.
+  terminale.onTitleChange((titolo) => {
+    const [, utente, macchina] = /^([^@\s:]+)@([^\s:]+)/.exec(titolo) ?? [];
+    if (macchina) allaMacchina(utente, macchina);
   });
   terminale.parser.registerOscHandler(7, (dati) => {
     const percorso = percorsoDiUrl(dati);

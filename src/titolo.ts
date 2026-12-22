@@ -17,6 +17,8 @@ export interface Titolo {
   schede: HTMLElement;
   /** Il nome della sessione visibile, quando le schede non si vedono. */
   nome: HTMLElement;
+  /** Accanto al nome: la shell o la macchina del pannello attivo. */
+  ambiente: HTMLElement;
 }
 
 /**
@@ -52,7 +54,10 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
   riquadroNome.dataset.tauriDragRegion = "";
   const nome = document.createElement("span");
   nome.title = "Doppio clic per rinominare la sessione";
-  riquadroNome.append(nome);
+  const ambiente = document.createElement("small");
+  ambiente.className = "ambiente";
+  ambiente.dataset.tauriDragRegion = "";
+  riquadroNome.append(nome, ambiente);
   // Lo spazio libero, da cui si trascina la finestra.
   const vuoto = document.createElement("div");
   vuoto.className = "vuoto";
@@ -89,5 +94,5 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
   void finestra.onResized(() => void aggiorna().catch(console.error));
   void aggiorna().catch(console.error);
 
-  return { elemento, schede, nome };
+  return { elemento, schede, nome, ambiente };
 }

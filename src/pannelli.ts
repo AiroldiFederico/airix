@@ -1,7 +1,8 @@
 import { chiediBadge, mostraBadge } from "./badge";
 import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
-import { elencaProfili, scegliProfilo, type Profilo } from "./profili";
+import { osservaPreferenze, preferenze } from "./preferenze";
+import { computer, elencaProfili, nomeProfilo, scegliProfilo, type Profilo } from "./profili";
 import { Sincronia } from "./sincronia";
 import { scritture, usaTerminale } from "./terminale";
 
@@ -25,8 +26,12 @@ export class Pannelli {
   private readonly profili = new Map<HTMLElement, Profilo>();
   /** La cartella corrente di ogni pannello, quando la shell la comunica. */
   private readonly cartelle = new Map<HTMLElement, Cartella>();
-  /** Il badge di ogni pannello che ne ha uno. */
+  /** Il badge scelto per ogni pannello che ne ha uno. */
   private readonly badge = new Map<HTMLElement, string>();
+  /** Per i pannelli su un'altra macchina, per esempio via ssh: `utente@macchina`. */
+  private readonly remoti = new Map<HTMLElement, string>();
+  private readonly osservatori = new Set<() => void>();
+  private readonly ignoraPreferenze: () => void;
   /** I pannelli che mostrano la guida invece di una shell. */
   private readonly guide = new Set<HTMLElement>();
   private attivo: HTMLElement;
@@ -53,6 +58,37 @@ export class Pannelli {
       else this.dividi(azione);
     });
     this.attivo = radice.querySelector<HTMLElement>(".pannello")!;
+    // Il badge automatico si accende e si spegne dalle preferenze.
+    this.ignoraPreferenze = osservaPreferenze(() => {
+      for (const pannello of this.aperti.keys()) this.aggiornaBadge(pannello);
+    });
+  }
+
+  /**
+   * Dove si trova `pannello`: la macchina remota se è su un'altra, altrimenti
+   * il nome della shell; niente per la guida o finché la shell non è scelta.
+   */
+  ambiente(pannello = this.attivo): string | undefined {
+    const profilo = this.profili.get(pannello);
+    if (this.guide.has(pannello) || !profilo) return undefined;
+    return this.remoti.get(pannello) ?? nomeProfilo(profilo);
+  }
+
+  /** Avvisa quando cambia l'ambiente del pannello attivo. */
+  osservaAmbiente(osservatore: () => void): void {
+    this.osservatori.add(osservatore);
+  }
+
+  /** Ridisegna il badge di `pannello` e, se è l'attivo, avvisa chi osserva. */
+  private cambiato(pannello: HTMLElement): void {
+    this.aggiornaBadge(pannello);
+    if (pannello === this.attivo) for (const osservatore of this.osservatori) osservatore();
+  }
+
+  /** Il badge scelto; senza, se le preferenze lo vogliono, l'ambiente. */
+  private aggiornaBadge(pannello: HTMLElement): void {
+    const automatico = preferenze().badgeAutomatico ? this.ambiente(pannello) : undefined;
+    mostraBadge(pannello, this.badge.get(pannello) ?? automatico ?? "");
   }
 
   mettiAFuoco(pannello = this.attivo): void {
@@ -78,10 +114,12 @@ export class Pannelli {
     this.profili.delete(pannello);
     this.cartelle.delete(pannello);
     this.badge.delete(pannello);
+    this.remoti.delete(pannello);
     this.guide.delete(pannello);
     fermo.abort();
 
     if (this.aperti.size === 0) {
+      this.ignoraPreferenze();
       this.alTermine();
       return;
     }
@@ -96,6 +134,7 @@ export class Pannelli {
       this.attivo = vicino.matches(".pannello")
         ? vicino
         : vicino.querySelector<HTMLElement>(".pannello")!;
+      this.cambiato(this.attivo);
     }
     this.mettiAFuoco();
   }
@@ -122,7 +161,7 @@ export class Pannelli {
   private impostaBadge(pannello: HTMLElement, testo: string): void {
     if (testo) this.badge.set(pannello, testo);
     else this.badge.delete(pannello);
-    mostraBadge(pannello, testo);
+    this.aggiornaBadge(pannello);
   }
 
   /** Chiude tutti i pannelli, e con l'ultimo la sessione. */
@@ -200,7 +239,9 @@ export class Pannelli {
     pannello.className = "pannello";
     pannello.tabIndex = -1;
     pannello.addEventListener("focusin", (evento) => {
+      const nuovo = this.attivo !== pannello;
       this.attivo = pannello;
+      if (nuovo) this.cambiato(pannello);
       // Clic su una zona vuota: la tastiera va comunque al contenuto.
       if (evento.target === pannello) this.mettiAFuoco();
     });
@@ -334,6 +375,8 @@ export class Pannelli {
       (profili.length > 1 ? await scegliProfilo(pannello, profili, fuoco) : profili[0]);
     this.profili.set(pannello, profilo);
     if (fermo.aborted) return;
+    this.cambiato(pannello);
+    const locale = await computer;
     // Un percorso di Windows non vale in WSL, e viceversa.
     const stessaShell = cartella && uguali(cartella.profilo, profilo);
     await usaTerminale(pannello, {
@@ -343,6 +386,14 @@ export class Pannelli {
       fuoco,
       fermo,
       allaCartella: (percorso) => this.cartelle.set(pannello, { profilo, percorso }),
+      allaMacchina: (utente, macchina) => {
+        // WSL ha di solito lo stesso nome di Windows: è ancora questo computer.
+        const remoto = locale && macchina.toLowerCase() !== locale;
+        const prima = this.remoti.get(pannello);
+        if (remoto) this.remoti.set(pannello, `${utente}@${macchina}`);
+        else this.remoti.delete(pannello);
+        if (this.remoti.get(pannello) !== prima) this.cambiato(pannello);
+      },
     });
   }
 }

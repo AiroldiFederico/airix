@@ -13,6 +13,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   barra laterale o, senza schede, al centro della barra del titolo.
 - Passando il mouse sulla barretta verde o rossa accanto a un comando si vedono
   l'ora in cui è partito, quella in cui è finito, la durata e il codice d'errore.
+- Si vede sempre dove si trova il pannello attivo: la shell, o `utente@server`
+  dopo un `ssh`, accanto al nome della sessione nella scheda, nella barra
+  laterale, nella barra del titolo e nella barra delle applicazioni.
+- Badge automatico: i pannelli senza badge mostrano sullo sfondo la shell o il
+  server su cui si trovano. Si spegne nelle preferenze.
 
 ### Cambiato
 - Nelle preferenze il carattere si sceglie da un elenco a tendina, senza

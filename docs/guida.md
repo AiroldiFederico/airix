@@ -45,6 +45,16 @@ selezione. Si cambia dallo stesso menu; con il campo vuoto si toglie. Segue il
 pannello quando lo si sposta, ma non passa a quello nuovo quando si divide. I
 layout salvati ricordano il badge di ogni pannello.
 
+I pannelli senza un badge scelto mostrano da soli dove si trovano: il nome
+della shell (PowerShell, Ubuntu…) oppure, dopo un `ssh`, `utente@server`.
+Lo stesso compare, tenue, accanto al nome della sessione nella scheda, nella
+barra laterale e nella barra del titolo, per il pannello attivo, e nel nome
+della finestra nella barra delle applicazioni. Uscendo dal server torna il nome
+della shell. Il server viene riconosciuto se il suo prompt scrive il titolo
+come `utente@server: cartella`, come fanno Ubuntu, Debian e la maggior parte
+delle distribuzioni. Nelle preferenze, **Badge con la shell o la macchina**
+spegne il badge automatico.
+
 ## Sessioni
 
 Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.

@@ -16,8 +16,9 @@ pub enum Profilo {
 
 /// Aggiunto al prompt di PowerShell, dopo il profilo dell'utente. A ogni prompt
 /// comunica, come in Windows Terminal, il codice d'uscita del comando appena
-/// finito (OSC 133;D), la cartella corrente (OSC 9;9) e l'inizio del prompt
-/// (OSC 133;A). Un Invio a vuoto non aggiunge nulla allo storico: lì non è
+/// finito (OSC 133;D), la cartella corrente (OSC 9;9), il titolo
+/// `utente@computer: cartella` (OSC 2), che dopo un `ssh` dice ad Airix di
+/// essere tornati su questo computer, e l'inizio del prompt (OSC 133;A). Un Invio a vuoto non aggiunge nulla allo storico: lì non è
 /// finito nessun comando.
 const INTEGRAZIONE_POWERSHELL: &str = r#"
 $global:__AirixPrompt = $function:prompt
@@ -36,20 +37,22 @@ function global:prompt {
   if ($cartella.Provider.Name -eq 'FileSystem') {
     $segnale += "$e]9;9;`"$($cartella.ProviderPath)`"$e\"
   }
+  $segnale += "$e]2;$env:USERNAME@$env:COMPUTERNAME`: $cartella$e\"
   $segnale += "$e]133;A$e\"
   $segnale + (& $global:__AirixPrompt)
 }
 "#;
 
 /// Lo stesso per bash, in `PROMPT_COMMAND`: codice d'uscita (OSC 133;D), cartella
-/// (OSC 7) e inizio del prompt (OSC 133;A). `HISTCMD` cambia solo quando si
+/// (OSC 7), titolo (OSC 2) e inizio del prompt (OSC 133;A). `HISTCMD` cambia solo quando si
 /// esegue un comando.
 const INTEGRAZIONE_BASH: &str = concat!(
     r#"__airix_esito=$?; "#,
     r#"if [ "$HISTCMD" != "${__airix_storia-}" ]; then "#,
     r#"[ -n "${__airix_storia-}" ] && printf '\033]133;D;%s\033\\' "$__airix_esito"; "#,
     r#"__airix_storia=$HISTCMD; fi; "#,
-    r#"printf '\033]7;file://%s%s\033\\\033]133;A\033\\' "$HOSTNAME" "$PWD""#,
+    r#"printf '\033]7;file://%s%s\033\\\033]2;%s@%s: %s\033\\\033]133;A\033\\' "#,
+    r#""$HOSTNAME" "$PWD" "$USER" "$HOSTNAME" "$PWD""#,
 );
 
 impl Profilo {
@@ -96,6 +99,12 @@ impl Profilo {
             }
         }
     }
+}
+
+/// Il nome di questo computer: una shell su un altro nome è su un'altra macchina.
+#[tauri::command]
+pub fn nome_computer() -> String {
+    std::env::var("COMPUTERNAME").unwrap_or_default()
 }
 
 #[tauri::command]
