@@ -4,12 +4,12 @@ import type { Profilo } from "./profili";
 
 /**
  * Come sono disposti i pannelli di una sessione: un pannello con la sua shell
- * (`null` se va scelta all'apertura) e la cartella in cui era, la guida, o una
- * divisione in due parti, la prima delle quali occupa la frazione `quota` dello
- * spazio.
+ * (`null` se va scelta all'apertura), la cartella in cui era e il suo badge, la
+ * guida, o una divisione in due parti, la prima delle quali occupa la frazione
+ * `quota` dello spazio.
  */
 export type Disposizione =
-  | { profilo: Profilo | null; cartella?: string }
+  | { profilo: Profilo | null; cartella?: string; badge?: string }
   | { guida: true }
   | { direzione: Direzione; quota: number; parti: [Disposizione, Disposizione] };
 

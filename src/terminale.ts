@@ -4,6 +4,7 @@ import { Terminal } from "@xterm/xterm";
 import { Comandi } from "./comandi";
 import { mostraMenu } from "./menu";
 import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
+import type { Azione } from "./pannelli";
 import type { Profilo } from "./profili";
 import { MODI, scegliSchede, schedeCorrenti } from "./schede";
 import { mostraPreferenze, opzioniTerminale, osservaPreferenze } from "./preferenze";
@@ -199,7 +200,7 @@ export async function usaTerminale(
   };
 
   // Le azioni sui pannelli le esegue la sessione, che li conosce tutti.
-  const aiPannelli = (azione: "riga" | "colonna" | "chiudi") =>
+  const aiPannelli = (azione: Azione) =>
     contenitore.dispatchEvent(new CustomEvent("airix:pannello", { bubbles: true, detail: azione }));
   const apri = (azione: () => Promise<unknown>) => () =>
     void azione().finally(() => terminale.focus());
@@ -225,6 +226,7 @@ export async function usaTerminale(
         attiva: true,
         azione: () => aiPannelli("chiudi"),
       },
+      { nome: "Badge…", attiva: true, azione: () => aiPannelli("badge") },
       null,
       {
         nome: "Copia",

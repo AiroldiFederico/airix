@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Badge: dal clic destro → Badge… una scritta grande e tenue sullo sfondo del
+  pannello, per esempio "PRODUZIONE", che si adatta alla larghezza del pannello.
+  I layout salvati la ricordano.
+
 ## [1.1.0] - 2026-12-21
 
 ### Aggiunto

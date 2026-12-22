@@ -43,6 +43,7 @@ const GUIDA = [
   riga("Ctrl+Shift+W", "chiude il pannello (anche exit)"),
   riga("trascinare un bordo", "ridimensiona; doppio clic: torna a metà"),
   riga("trascinare la maniglia ═", "sposta il pannello: a un lato o al centro"),
+  riga("clic destro → Badge…", "scritta grande sullo sfondo, es. PRODUZIONE"),
   "",
   `  ${tenue("Il nuovo pannello parte nella cartella di quello attivo, se scegli la")}`,
   `  ${tenue("stessa shell. La maniglia compare in alto al centro con più pannelli.")}`,

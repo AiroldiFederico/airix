@@ -126,6 +126,29 @@ body,
   pointer-events: none;
 }
 
+/* Il badge: una scritta grande e tenue sopra al terminale, che non ferma i
+   clic. Le scritte lunghe si rimpiccioliscono per stare nel pannello. */
+.pannello {
+  container-type: size;
+}
+
+.badge {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--testo-terminale);
+  font: 700 min(30cqh, calc(85cqw / var(--em))) / 1 "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0.09;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Qui e non sul pannello: FitAddon sottrae solo questo margine. */
 .xterm {
   padding: 6px;

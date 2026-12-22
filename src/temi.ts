@@ -440,6 +440,7 @@ function applica(): void {
   radice.setProperty("--testo", terminale.foreground);
   // Dietro ai terminali, perché non si veda un bordo di un altro colore.
   radice.setProperty("--sfondo-terminale", schemaCorrente().terminale.background);
+  radice.setProperty("--testo-terminale", schemaCorrente().terminale.foreground);
   for (const [nome, valore] of Object.entries(interfaccia))
     radice.setProperty(`--${nome}`, valore);
 }

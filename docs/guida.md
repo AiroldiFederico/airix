@@ -23,6 +23,7 @@ Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
 | Trascinare la maniglia in alto | sposta il pannello |
+| Clic destro → Badge… | scrive sullo sfondo del pannello una scritta grande e tenue |
 
 Con più pannelli, passando il mouse su uno compare in alto al centro una
 maniglia. Trascinandola su un altro pannello, un riquadro azzurro mostra dove
@@ -36,6 +37,13 @@ Chiudendo l'ultimo pannello si chiude la sessione.
 Dividendo un pannello, il nuovo si apre nella stessa cartella se si sceglie la
 stessa shell: PowerShell e bash comunicano ad Airix la cartella a ogni prompt.
 Altre shell, come zsh, per ora si aprono nella cartella personale.
+
+Il badge è una scritta grande e tenue al centro del pannello, per esempio
+"PRODUZIONE" o il nome di un server, per non confondere i pannelli. Si
+rimpicciolisce da sola per stare nel pannello e non ferma i clic né la
+selezione. Si cambia dallo stesso menu; con il campo vuoto si toglie. Segue il
+pannello quando lo si sposta, ma non passa a quello nuovo quando si divide. I
+layout salvati ricordano il badge di ogni pannello.
 
 ## Sessioni
 
@@ -75,7 +83,7 @@ bordi dello schermo.
 | `Canc` nell'elenco | elimina il layout selezionato |
 
 Il layout ricorda come sono divisi i pannelli, le loro proporzioni, la shell e
-la cartella di ciascuno; non i comandi. Salvando con un nome già usato si
+la cartella e il badge di ciascuno; non i comandi. Salvando con un nome già usato si
 sostituisce quel layout, e la sessione prende il nome del layout. Se una
 distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell; se non
 c'è più una cartella di Windows, PowerShell parte dalla cartella personale.

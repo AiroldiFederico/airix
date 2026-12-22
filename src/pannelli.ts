@@ -1,3 +1,4 @@
+import { chiediBadge, mostraBadge } from "./badge";
 import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
 import { elencaProfili, scegliProfilo, type Profilo } from "./profili";
@@ -5,6 +6,9 @@ import { Sincronia } from "./sincronia";
 import { scritture, usaTerminale } from "./terminale";
 
 export type Direzione = "riga" | "colonna";
+
+/** Ciò che il menu del clic destro chiede di fare a un pannello. */
+export type Azione = Direzione | "chiudi" | "badge";
 
 /** Trascinando un bordo, nessuna parte scende sotto questi pixel. */
 const MINIMO = 60;
@@ -21,6 +25,8 @@ export class Pannelli {
   private readonly profili = new Map<HTMLElement, Profilo>();
   /** La cartella corrente di ogni pannello, quando la shell la comunica. */
   private readonly cartelle = new Map<HTMLElement, Cartella>();
+  /** Il badge di ogni pannello che ne ha uno. */
+  private readonly badge = new Map<HTMLElement, string>();
   /** I pannelli che mostrano la guida invece di una shell. */
   private readonly guide = new Set<HTMLElement>();
   private attivo: HTMLElement;
@@ -40,9 +46,10 @@ export class Pannelli {
     radice.addEventListener("airix:pannello", (evento) => {
       const pannello = (evento.target as Element).closest<HTMLElement>(".pannello");
       if (!pannello || !this.aperti.has(pannello)) return;
-      const azione = (evento as CustomEvent<Direzione | "chiudi">).detail;
+      const azione = (evento as CustomEvent<Azione>).detail;
       this.attivo = pannello;
       if (azione === "chiudi") this.chiudi(pannello);
+      else if (azione === "badge") void this.cambiaBadge(pannello);
       else this.dividi(azione);
     });
     this.attivo = radice.querySelector<HTMLElement>(".pannello")!;
@@ -70,6 +77,7 @@ export class Pannelli {
     this.aperti.delete(pannello);
     this.profili.delete(pannello);
     this.cartelle.delete(pannello);
+    this.badge.delete(pannello);
     this.guide.delete(pannello);
     fermo.abort();
 
@@ -104,6 +112,19 @@ export class Pannelli {
     return this.cartelle.get(this.attivo)?.percorso;
   }
 
+  /** Chiede il badge di `pannello` e lo mostra; poi il fuoco torna lì. */
+  private async cambiaBadge(pannello: HTMLElement): Promise<void> {
+    const testo = await chiediBadge(this.badge.get(pannello) ?? "");
+    if (testo !== null && this.aperti.has(pannello)) this.impostaBadge(pannello, testo);
+    this.mettiAFuoco(pannello);
+  }
+
+  private impostaBadge(pannello: HTMLElement, testo: string): void {
+    if (testo) this.badge.set(pannello, testo);
+    else this.badge.delete(pannello);
+    mostraBadge(pannello, testo);
+  }
+
   /** Chiude tutti i pannelli, e con l'ultimo la sessione. */
   chiudiTutti(): void {
     for (const pannello of [...this.aperti.keys()]) this.chiudi(pannello);
@@ -131,6 +152,7 @@ export class Pannelli {
       return {
         profilo: this.profili.get(parte) ?? null,
         cartella: this.cartelle.get(parte)?.percorso,
+        badge: this.badge.get(parte),
       };
     const [prima, , seconda] = parte.children as unknown as HTMLElement[];
     return {
@@ -144,12 +166,14 @@ export class Pannelli {
   private costruisci(disposizione: Disposizione, fuoco: boolean): HTMLElement {
     if ("guida" in disposizione) return this.creaPannello(null, fuoco, undefined, true);
     if ("profilo" in disposizione) {
-      const { profilo, cartella } = disposizione;
-      return this.creaPannello(
+      const { profilo, cartella, badge } = disposizione;
+      const pannello = this.creaPannello(
         profilo,
         fuoco,
         profilo && cartella ? { profilo, percorso: cartella } : undefined,
       );
+      if (badge) this.impostaBadge(pannello, badge);
+      return pannello;
     }
     const { direzione, quota, parti } = disposizione;
     const divisione = creaDivisione(direzione);
