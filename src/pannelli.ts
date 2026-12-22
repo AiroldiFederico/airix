@@ -2,7 +2,15 @@ import { chiediBadge, mostraBadge } from "./badge";
 import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
 import { osservaPreferenze, preferenze } from "./preferenze";
-import { computer, elencaProfili, nomeProfilo, scegliProfilo, type Profilo } from "./profili";
+import {
+  computer,
+  disponibile,
+  elencaProfili,
+  nomeProfilo,
+  scegliProfilo,
+  uguali,
+  type Profilo,
+} from "./profili";
 import { Sincronia } from "./sincronia";
 import { scritture, usaTerminale } from "./terminale";
 
@@ -367,8 +375,9 @@ export class Pannelli {
     fermo: AbortSignal,
   ): Promise<void> {
     const profili = await elencaProfili();
-    // Una distribuzione WSL salvata in un layout può non esserci più.
-    const salvato = preferito && profili.find((profilo) => uguali(profilo, preferito));
+    // Una distribuzione WSL salvata in un layout può non esserci più, un
+    // container può essere fermo.
+    const salvato = preferito && (await disponibile(preferito, profili)) ? preferito : null;
     // Senza WSL c'è solo PowerShell: inutile chiedere.
     const profilo =
       salvato ??
@@ -388,7 +397,9 @@ export class Pannelli {
       allaCartella: (percorso) => this.cartelle.set(pannello, { profilo, percorso }),
       allaMacchina: (utente, macchina) => {
         // WSL ha di solito lo stesso nome di Windows: è ancora questo computer.
-        const remoto = locale && macchina.toLowerCase() !== locale;
+        // Un container si chiama con un id: conta il suo nome, già noto.
+        const remoto =
+          locale && profilo.tipo !== "docker" && macchina.toLowerCase() !== locale;
         const prima = this.remoti.get(pannello);
         if (remoto) this.remoti.set(pannello, `${utente}@${macchina}`);
         else this.remoti.delete(pannello);
@@ -403,9 +414,6 @@ interface Cartella {
   profilo: Profilo;
   percorso: string;
 }
-
-const uguali = (primo: Profilo, secondo: Profilo) =>
-  JSON.stringify(primo) === JSON.stringify(secondo);
 
 type Zona = "centro" | "sinistra" | "destra" | "sopra" | "sotto";
 

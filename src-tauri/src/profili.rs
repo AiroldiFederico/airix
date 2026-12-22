@@ -12,7 +12,16 @@ use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 pub enum Profilo {
     PowerShell,
     Wsl { distribuzione: String },
+    /// Un container Docker attivo, raggiunto dal `docker` di una distribuzione WSL.
+    Docker { distribuzione: String, contenitore: String },
 }
+
+/// Va nella cartella `$1`, se c'è ancora, e avvia bash se il container lo ha,
+/// altrimenti sh: le immagini alpine hanno solo sh.
+const SHELL_CONTAINER: &str = r#"[ -n "$1" ] && cd -- "$1" 2>/dev/null; if command -v bash >/dev/null 2>&1; then exec bash; else exec sh; fi"#;
+
+/// Senza finestra di console: Airix è un'applicazione grafica.
+const SENZA_CONSOLE: u32 = 0x0800_0000;
 
 /// Aggiunto al prompt di PowerShell, dopo il profilo dell'utente. A ogni prompt
 /// comunica, come in Windows Terminal, il codice d'uscita del comando appena
@@ -85,13 +94,24 @@ impl Profilo {
                     "--cd",
                     cartella.unwrap_or("~"),
                 ]);
-                // WSLENV dice quali variabili di Windows passare a Linux.
-                let wslenv = match std::env::var("WSLENV") {
-                    Ok(altre) if !altre.is_empty() => format!("{altre}:PROMPT_COMMAND/u"),
-                    _ => "PROMPT_COMMAND/u".into(),
-                };
-                comando.env("WSLENV", wslenv);
-                comando.env("PROMPT_COMMAND", INTEGRAZIONE_BASH);
+                passa_integrazione(&mut comando);
+                if let Some(casa) = casa {
+                    comando.cwd(casa);
+                }
+                comando
+            }
+            Profilo::Docker {
+                distribuzione,
+                contenitore,
+            } => {
+                let mut comando = CommandBuilder::new("wsl.exe");
+                // `--exec` passa gli argomenti a docker senza una shell in mezzo.
+                comando.args(["--distribution", distribuzione, "--exec", "docker", "exec"]);
+                // `-e` senza valore copia la variabile da Linux, che la ha da WSLENV.
+                comando.args(["--interactive", "--tty", "--env", "PROMPT_COMMAND"]);
+                comando.args([contenitore.as_str(), "sh", "-c", SHELL_CONTAINER, "sh"]);
+                comando.arg(cartella.unwrap_or_default());
+                passa_integrazione(&mut comando);
                 if let Some(casa) = casa {
                     comando.cwd(casa);
                 }
@@ -99,6 +119,114 @@ impl Profilo {
             }
         }
     }
+}
+
+/// Passa a Linux l'integrazione con bash: WSLENV dice quali variabili di
+/// Windows arrivano di là.
+fn passa_integrazione(comando: &mut CommandBuilder) {
+    let wslenv = match std::env::var("WSLENV") {
+        Ok(altre) if !altre.is_empty() => format!("{altre}:PROMPT_COMMAND/u"),
+        _ => "PROMPT_COMMAND/u".into(),
+    };
+    comando.env("WSLENV", wslenv);
+    comando.env("PROMPT_COMMAND", INTEGRAZIONE_BASH);
+}
+
+/// Un container attivo, come lo mostra la scelta della shell.
+#[derive(Serialize)]
+pub struct Contenitore {
+    nome: String,
+    immagine: String,
+    /// Il progetto di docker compose, se il container ne fa parte.
+    progetto: Option<String>,
+    stato: String,
+}
+
+/// I container attivi di ogni distribuzione WSL già avviata, a partire da
+/// `docker ps`. Le distribuzioni spente non si avviano solo per guardarci
+/// dentro, e quelle senza Docker non ne hanno.
+#[tauri::command]
+pub async fn elenca_contenitori() -> Vec<(String, Vec<Contenitore>)> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let accese = distribuzioni_accese();
+        distribuzioni_wsl()
+            .into_iter()
+            .filter(|distribuzione| accese.contains(distribuzione))
+            .map(|distribuzione| {
+                let contenitori = contenitori_di(&distribuzione);
+                (distribuzione, contenitori)
+            })
+            .filter(|(_, contenitori)| !contenitori.is_empty())
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
+}
+
+fn esegui(programma: &str, argomenti: &[&str]) -> Option<Vec<u8>> {
+    use std::os::windows::process::CommandExt;
+    let uscita = std::process::Command::new(programma)
+        .args(argomenti)
+        .creation_flags(SENZA_CONSOLE)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    uscita.status.success().then_some(uscita.stdout)
+}
+
+/// Le distribuzioni in esecuzione. wsl.exe scrive in UTF-16.
+fn distribuzioni_accese() -> Vec<String> {
+    let Some(byte) = esegui("wsl.exe", &["--list", "--running", "--quiet"]) else {
+        return Vec::new();
+    };
+    let caratteri: Vec<u16> = byte
+        .chunks_exact(2)
+        .map(|coppia| u16::from_le_bytes([coppia[0], coppia[1]]))
+        .collect();
+    String::from_utf16_lossy(&caratteri)
+        .lines()
+        .map(|riga| riga.trim_matches(|c: char| c.is_whitespace() || c == '\0').to_string())
+        .filter(|riga| !riga.is_empty())
+        .collect()
+}
+
+fn contenitori_di(distribuzione: &str) -> Vec<Contenitore> {
+    let argomenti = [
+        "--distribution",
+        distribuzione,
+        "--exec",
+        "docker",
+        "ps",
+        "--format",
+        "{{json .}}",
+    ];
+    let Some(byte) = esegui("wsl.exe", &argomenti) else {
+        return Vec::new();
+    };
+    let mut contenitori: Vec<Contenitore> = String::from_utf8_lossy(&byte)
+        .lines()
+        .filter_map(|riga| serde_json::from_str::<serde_json::Value>(riga).ok())
+        .filter_map(|dati| {
+            let testo = |chiave: &str| dati.get(chiave)?.as_str().map(str::to_string);
+            // Le etichette arrivano come "chiave=valore,chiave=valore".
+            let progetto = testo("Labels").and_then(|etichette| {
+                etichette.split(',').find_map(|etichetta| {
+                    etichetta
+                        .strip_prefix("com.docker.compose.project=")
+                        .map(str::to_string)
+                })
+            });
+            Some(Contenitore {
+                nome: testo("Names")?,
+                immagine: testo("Image").unwrap_or_default(),
+                progetto,
+                stato: testo("Status").unwrap_or_default(),
+            })
+        })
+        .collect();
+    contenitori.sort_by(|a, b| (&a.progetto, &a.nome).cmp(&(&b.progetto, &b.nome)));
+    contenitori
 }
 
 /// Il nome di questo computer: una shell su un altro nome è su un'altra macchina.

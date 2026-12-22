@@ -202,6 +202,56 @@ body,
   outline: 2px solid var(--accento);
 }
 
+/* I container Docker sotto la loro distribuzione, raggruppati per progetto. */
+.profili {
+  justify-content: safe center;
+  overflow-y: auto;
+}
+
+.profili > button {
+  flex: none;
+}
+
+.profili .gruppo-container {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-left: 18px;
+  padding: 6px 12px;
+  border-style: dashed;
+  background: none;
+  font-size: 13px;
+}
+
+.profili .gruppo-container span:nth-child(2) {
+  flex: 1;
+}
+
+.profili small {
+  color: var(--tenue);
+  font-size: 11px;
+}
+
+.profili .ramo {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 36px;
+}
+
+.profili .ramo[hidden] {
+  display: none;
+}
+
+.profili .contenitore {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
 .menu {
   position: fixed;
   z-index: 100;

@@ -18,6 +18,9 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   laterale, nella barra del titolo e nella barra delle applicazioni.
 - Badge automatico: i pannelli senza badge mostrano sullo sfondo la shell o il
   server su cui si trovano. Si spegne nelle preferenze.
+- Container Docker nella scelta della shell: sotto ogni distribuzione WSL avviata
+  compaiono i suoi container attivi, raggruppati per progetto di docker compose;
+  scegliendone uno si apre direttamente la sua shell. I layout li ricordano.
 
 ### Cambiato
 - Nelle preferenze il carattere si sceglie da un elenco a tendina, senza

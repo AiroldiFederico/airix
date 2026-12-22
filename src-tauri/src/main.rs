@@ -28,6 +28,7 @@ fn main() {
             caratteri::caratteri_installati,
             notifiche::notifica,
             profili::elenca_profili,
+            profili::elenca_contenitori,
             profili::nome_computer,
             terminale::apri_terminale,
             terminale::scrivi_terminale,

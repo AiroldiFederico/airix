@@ -10,7 +10,22 @@ Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si
 | Comando | Effetto |
 |---|---|
 | `↑` `↓` | scorre l'elenco |
+| `→` `←` | apre o chiude un gruppo di container |
 | `Invio` o clic | apre la shell |
+
+### Container Docker
+
+Sotto ogni distribuzione WSL già avviata compaiono i suoi container Docker
+attivi, raggruppati per progetto di docker compose (gli altri stanno in "Altri
+container"). Scegliendone uno si apre direttamente la shell dentro il container,
+bash se c'è, altrimenti sh, come nelle immagini alpine: è come scrivere
+`docker exec -it <container> bash` in Ubuntu. Con bash funzionano anche i segni
+accanto ai comandi e la cartella corrente; la scheda e il badge mostrano il nome
+del container. I gruppi aperti restano aperti finché Airix resta aperto.
+
+Una distribuzione spenta non si avvia solo per cercarvi dei container: basta
+aprirla una volta. I layout salvati riaprono i container nella loro cartella;
+se un container nel frattempo è fermo, si sceglie di nuovo la shell.
 
 ## Pannelli
 
