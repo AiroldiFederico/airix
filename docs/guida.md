@@ -193,7 +193,7 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 
 | Voce | Scelte |
 |---|---|
-| Carattere | si scrive il nome di un carattere installato; i suggerimenti sono quelli a spaziatura fissa che Airix trova, come Cascadia Mono, Consolas, JetBrains Mono, Fira Code o i Nerd Font |
+| Carattere | si sceglie dall'elenco dei caratteri a spaziatura fissa installati in Windows, come Cascadia Mono, Consolas, JetBrains Mono, Fira Code o i Nerd Font; ogni voce è scritta nel suo carattere e, con l'elenco aperto, scrivendo le iniziali si salta alla voce |
 | Dimensione del testo | da 8 a 32 (predefinita 14) |
 | Interlinea | da 1 a 2 |
 | Cursore | blocco, barra o sottolineato; lampeggiante o fisso |

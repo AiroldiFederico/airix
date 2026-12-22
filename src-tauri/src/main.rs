@@ -3,6 +3,7 @@
 
 mod aggiornamenti;
 mod appunti;
+mod caratteri;
 mod notifiche;
 mod profili;
 mod tendina;
@@ -24,6 +25,7 @@ fn main() {
             aggiornamenti::installa_aggiornamento,
             appunti::copia,
             appunti::incolla,
+            caratteri::caratteri_installati,
             notifiche::notifica,
             profili::elenca_profili,
             terminale::apri_terminale,

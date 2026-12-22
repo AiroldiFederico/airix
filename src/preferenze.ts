@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import type { ITerminalOptions } from "@xterm/xterm";
 import { cercaOra, controlloAttivo, impostaControllo } from "./aggiornamenti";
 import { finestrella } from "./finestrella";
@@ -32,48 +33,31 @@ const PREDEFINITE: Preferenze = {
   storico: 1000,
 };
 
-/** Caratteri a spaziatura fissa diffusi: si propongono quelli installati. */
-const CANDIDATI = [
-  "Cascadia Mono",
-  "Cascadia Code",
-  "CaskaydiaCove Nerd Font",
-  "CaskaydiaMono Nerd Font",
-  "Consolas",
-  "Lucida Console",
-  "Courier New",
-  "JetBrains Mono",
-  "JetBrainsMono Nerd Font",
-  "Fira Code",
-  "FiraCode Nerd Font",
-  "Fira Mono",
-  "Hack",
-  "Hack Nerd Font",
-  "MesloLGS NF",
-  "Source Code Pro",
-  "IBM Plex Mono",
-  "Iosevka",
-  "Ubuntu Mono",
-  "Roboto Mono",
-  "DejaVu Sans Mono",
-  "Inconsolata",
-  "Victor Mono",
-];
-
 /**
- * I candidati installati in Windows. Un carattere c'è se un testo scritto con
- * lui ha una larghezza diversa da quella dei caratteri di riserva.
+ * I caratteri a spaziatura fissa installati in Windows, in ordine alfabetico.
+ * I nomi li dà Rust dal registro; qui si tengono quelli che il WebView sa
+ * usare (il testo cambia larghezza rispetto ai caratteri di riserva) e in cui
+ * una "i" è larga quanto una "W".
  */
-export function caratteriInstallati(): string[] {
+export async function caratteriInstallati(): Promise<string[]> {
+  const nomi = await invoke<string[]>("caratteri_installati").catch(() => []);
   const contesto = document.createElement("canvas").getContext("2d")!;
-  const larghezza = (carattere: string) => {
+  const larghezza = (carattere: string, testo = "mmmmmmmmmmlli10OOW@") => {
     contesto.font = `72px ${carattere}`;
-    return contesto.measureText("mmmmmmmmmmlli10OOW@").width;
+    return contesto.measureText(testo).width;
   };
   const riserve = ["monospace", "sans-serif", "serif"];
-  const basi = riserve.map(larghezza);
-  return CANDIDATI.filter((nome) =>
-    riserve.some((riserva, indice) => larghezza(`"${nome}", ${riserva}`) !== basi[indice]),
-  );
+  const basi = riserve.map((riserva) => larghezza(riserva));
+  // Simboli al posto delle lettere, o estensioni per i soli ideogrammi rari.
+  const inutili = /wingdings|webdings|symbol|marlett|mdl2|icons|-Ext[A-Z]$/i;
+  return nomi.filter((nome) => {
+    if (inutili.test(nome)) return false;
+    const famiglia = `"${nome}", sans-serif`;
+    const esiste = riserve.some(
+      (riserva, indice) => larghezza(`"${nome}", ${riserva}`) !== basi[indice],
+    );
+    return esiste && larghezza(famiglia, "iiiiiiiiii") === larghezza(famiglia, "WWWWWWWWWW");
+  });
 }
 const CURSORI: { cursore: Cursore; nome: string }[] = [
   { cursore: "block", nome: "Blocco" },
@@ -138,6 +122,8 @@ export function opzioniTerminale(): ITerminalOptions {
 }
 /** La finestra delle preferenze: ogni modifica si applica subito. */
 export async function mostraPreferenze(): Promise<void> {
+  // Solo i caratteri installati: niente nomi scritti a mano che non esistono.
+  const installati = await caratteriInstallati();
   await finestrella<never>("Preferenze", (finestra) => {
     finestra.classList.add("preferenze");
     const griglia = document.createElement("div");
@@ -171,20 +157,19 @@ export async function mostraPreferenze(): Promise<void> {
       riga(nome, campo, () => (campo.value = String(correnti[chiave])));
     };
 
-    const carattere = document.createElement("input");
-    carattere.type = "text";
-    carattere.spellcheck = false;
-    carattere.placeholder = "Nome del carattere";
-    carattere.setAttribute("list", "airix-caratteri");
-    const suggeriti = document.createElement("datalist");
-    suggeriti.id = "airix-caratteri";
-    for (const nome of caratteriInstallati()) suggeriti.append(new Option(nome));
-    finestra.append(suggeriti);
-    carattere.onchange = () => {
-      const nome = carattere.value.trim();
-      if (nome) cambia({ carattere: nome });
-    };
-    riga("Carattere", carattere, () => (carattere.value = correnti.carattere));
+    scelta(
+      "Carattere",
+      // Uno scelto prima e non più installato resta nell'elenco, segnalato.
+      [...new Set([correnti.carattere, ...installati])].sort((a, b) => a.localeCompare(b)).map((nome) => ({
+        valore: nome,
+        nome: installati.includes(nome) ? nome : `${nome} (non installato)`,
+      })),
+      () => correnti.carattere,
+      (carattere) => cambia({ carattere }),
+    );
+    // Ogni voce scritta nel suo carattere, per vederlo prima di sceglierlo.
+    const tendina = griglia.querySelector("select")!;
+    for (const voce of tendina.options) voce.style.fontFamily = `"${voce.value}", monospace`;
     numero("Dimensione del testo", "dimensione", 1);
     numero("Interlinea", "interlinea", 0.1);
     scelta(

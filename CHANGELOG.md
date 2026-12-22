@@ -12,6 +12,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Le sessioni si rinominano con un doppio clic sul nome: nella scheda, nella
   barra laterale o, senza schede, al centro della barra del titolo.
 
+### Cambiato
+- Nelle preferenze il carattere si sceglie da un elenco a tendina, senza
+  scriverlo: ci sono tutti i caratteri a spaziatura fissa installati in Windows,
+  non più solo quelli più diffusi.
+
 ## [1.1.0] - 2026-12-21
 
 ### Aggiunto
