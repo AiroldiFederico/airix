@@ -45,6 +45,12 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Dividi e chiudi i pannelli dal menu del clic destro
 - [x] Copia e incolla affidabili, `Ctrl+C` e `Ctrl+V` come in Windows Terminal
 
+## Dopo la 1.1 (1.2)
+- [x] Pillola in ogni pannello con la shell, il container o il server, e badge
+- [x] Container Docker di WSL nella scelta della shell
+- [x] Gruppi di segnalibri annidati
+- [x] Rinomina delle sessioni, orario dei comandi, scelta del carattere da elenco
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

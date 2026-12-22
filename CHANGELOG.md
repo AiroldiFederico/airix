@@ -5,6 +5,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.2.0] - 2026-12-22
+
 ### Aggiunto
 - Una pillola in alto a destra di ogni pannello dice dove si trova: la shell, il
   container o `utente@server` dopo un `ssh`. Col mouse vicino sbiadisce; si
