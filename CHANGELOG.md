@@ -11,6 +11,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   I layout salvati la ricordano.
 - Le sessioni si rinominano con un doppio clic sul nome: nella scheda, nella
   barra laterale o, senza schede, al centro della barra del titolo.
+- Passando il mouse sulla barretta verde o rossa accanto a un comando si vedono
+  l'ora in cui è partito, quella in cui è finito, la durata e il codice d'errore.
 
 ### Cambiato
 - Nelle preferenze il carattere si sceglie da un elenco a tendina, senza

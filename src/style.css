@@ -149,6 +149,17 @@ body,
   user-select: none;
 }
 
+/* Il segno di un comando finito, nel margine a sinistra della sua riga. */
+.barretta {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  width: 4px;
+  pointer-events: auto;
+  cursor: default;
+}
+
 /* Qui e non sul pannello: FitAddon sottrae solo questo margine. */
 .xterm {
   padding: 6px;

@@ -19,8 +19,9 @@ export class Comandi {
   /** L'inizio di ogni prompt, dal più vecchio. */
   private readonly prompt: IMarker[] = [];
   private readonly ignoraTema: () => void;
-  private readonly segni: { marker: IMarker; riuscito: boolean; elemento?: HTMLElement }[] =
-    [];
+  private readonly segni: Segno[] = [];
+  /** Quando è partito il comando del prompt attuale: il primo Invio dopo il prompt. */
+  private inizio?: number;
 
   /**
    * `allaFine` riceve il codice d'uscita di ogni comando che finisce e la riga
@@ -41,9 +42,13 @@ export class Comandi {
       return true;
     });
     this.ignoraTema = osservaTema(() => {
-      for (const segno of this.segni)
-        if (segno.elemento) colora(segno.elemento, segno.riuscito);
+      for (const segno of this.segni) if (segno.elemento) disegna(segno.elemento, segno);
     });
+  }
+
+  /** Da chiamare a ogni Invio mandato alla shell: segna l'avvio del comando. */
+  invio(): void {
+    this.inizio ??= Date.now();
   }
 
   /** Scorre lo storico fino al prompt precedente (-1) o successivo (1). */
@@ -73,29 +78,68 @@ export class Comandi {
     // Il cursore è all'inizio del prompt che sta per comparire.
     const marker = this.terminale.registerMarker(0);
     if (marker) this.prompt.push(marker);
+    this.inizio = undefined;
   }
 
   /** Il comando finito è quello scritto nell'ultimo prompt. */
   private fineComando(codice: number): void {
     const marker = this.prompt.at(-1);
     if (!marker || marker.isDisposed) return;
-    const riuscito = codice === 0;
-    const segno: (typeof this.segni)[number] = { marker, riuscito };
+    const fine = Date.now();
+    const segno: Segno = { marker, codice, inizio: this.inizio ?? fine, fine };
     const decorazione = this.terminale.registerDecoration({
       marker,
-      overviewRulerOptions: { color: colori(riuscito), position: "left" },
+      overviewRulerOptions: { color: colori(codice === 0), position: "left" },
     });
     decorazione?.onRender((elemento) => {
       segno.elemento = elemento;
-      colora(elemento, riuscito);
+      disegna(elemento, segno);
     });
     this.segni.push(segno);
     marker.onDispose(() => this.segni.splice(this.segni.indexOf(segno), 1));
   }
 }
 
-/** Una barretta nel margine a sinistra della riga, fuori dal testo. */
-function colora(elemento: HTMLElement, riuscito: boolean): void {
-  elemento.style.boxShadow = `-4px 0 0 ${colori(riuscito)}`;
-  elemento.title = riuscito ? "Comando riuscito" : "Comando non riuscito";
+interface Segno {
+  marker: IMarker;
+  codice: number;
+  /** Quando il comando è partito e quando è finito, in millisecondi. */
+  inizio: number;
+  fine: number;
+  elemento?: HTMLElement;
+}
+
+/**
+ * Una barretta nel margine a sinistra della riga, fuori dal testo: passandoci
+ * sopra con il mouse dice esito, ora di avvio e di fine e durata.
+ */
+function disegna(elemento: HTMLElement, { codice, inizio, fine }: Segno): void {
+  // La decorazione copre la prima lettera del prompt: i clic vanno al testo.
+  elemento.style.pointerEvents = "none";
+  let barretta = elemento.querySelector<HTMLElement>(".barretta");
+  if (!barretta) {
+    barretta = document.createElement("div");
+    barretta.className = "barretta";
+    elemento.append(barretta);
+  }
+  barretta.style.background = colori(codice === 0);
+  barretta.title = [
+    codice === 0 ? "Comando riuscito" : `Comando non riuscito (codice ${codice})`,
+    `Avviato alle ${ora(inizio)}`,
+    `Finito alle ${ora(fine)}`,
+    `Durata: ${durata(fine - inizio)}`,
+  ].join("\n");
+}
+
+const ora = (istante: number) => new Date(istante).toLocaleTimeString("it-IT");
+
+/** Come "0,4 s", "12 s", "3 min 05 s" o "1 h 02 min". */
+export function durata(millisecondi: number): string {
+  const secondi = Math.round(millisecondi / 1000);
+  if (millisecondi < 10_000)
+    return `${(millisecondi / 1000).toLocaleString("it-IT", { maximumFractionDigits: 1 })} s`;
+  if (secondi < 60) return `${secondi} s`;
+  const minuti = Math.floor(secondi / 60);
+  if (minuti < 60) return `${minuti} min ${String(secondi % 60).padStart(2, "0")} s`;
+  return `${Math.floor(minuti / 60)} h ${String(minuti % 60).padStart(2, "0")} min`;
 }

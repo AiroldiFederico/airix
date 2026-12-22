@@ -122,6 +122,7 @@ const GUIDA = [
   "",
   `  ${verde("▌")} PS C:\\> echo ciao       ${tenue("Ogni comando finito ha accanto un segno:")}`,
   `  ${rosso("▌")} PS C:\\> dir /nonesiste  ${verde("verde")} ${tenue("se è riuscito,")} ${rosso("rosso")} ${tenue("se è fallito.")}`,
+  `                             ${tenue("Col mouse sopra: ora di avvio e durata.")}`,
   "",
   titolo("  ASPETTO E FINESTRA"),
   "",

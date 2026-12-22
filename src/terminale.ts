@@ -156,7 +156,10 @@ export async function usaTerminale(
   let ultimoInvio = Date.now();
   const scrivi = (dati: string) => {
     if (terminata) return;
-    if (dati.includes("\r")) ultimoInvio = Date.now();
+    if (dati.includes("\r")) {
+      ultimoInvio = Date.now();
+      comandi.invio();
+    }
     invia("scrivi_terminale", { dati });
   };
   // Il bordo arancione segna i pannelli sincronizzati.

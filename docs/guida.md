@@ -166,8 +166,10 @@ Chiudendo l'ultima sessione si chiude la finestra.
 | `Ctrl+Shift+↑` `Ctrl+Shift+↓` | salta al comando precedente o successivo nello storico |
 
 Ogni comando finito ha accanto, a sinistra, una barretta verde se è riuscito e
-rossa se è fallito, ripetuta nel righello a destra del pannello. Un Invio a
-vuoto non lascia segni. Funziona con PowerShell e con bash; con altre shell,
+rossa se è fallito, ripetuta nel righello a destra del pannello. Passandoci
+sopra con il mouse compaiono l'esito (con il codice d'errore), l'ora in cui il
+comando è partito, quella in cui è finito e la durata. Un Invio a vuoto non
+lascia segni. Funziona con PowerShell e con bash; con altre shell,
 come zsh, non compaiono segni.
 
 ## Ricerca nello storico
