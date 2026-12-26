@@ -1,3 +1,4 @@
+import { alternaPin } from "./pin";
 import { mostraPreferenze, zoom } from "./preferenze";
 import type { Sessioni } from "./sessioni";
 
@@ -6,6 +7,7 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+Alt+KeyD": ({ pannelli }) => pannelli.dividi("colonna"),
   "Ctrl+Shift+KeyW": ({ pannelli }) => pannelli.chiudi(),
   "Ctrl+Alt+KeyS": ({ pannelli }) => pannelli.sincronia.alternaTutte(),
+  "Ctrl+Alt+KeyP": () => void alternaPin(),
   "Alt+ArrowLeft": ({ pannelli }) => pannelli.spostati(-1, 0),
   "Alt+ArrowRight": ({ pannelli }) => pannelli.spostati(1, 0),
   "Alt+ArrowUp": ({ pannelli }) => pannelli.spostati(0, -1),

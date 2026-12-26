@@ -288,6 +288,8 @@ body,
   display: flex;
   flex-direction: column;
   min-width: 140px;
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--linea);
   border-radius: 6px;
@@ -558,6 +560,10 @@ body,
 
 .titolo .controlli .icona {
   flex-basis: 46px;
+}
+
+.titolo .controlli [aria-pressed="true"] {
+  color: var(--accento);
 }
 
 .titolo .controlli .chiudi:hover {

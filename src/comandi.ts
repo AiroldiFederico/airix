@@ -75,6 +75,11 @@ export class Comandi {
   }
 
   private inizioPrompt(): void {
+    // Un programma chiuso male, o un ssh caduto, può lasciare acceso il mouse:
+    // rotella e clic scriverebbero caratteri nel prompt. Al prompt non serve.
+    const { mouseTrackingMode, sendFocusMode } = this.terminale.modes;
+    if (mouseTrackingMode !== "none" || sendFocusMode)
+      this.terminale.write("\x1b[?9;1000;1002;1003;1004;1006;1016l");
     // Il cursore è all'inizio del prompt che sta per comparire.
     const marker = this.terminale.registerMarker(0);
     if (marker) this.prompt.push(marker);

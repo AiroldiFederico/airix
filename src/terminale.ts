@@ -5,10 +5,12 @@ import { Comandi } from "./comandi";
 import { mostraMenu } from "./menu";
 import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
 import type { Azione } from "./pannelli";
+import { alternaPin, pinAttivo } from "./pin";
 import type { Profilo } from "./profili";
 import { MODI, scegliSchede, schedeCorrenti } from "./schede";
 import { mostraPreferenze, opzioniTerminale, osservaPreferenze } from "./preferenze";
 import { Ricerca } from "./ricerca";
+import { fermaVista } from "./scorrimento";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { impostaTendina, tendinaAttiva } from "./tendina";
@@ -100,6 +102,7 @@ export async function usaTerminale(
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
   new Trigger(terminale);
+  fermaVista(terminale, contenitore);
   const comandi = new Comandi(terminale, (codice, riga) =>
     notificaFine(codice, riga, Date.now() - ultimoInvio),
   );
@@ -218,6 +221,19 @@ export async function usaTerminale(
   const apri = (azione: () => Promise<unknown>) => () =>
     void azione().finally(() => terminale.focus());
 
+  // Il clic destro è del menu. I programmi che usano il mouse, come Claude Code,
+  // non devono riceverlo: alcuni incollano, e con "Incolla" il testo arriverebbe
+  // due volte.
+  contenitore.addEventListener(
+    "mousedown",
+    (evento) => {
+      if (evento.button !== 2 || !terminale.element?.contains(evento.target as Node)) return;
+      evento.preventDefault();
+      evento.stopPropagation();
+      terminale.focus();
+    },
+    true,
+  );
   contenitore.addEventListener("contextmenu", (evento) => {
     const sincronizzato = sincronia.attiva(scrivi);
     mostraMenu(evento.clientX, evento.clientY, [
@@ -297,6 +313,13 @@ export async function usaTerminale(
         azione: apri(mostraPreferenze),
       },
       {
+        nome: `${pinAttivo() ? "✓ " : ""}Sempre in primo piano`,
+        scorciatoia: "Ctrl+Alt+P",
+        // La tendina lo è già.
+        attiva: !tendinaAttiva(),
+        azione: () => void alternaPin(),
+      },
+      {
         nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
         scorciatoia: "Win+\\",
         attiva: true,
@@ -338,7 +361,8 @@ export async function usaTerminale(
       case "KeyV":
         // Il testo arriva da Rust: niente incolla del WebView.
         evento.preventDefault();
-        if (premuto) incolla().catch(console.error);
+        // Una volta sola, anche se il tasto resta giù e Windows lo ripete.
+        if (premuto && !evento.repeat) incolla().catch(console.error);
         return false;
       case "ArrowUp":
       case "ArrowDown":

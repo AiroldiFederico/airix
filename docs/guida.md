@@ -250,8 +250,9 @@ toccare tema e schede.
 ## Temi
 
 Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quello in
-uso: Airix scuro e chiaro, Solarized scuro e chiaro, Dracula, Nord, Gruvbox
-scuro, One Dark, Monokai, Tokyo Night, Catppuccin Mocha e Latte, GitHub chiaro.
+uso: Airix scuro, notte e chiaro, Solarized scuro e chiaro, Dracula, Nord,
+Gruvbox scuro, One Dark, Monokai, Tokyo Night, Catppuccin Mocha e Latte, Rosé
+Pine, Kanagawa, Ayu scuro, Everforest scuro, GitHub chiaro.
 Il tema colora tutta l'app, barra del titolo, menu e terminali, cambia subito e
 resta alle prossime aperture.
 
@@ -276,6 +277,13 @@ manda una notifica di Windows: dice se è riuscito o il codice d'errore, la riga
 del comando e quanto è durato. Clic destro → **Notifiche a fine comando** le
 accende o le spegne; la scelta resta alle aperture successive. Funziona con
 PowerShell e bash, come i segni accanto ai comandi.
+
+## Sempre in primo piano
+
+La puntina nella barra del titolo, `Ctrl+Alt+P` o clic destro → **Sempre in primo
+piano** tengono Airix sopra alle finestre degli altri programmi, anche mentre si
+lavora in quelle. Lo stesso comando la libera; la scelta resta alle aperture
+successive.
 
 ## Finestra a tendina
 

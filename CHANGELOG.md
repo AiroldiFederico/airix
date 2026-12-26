@@ -5,6 +5,22 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Sempre in primo piano: la puntina nella barra del titolo, `Ctrl+Alt+P` o il
+  clic destro tengono Airix sopra alle altre finestre.
+- Cinque temi scuri: Airix notte, Rosé Pine, Kanagawa, Ayu scuro, Everforest scuro.
+
+### Corretto
+- Leggendo lo storico, la vista non salta più in cima quando un programma, come
+  Claude Code, cancella e riscrive tutto il suo output.
+- `Ctrl+V` tenuto premuto incolla una volta sola.
+- Il clic destro apre solo il menu di Airix: non arriva più anche ai programmi che
+  usano il mouse, che potevano incollare a loro volta.
+- Dopo un programma chiuso male o un `ssh` caduto, la rotella e i clic non
+  scrivono più caratteri nel prompt.
+- Ridimensionando un pannello mentre si legge lo storico, la rotella non fa più
+  un salto.
+
 ## [1.2.0] - 2026-12-22
 
 ### Aggiunto

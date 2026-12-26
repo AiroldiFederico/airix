@@ -1,9 +1,12 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { alternaPin, osservaPin, pinAttivo } from "./pin";
 
 /** Icone di Segoe Fluent Icons, il carattere delle icone di Windows 11. */
 const ICONE = {
   barra: "\uE90C",
   nuova: "\uE710",
+  fissa: "\uE718",
+  fissata: "\uE840",
   riduci: "\uE921",
   ingrandisci: "\uE922",
   ripristina: "\uE923",
@@ -70,7 +73,17 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
   controlli.className = "controlli";
   const chiudi = pulsante(ICONE.chiudi, "Chiudi", () => finestra.close());
   chiudi.classList.add("chiudi");
+  const fissa = pulsante(ICONE.fissa, "", alternaPin);
+  const aggiornaPin = () => {
+    fissa.textContent = pinAttivo() ? ICONE.fissata : ICONE.fissa;
+    fissa.title = `${pinAttivo() ? "Non tenere" : "Tieni"} sempre in primo piano (Ctrl+Alt+P)`;
+    fissa.setAttribute("aria-label", "Sempre in primo piano");
+    fissa.setAttribute("aria-pressed", String(pinAttivo()));
+  };
+  osservaPin(aggiornaPin);
+  aggiornaPin();
   controlli.append(
+    fissa,
     pulsante(ICONE.riduci, "Riduci a icona", () => finestra.minimize()),
     ingrandisci,
     chiudi,

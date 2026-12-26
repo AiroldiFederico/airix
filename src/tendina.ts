@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { avvisa } from "./menu";
+import { applicaPin } from "./pin";
 
 const CHIAVE = "airix.tendina";
 let attiva = false;
@@ -15,6 +16,8 @@ export async function impostaTendina(accesa: boolean): Promise<void> {
   try {
     await invoke("imposta_tendina", { attiva: accesa });
     attiva = accesa;
+    // Uscendo, la tendina toglie anche il primo piano.
+    if (!accesa) await applicaPin();
     // Nella tendina i pulsanti della finestra non servono: si nasconde con Win+\.
     document.documentElement.classList.toggle("tendina", accesa);
     localStorage.setItem(CHIAVE, String(accesa));
