@@ -42,10 +42,13 @@ strumenti C++ di Visual Studio Build Tools.
 
 ```powershell
 npm install
-npm run tauri dev                          # avvia con aggiornamento automatico
-npm run tauri build -- --debug --no-bundle # crea solo l'eseguibile di prova
-npm run tauri build                        # crea l'installer in src-tauri/target/release/bundle/nsis
+npm run app          # avvia con aggiornamento automatico
+npm run app:prova    # crea solo l'eseguibile di prova
+npm run tauri build  # crea l'installer in src-tauri/target/release/bundle/nsis
 ```
+
+I primi due usano `src-tauri/tauri.dev.conf.json`: un identificativo diverso, quindi
+preferenze, segnalibri e layout separati da quelli dell'Airix installato.
 
 ### Pubblicare una versione
 

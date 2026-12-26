@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "app": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "app:prova": "tauri build --debug --no-bundle --config src-tauri/tauri.dev.conf.json"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
