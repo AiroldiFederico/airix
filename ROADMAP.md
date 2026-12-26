@@ -51,6 +51,11 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Gruppi di segnalibri annidati
 - [x] Rinomina delle sessioni, orario dei comandi, scelta del carattere da elenco
 
+## Dopo la 1.2 (1.3)
+- [x] Finestra sempre in primo piano, con la puntina nella barra del titolo
+- [x] Altri temi scuri: Airix notte, Rosé Pine, Kanagawa, Ayu, Everforest
+- [x] Correzioni a incolla, clic e scorrimento dello storico
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

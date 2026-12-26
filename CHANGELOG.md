@@ -5,6 +5,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.3.0] - 2026-12-26
+
 ### Aggiunto
 - Sempre in primo piano: la puntina nella barra del titolo, `Ctrl+Alt+P` o il
   clic destro tengono Airix sopra alle altre finestre.
