@@ -5,6 +5,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.4.0] - 2026-12-28
+
 ### Aggiunto
 - Password nel Gestore credenziali di Windows: `Ctrl+Shift+P` o clic destro →
   Password… ne inserisce una nel terminale, per esempio per `sudo` o `ssh`, senza
