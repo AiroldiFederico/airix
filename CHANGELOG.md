@@ -5,6 +5,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.6.0] - 2026-12-28
+
 ### Aggiunto
 - Segnalibri da completare: con `{?}` nel comando, Airix lo scrive senza eseguirlo e
   mette il cursore in quel punto.
