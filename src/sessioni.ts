@@ -11,6 +11,7 @@ import { avvisa, mostraMenu } from "./menu";
 import { Pannelli } from "./pannelli";
 import type { DaAprire } from "./icona";
 import { BarraSegnalibri } from "./barraSegnalibri";
+import { creaBordoBarra } from "./larghezzaBarra";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
 import { rinominaInLinea } from "./rinomina";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
@@ -76,7 +77,7 @@ export class Sessioni {
     // Senza schede, si rinomina dal nome al centro della barra del titolo.
     this.titolo.nome.ondblclick = () => this.chiediNome(this.corrente, this.titolo.nome);
     this.corpo.className = "corpo";
-    this.corpo.append(this.barra);
+    this.corpo.append(this.barra, creaBordoBarra(this.barra));
     radice.append(this.titolo.elemento, this.corpo);
     this.applicaSchede(schedeCorrenti());
     osservaSchede((modo) => this.applicaSchede(modo));

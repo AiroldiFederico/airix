@@ -1,5 +1,6 @@
 import { mostraMenu } from "./menu";
 import { rinominaInLinea } from "./rinomina";
+import { esporta, importa } from "./scambio";
 import {
   SEPARATORE,
   aggiungiGruppo,
@@ -55,12 +56,19 @@ export class BarraSegnalibri {
     const piu = document.createElement("button");
     piu.className = "piu";
     piu.textContent = "+";
-    piu.title = "Nuovo segnalibro o gruppo";
+    piu.title = "Nuovo segnalibro o gruppo, importa, esporta";
     piu.onmousedown = (evento) => evento.preventDefault();
     piu.onclick = (evento) =>
       mostraMenu(evento.clientX, evento.clientY, [
         { nome: "Nuovo segnalibro", attiva: true, azione: () => this.nuovo() },
         { nome: "Nuovo gruppo", attiva: true, azione: () => this.nuovoGruppo() },
+        null,
+        { nome: "Importa…", attiva: true, azione: importa },
+        {
+          nome: "Esporta…",
+          attiva: tutti().length > 0 || gruppi().length > 0,
+          azione: () => void esporta().finally(() => this.azioni.torna()),
+        },
       ]);
     intestazione.append(titolo, piu);
     this.elenco.className = "elenco-segnalibri";
@@ -163,8 +171,7 @@ export class BarraSegnalibri {
     testa.ondragstart = (evento) => {
       evento.dataTransfer?.setData(TIPO_GRUPPO, percorso);
       evento.dataTransfer!.effectAllowed = "move";
-      gruppo.classList.add("trascinato");
-      this.elemento.classList.add("trascinando");
+      this.inizia(gruppo);
     };
     testa.ondragend = () => {
       gruppo.classList.remove("trascinato");
@@ -251,8 +258,7 @@ export class BarraSegnalibri {
       evento.stopPropagation();
       evento.dataTransfer?.setData(TIPO_SEGNALIBRO, segnalibro.nome);
       evento.dataTransfer!.effectAllowed = "move";
-      voce.classList.add("trascinato");
-      this.elemento.classList.add("trascinando");
+      this.inizia(voce);
     };
     voce.ondragend = () => {
       voce.classList.remove("trascinato");
@@ -261,6 +267,17 @@ export class BarraSegnalibri {
     // Lasciato sopra un altro segnalibro, si mette prima di lui.
     this.bersaglio(voce, segnalibro.gruppo, segnalibro.nome);
     return voce;
+  }
+
+  /**
+   * Segna `elemento` come trascinato e apre la zona in cima. Un attimo dopo:
+   * se le voci si spostano mentre il trascinamento comincia, il WebView lo annulla.
+   */
+  private inizia(elemento: HTMLElement): void {
+    setTimeout(() => {
+      elemento.classList.add("trascinato");
+      this.elemento.classList.add("trascinando");
+    });
   }
 
   /**

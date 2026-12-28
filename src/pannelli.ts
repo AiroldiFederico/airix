@@ -103,7 +103,7 @@ export class Pannelli {
   }
 
   mettiAFuoco(pannello = this.attivo): void {
-    pannello.querySelector<HTMLElement>("textarea, button")?.focus();
+    pannello.querySelector<HTMLElement>("textarea, button:not(.chiudi-pannello)")?.focus();
   }
 
   dividi(direzione: Direzione): void {
@@ -269,7 +269,7 @@ export class Pannelli {
       if (evento.target === pannello) this.mettiAFuoco();
     });
 
-    pannello.append(this.creaManiglia(pannello));
+    pannello.append(this.creaManiglia(pannello), this.creaChiudi(pannello));
     // La pillola copre l'angolo del testo: con il mouse vicino si fa da parte.
     pannello.addEventListener("mousemove", (evento) => {
       const pillola = pannello.querySelector<HTMLElement>(":scope > .pillola");
@@ -292,6 +292,23 @@ export class Pannelli {
       .catch(console.error)
       .finally(() => this.chiudi(pannello));
     return pannello;
+  }
+
+  /** Il pulsante in alto a destra che chiude `pannello`, come dal menu. */
+  private creaChiudi(pannello: HTMLElement): HTMLElement {
+    const chiudi = document.createElement("button");
+    chiudi.className = "chiudi-pannello";
+    chiudi.textContent = "\uE8BB";
+    chiudi.title = "Chiudi pannello (Ctrl+Shift+W)";
+    chiudi.setAttribute("aria-label", "Chiudi pannello");
+    chiudi.tabIndex = -1;
+    // Il fuoco resta al terminale, e il clic non arriva ai suoi programmi.
+    chiudi.onmousedown = (evento) => {
+      evento.preventDefault();
+      evento.stopPropagation();
+    };
+    chiudi.onclick = () => this.chiudi(pannello);
+    return chiudi;
   }
 
   /**

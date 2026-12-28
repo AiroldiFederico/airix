@@ -5,6 +5,24 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.5.0] - 2026-12-28
+
+### Aggiunto
+- Un pulsante in alto a destra in ogni pannello lo chiude; compare passandoci sopra
+  con il mouse.
+- La barra laterale si allarga e si stringe trascinandone il bordo; il doppio clic
+  torna alla larghezza predefinita.
+- I segnalibri si esportano in un file e si importano da un file, dal `+` accanto a
+  Segnalibri. L'importazione aggiunge, senza sostituire quelli che ci sono.
+
+### Cambiato
+- Nuovo logo: un teschio di dinosauro che è anche una A, bianco e senza sfondo, più
+  visibile nella barra delle applicazioni e accanto all'orologio.
+
+### Corretto
+- Trascinare segnalibri e gruppi con il mouse ora funziona: su Windows il
+  trascinamento non arrivava alla barra.
+
 ## [1.4.0] - 2026-12-28
 
 ### Aggiunto

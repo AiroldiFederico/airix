@@ -30,11 +30,11 @@ body,
   display: flex;
   flex-direction: column;
   flex: 0 0 210px;
+  max-width: calc(100% - 200px);
   gap: 2px;
   box-sizing: border-box;
   padding: 6px;
   overflow-y: auto;
-  border-right: 1px solid var(--linea);
   background: var(--superficie);
 }
 
@@ -94,6 +94,15 @@ body,
   z-index: 20;
 }
 
+.bordo-barra {
+  flex: 0 0 1px;
+}
+
+.barra[hidden] + .bordo-barra {
+  display: none;
+}
+
+.bordo-barra,
 .riga > .bordo {
   cursor: col-resize;
 }
@@ -168,6 +177,40 @@ body,
   color: var(--tenue);
 }
 
+/* Compare con il mouse sul pannello, e la pillola gli lascia il posto. */
+.chiudi-pannello {
+  position: absolute;
+  top: 5px;
+  right: 18px;
+  z-index: 11;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: var(--superficie);
+  color: var(--tenue);
+  font: 8px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.pannello:hover > .chiudi-pannello {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.chiudi-pannello:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.pannello:hover > .pillola {
+  right: 46px;
+}
+
+.pannello:has(.ricerca:not([hidden])) > .chiudi-pannello,
 .pannello:has(.ricerca:not([hidden])) > .pillola {
   display: none;
 }

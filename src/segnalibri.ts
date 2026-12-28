@@ -118,6 +118,31 @@ export function salvaSegnalibro(segnalibro: Segnalibro, vecchio = segnalibro.nom
   salva(elenco);
 }
 
+/**
+ * Aggiunge `nuovi` e i loro gruppi senza toccare ciò che c'è: uno uguale non si
+ * ripete, anche se è stato spostato, e uno diverso con un nome già usato prende
+ * un numero.
+ */
+export function aggiungiTutti(
+  nuovi: Segnalibro[],
+  nuoviGruppi: string[],
+): { aggiunti: number; presenti: number } {
+  const elenco = tutti();
+  const prima = elenco.length;
+  for (const nuovo of nuovi) {
+    let nome = nuovo.nome;
+    let omonimo: Segnalibro | undefined;
+    for (let numero = 2; (omonimo = elenco.find((voce) => voce.nome === nome)); numero++) {
+      if (omonimo.tipo === nuovo.tipo && omonimo.valore === nuovo.valore) break;
+      nome = `${nuovo.nome} (${numero})`;
+    }
+    if (!omonimo) elenco.push({ ...nuovo, nome });
+  }
+  const aggiunti = elenco.length - prima;
+  salva(elenco, [...new Set([...gruppi(), ...nuoviGruppi])]);
+  return { aggiunti, presenti: nuovi.length - aggiunti };
+}
+
 export function eliminaSegnalibro(nome: string): void {
   salva(tutti().filter((segnalibro) => segnalibro.nome !== nome));
 }

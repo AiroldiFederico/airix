@@ -63,6 +63,12 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Righe fissate, con le freccette per tornarci
 - [x] Icona accanto all'orologio con i segnalibri
 
+## Dopo la 1.4 (1.5)
+- [x] Pulsante per chiudere ogni pannello
+- [x] Barra laterale ridimensionabile
+- [x] Esporta e importa i segnalibri
+- [x] Nuovo logo
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

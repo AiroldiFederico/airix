@@ -8,6 +8,7 @@ mod icona;
 mod notifiche;
 mod password;
 mod profili;
+mod segnalibri;
 mod tendina;
 mod terminale;
 
@@ -64,6 +65,7 @@ fn main() {
             profili::elenca_profili,
             profili::elenca_contenitori,
             profili::nome_computer,
+            segnalibri::esporta_segnalibri,
             terminale::apri_terminale,
             terminale::scrivi_terminale,
             terminale::ridimensiona_terminale,

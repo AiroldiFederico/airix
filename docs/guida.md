@@ -34,7 +34,7 @@ se un container nel frattempo è fermo, si sceglie di nuovo la shell.
 | `Ctrl+Alt+R`, clic destro → Dividi a destra o il pulsante in alto a sinistra | divide a destra |
 | `Ctrl+Alt+D`, clic destro → Dividi in basso o il pulsante in alto a sinistra | divide in basso |
 | `Alt+frecce` | passa al pannello vicino |
-| `Ctrl+Shift+W` o clic destro → Chiudi pannello | chiude il pannello, senza chiedere conferma |
+| `Ctrl+Shift+W`, clic destro → Chiudi pannello o la ✕ in alto a destra nel pannello | chiude il pannello, senza chiedere conferma |
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
 | Trascinare la maniglia in alto | sposta il pannello |
@@ -85,6 +85,7 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 | Doppio clic sul nome della sessione | lo rinomina: nella scheda, nella barra laterale o, senza schede, al centro della barra del titolo; `Invio` conferma, `Esc` annulla |
 | ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli |
 | `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale, con i segnalibri |
+| Trascinare il bordo della barra laterale | la allarga o la stringe; il doppio clic torna alla larghezza predefinita |
 
 ### Schede
 
@@ -141,13 +142,18 @@ con le schede a sinistra stanno sotto le sessioni.
 | Clic sul nome di un gruppo | lo chiude o lo apre |
 | Clic destro su un segnalibro | Usa, Scrivi senza eseguire, Rinomina, Modifica, Sposta in, Elimina |
 | Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Nuovo sottogruppo, Rinomina gruppo, Sposta in, Elimina gruppo |
+| `+` accanto a Segnalibri | nuovo segnalibro o nuovo gruppo, Importa, Esporta |
 
 I gruppi possono stare uno dentro l'altro, come cartelle: per esempio Lavoro →
 Clienti → Rossi. Il numero accanto a un gruppo conta anche i segnalibri dei
 suoi sottogruppi. Nel modulo di un segnalibro, il gruppo si scrive come
 percorso, `Lavoro/Clienti`, e i gruppi che mancano si creano da soli; per
 questo il nome di un gruppo non può contenere `/`.
-| `+` accanto a Segnalibri | nuovo segnalibro o nuovo gruppo |
+
+Esporta salva tutti i segnalibri e i gruppi in un file JSON, per portarli su un altro
+computer o darli a un collega. Importa li aggiunge a quelli che ci sono: quelli
+uguali non si ripetono, e uno diverso con un nome già usato prende un numero.
+Importando il file di qualcun altro, guarda i comandi prima di usarli.
 
 Una cartella porta il pannello lì con `cd`; un comando o una connessione si
 eseguono. Aggiungendo una cartella, Airix propone quella del pannello attivo.
