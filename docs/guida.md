@@ -31,8 +31,8 @@ se un container nel frattempo è fermo, si sceglie di nuovo la shell.
 
 | Comando | Effetto |
 |---|---|
-| `Ctrl+Alt+R` o clic destro → Dividi a destra | divide a destra |
-| `Ctrl+Alt+D` o clic destro → Dividi in basso | divide in basso |
+| `Ctrl+Alt+R`, clic destro → Dividi a destra o il pulsante in alto a sinistra | divide a destra |
+| `Ctrl+Alt+D`, clic destro → Dividi in basso o il pulsante in alto a sinistra | divide in basso |
 | `Alt+frecce` | passa al pannello vicino |
 | `Ctrl+Shift+W` o clic destro → Chiudi pannello | chiude il pannello, senza chiedere conferma |
 | Trascinare il bordo | ridimensiona |
@@ -88,7 +88,7 @@ Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 
 ### Schede
 
-Clic destro → **Schede…** sceglie dove si vedono le sessioni; la scelta resta
+Preferenze → **Schede** sceglie dove si vedono le sessioni; la scelta resta
 alle aperture successive.
 
 | Scelta | Aspetto |
@@ -110,9 +110,16 @@ bordi dello schermo.
 | `Ctrl+Shift+S` | salva con un nome il layout della sessione |
 | `Ctrl+Shift+O` | apre un layout salvato in una nuova sessione |
 | `Canc` nell'elenco | elimina il layout selezionato |
+| Il pulsante dei layout, in alto a sinistra | menu con i layout salvati: un clic ne apre uno |
 
 Il layout ricorda come sono divisi i pannelli, le loro proporzioni, la shell e
-la cartella e il badge di ciascuno; non i comandi. Salvando con un nome già usato si
+la cartella e il badge di ciascuno. Ricorda anche le connessioni in corso, e
+riaprendolo le rilancia da sole: `ssh`, `mosh`, `telnet`, `wsl` e le shell aperte
+con `docker exec` o `kubectl exec`. Se il server chiede la password, `Ctrl+Shift+P`
+la inserisce. Gli altri comandi non ripartono, nemmeno un `ssh server comando`,
+perché rieseguirli potrebbe cambiare qualcosa; e di più `ssh` uno dentro l'altro
+riparte solo il primo. Serve PowerShell o bash: con altre shell, come zsh, Airix
+non sa quale comando è in corso. Salvando con un nome già usato si
 sostituisce quel layout, e la sessione prende il nome del layout. Se una
 distribuzione WSL salvata non c'è più, all'apertura si sceglie la shell; se non
 c'è più una cartella di Windows, PowerShell parte dalla cartella personale.
@@ -240,6 +247,19 @@ comando è partito, quella in cui è finito e la durata. Un Invio a vuoto non
 lascia segni. Funziona con PowerShell e con bash; con altre shell,
 come zsh, non compaiono segni.
 
+### Righe fissate
+
+| Comando | Effetto |
+|---|---|
+| Clic destro su una riga → Fissa questa riga | la evidenzia in giallo; la stessa voce la libera |
+| Freccetta in basso a destra | torna alla riga fissata più vicina, quando è scorsa via |
+| Seconda freccetta | scende alla riga fissata successiva o torna in fondo |
+| Clic destro → Libera tutte le righe | toglie tutti i segni del pannello |
+
+Si possono fissare più righe. Un segno si perde quando la riga esce dallo storico
+(1000 righe, si aumentano nelle preferenze) o quando un programma lo cancella, come
+`clear` o Claude Code quando si ridisegna.
+
 ## Ricerca nello storico
 
 | Comando | Effetto |
@@ -268,7 +288,9 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 | Interlinea | da 1 a 2 |
 | Cursore | blocco, barra o sottolineato; lampeggiante o fisso |
 | Righe di storico | quante righe restano scorrendo indietro (predefinite 1000) |
-| Tema, Schede | le stesse scelte del clic destro |
+| Tema | i colori di tutta l'app |
+| Schede | dove si vedono le sessioni: in alto, a sinistra o da nessuna parte |
+| Sempre in primo piano, Finestra a tendina, Notifiche a fine comando | si accendono e si spengono da qui |
 | Schema colori del terminale | i colori del solo terminale presi da un altro tema, o "Come il tema" |
 
 | Comando | Effetto |
@@ -281,8 +303,7 @@ toccare tema e schede.
 
 ## Temi
 
-Clic destro → **Tema…** mostra i temi disponibili, con il segno ✓ su quello in
-uso: Airix scuro, notte e chiaro, Solarized scuro e chiaro, Dracula, Nord,
+Preferenze → **Tema** mostra i temi disponibili: Airix scuro, notte e chiaro, Solarized scuro e chiaro, Dracula, Nord,
 Gruvbox scuro, One Dark, Monokai, Tokyo Night, Catppuccin Mocha e Latte, Rosé
 Pine, Kanagawa, Ayu scuro, Everforest scuro, GitHub chiaro.
 Il tema colora tutta l'app, barra del titolo, menu e terminali, cambia subito e
@@ -306,20 +327,34 @@ controllo all'avvio non dice nulla.
 
 Un comando di almeno 10 secondi che finisce mentre Airix non è in primo piano
 manda una notifica di Windows: dice se è riuscito o il codice d'errore, la riga
-del comando e quanto è durato. Clic destro → **Notifiche a fine comando** le
+del comando e quanto è durato. Preferenze → **Notifiche a fine comando** le
 accende o le spegne; la scelta resta alle aperture successive. Funziona con
 PowerShell e bash, come i segni accanto ai comandi.
 
 ## Sempre in primo piano
 
-La puntina nella barra del titolo, `Ctrl+Alt+P` o clic destro → **Sempre in primo
+La puntina nella barra del titolo, `Ctrl+Alt+P` o Preferenze → **Sempre in primo
 piano** tengono Airix sopra alle finestre degli altri programmi, anche mentre si
 lavora in quelle. Lo stesso comando la libera; la scelta resta alle aperture
 successive.
 
+## Icona accanto all'orologio
+
+| Comando | Effetto |
+|---|---|
+| Clic destro → un segnalibro | lo apre in una sessione nuova, in PowerShell o, per una cartella di Linux, in WSL |
+| Clic | porta Airix in primo piano, o riapre la finestra |
+| Clic destro → Avvia con Windows | mette l'icona all'accesso, senza aprire la finestra; spento finché non lo si sceglie |
+| Clic destro → Esci | chiude Airix del tutto |
+
+Chiudendo la finestra le shell si chiudono, ma l'icona resta, così i segnalibri sono
+sempre a portata di mano. Windows può nasconderla sotto la freccetta `^`: basta
+trascinarla fuori. Avviando Airix quando è già aperto torna in primo piano la sua
+finestra.
+
 ## Finestra a tendina
 
-Clic destro → **Finestra a tendina** trasforma la finestra in una tendina, come
+Preferenze → **Finestra a tendina** trasforma la finestra in una tendina, come
 in Quake: senza cornice, sempre in primo piano, larga quanto lo schermo e alta
 poco meno della metà, appoggiata in alto. Non compare nella barra delle
 applicazioni.
@@ -328,7 +363,7 @@ applicazioni.
 |---|---|
 | `Win+\` (il tasto a sinistra di `1`) | mostra la tendina, o la nasconde se è già in primo piano |
 
-La tendina scende sullo schermo in cui si trova il mouse. La stessa voce del menu
+La tendina scende sullo schermo in cui si trova il mouse. La stessa casella
 torna alla finestra normale. La scelta resta alle aperture successive. Se un
 altro programma usa già `Win+\`, per esempio la modalità Quake di Windows
 Terminal, compare un avviso e la tendina non si attiva.

@@ -23,6 +23,11 @@ export class Comandi {
   /** Quando è partito il comando del prompt attuale: il primo Invio dopo il prompt. */
   private inizio?: number;
 
+  /** Dove comincia, dopo il prompt, il comando che si sta scrivendo. */
+  private scritto?: { marker: IMarker; colonna: number };
+  /** Il testo del comando in corso, letto dopo il suo Invio. */
+  private testo?: string;
+
   /**
    * `allaFine` riceve il codice d'uscita di ogni comando che finisce e la riga
    * in cui era scritto, prompt compreso.
@@ -41,9 +46,23 @@ export class Comandi {
       }
       return true;
     });
+    terminale.onWriteParsed(() => this.leggiComando());
     this.ignoraTema = osservaTema(() => {
       for (const segno of this.segni) if (segno.elemento) disegna(segno.elemento, segno);
     });
+  }
+
+  /** Da chiamare prima di mandare alla shell ciò che si scrive. */
+  scrive(): void {
+    if (!this.alPrompt || this.scritto) return;
+    // Il prompt è già comparso: il comando comincia dove sta il cursore.
+    const marker = this.terminale.registerMarker(0);
+    if (marker) this.scritto = { marker, colonna: this.terminale.buffer.active.cursorX };
+  }
+
+  /** Il comando in esecuzione; nulla al prompt o se non si è potuto leggere. */
+  get inCorso(): string | undefined {
+    return this.inizio === undefined ? undefined : this.testo;
   }
 
   /** Da chiamare a ogni Invio mandato alla shell: segna l'avvio del comando. */
@@ -71,6 +90,19 @@ export class Comandi {
     else if (verso > 0) this.terminale.scrollToBottom();
   }
 
+  /** Dopo l'Invio, appena il cursore lascia il comando: poi potrebbe sparire. */
+  private leggiComando(): void {
+    if (!this.scritto || this.inizio === undefined || this.testo !== undefined) return;
+    const { marker, colonna } = this.scritto;
+    const buffer = this.terminale.buffer.active;
+    if (marker.isDisposed || buffer.type !== "normal") return;
+    let riga = marker.line;
+    let testo = buffer.getLine(riga)?.translateToString(true, colonna) ?? "";
+    while (buffer.getLine(riga + 1)?.isWrapped)
+      testo += buffer.getLine(++riga)!.translateToString(true);
+    if (buffer.baseY + buffer.cursorY > riga) this.testo = testo.trim();
+  }
+
   /** Il testo della riga dell'ultimo prompt, con il comando scritto lì. */
   private rigaUltimoPrompt(): string {
     const marker = this.prompt.at(-1);
@@ -92,6 +124,8 @@ export class Comandi {
     const marker = this.terminale.registerMarker(0);
     if (marker) this.prompt.push(marker);
     this.inizio = undefined;
+    this.scritto?.marker.dispose();
+    this.scritto = this.testo = undefined;
   }
 
   /** Il comando finito è quello scritto nell'ultimo prompt. */

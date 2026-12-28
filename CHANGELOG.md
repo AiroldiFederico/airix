@@ -13,6 +13,22 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
   Airix le salva in un PNG e ne incolla il percorso. Vale anche per i file
   copiati da Esplora file.
 - Il clic con la rotella dentro un pannello incolla.
+- Nella barra del titolo, i pulsanti per dividere il pannello a destra o in basso e
+  quello dei layout salvati.
+- I layout ricordano le connessioni in corso, come `ssh utente@server` o una shell
+  in un container, e le riaprono da sole.
+- Righe fissate: clic destro → Fissa questa riga la evidenzia, e una freccetta ci
+  riporta quando è scorsa via.
+- Icona accanto all'orologio: con il clic destro mostra i segnalibri e ne apre uno
+  in una sessione nuova, anche con la finestra chiusa. Può avviarsi con Windows.
+
+### Cambiato
+- Menu del clic destro più corto: tema, schede, primo piano, finestra a tendina e
+  notifiche ora stanno tutti nelle Preferenze (`Ctrl+,`).
+- Chiudendo la finestra le shell si chiudono come prima, ma Airix resta nell'icona
+  accanto all'orologio: per uscire del tutto, clic destro → Esci.
+- Avviando Airix quando è già aperto torna in primo piano la sua finestra, invece di
+  aprirne un'altra.
 
 ## [1.3.0] - 2026-12-26
 

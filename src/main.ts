@@ -1,9 +1,12 @@
 import "@xterm/xterm/css/xterm.css";
 import { controllaAllAvvio } from "./aggiornamenti";
+import { aggiornaIcona, ascoltaIcona, daIcona } from "./icona";
 import { ascoltaScorciatoie } from "./scorciatoie";
 import { Sessioni } from "./sessioni";
 
-const sessioni = new Sessioni(document.querySelector<HTMLElement>("#app")!);
+// Aperta da un segnalibro dell'icona, la finestra parte da quello.
+const iniziali = await daIcona();
+const sessioni = new Sessioni(document.querySelector<HTMLElement>("#app")!, iniziali);
 ascoltaScorciatoie(sessioni);
 
 // Al primo avvio la guida si apre da sola, una volta.
@@ -13,4 +16,6 @@ if (!localStorage.getItem(GUIDA_VISTA)) {
   sessioni.apriGuida();
 }
 
+aggiornaIcona();
+ascoltaIcona(({ disposizione, nome }) => sessioni.nuova(disposizione, nome)).catch(console.error);
 controllaAllAvvio();

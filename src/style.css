@@ -512,6 +512,44 @@ body,
   pointer-events: none;
 }
 
+/* Righe fissate, e le freccette per tornarci. */
+.riga-fissata {
+  background: color-mix(in srgb, #e3b341 22%, transparent);
+  box-shadow: inset 3px 0 #e3b341;
+  pointer-events: none;
+}
+
+.frecce-puntine {
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.frecce-puntine[hidden],
+.frecce-puntine button[hidden] {
+  display: none;
+}
+
+.frecce-puntine button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #e3b341;
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  color: var(--testo);
+  font: 12px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
+.frecce-puntine button:hover {
+  background: var(--evidenza);
+}
+
 .avviso {
   position: fixed;
   bottom: 16px;
@@ -552,6 +590,14 @@ body,
 .titolo .icona:hover {
   background: var(--evidenza);
   color: var(--testo);
+}
+
+.titolo .disegnata {
+  display: flex;
+  flex-basis: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .titolo .controlli {
@@ -788,8 +834,11 @@ body,
 }
 
 /* Preferenze: una griglia di etichette e controlli. */
+/* Nella tendina, o in una finestra bassa, si scorre. */
 .finestrella.preferenze {
   width: min(420px, calc(100% - 24px));
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
 }
 
 .preferenze .griglia {

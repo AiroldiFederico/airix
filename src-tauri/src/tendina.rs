@@ -27,6 +27,15 @@ const ALTEZZA: f64 = 0.45;
 #[derive(Default)]
 pub struct Tendina(Mutex<Option<u32>>);
 
+impl Tendina {
+    /// Toglie la scorciatoia: il thread che la ascolta esce.
+    pub fn ferma(&self) {
+        if let Some(thread) = self.0.lock().unwrap().take() {
+            unsafe { PostThreadMessageW(thread, WM_QUIT, 0, 0) };
+        }
+    }
+}
+
 /// Accende o spegne la modalità a tendina della finestra.
 #[tauri::command]
 pub fn imposta_tendina(
@@ -34,8 +43,8 @@ pub fn imposta_tendina(
     tendina: State<Tendina>,
     attiva: bool,
 ) -> Result<(), String> {
-    let mut ascolto = tendina.0.lock().map_err(|errore| errore.to_string())?;
     if attiva {
+        let mut ascolto = tendina.0.lock().map_err(|errore| errore.to_string())?;
         if ascolto.is_none() {
             *ascolto = Some(ascolta_scorciatoia(finestra.clone())?);
         }
@@ -45,10 +54,7 @@ pub fn imposta_tendina(
             mostra(&finestra)
         })()
     } else {
-        if let Some(thread) = ascolto.take() {
-            // Il thread toglie la scorciatoia ed esce.
-            unsafe { PostThreadMessageW(thread, WM_QUIT, 0, 0) };
-        }
+        tendina.ferma();
         (|| {
             finestra.set_always_on_top(false)?;
             finestra.set_skip_taskbar(false)?;

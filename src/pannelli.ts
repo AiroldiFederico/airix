@@ -1,4 +1,5 @@
 import { chiediBadge, mostraBadge } from "./badge";
+import { connessione } from "./connessioni";
 import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
 import { osservaPreferenze, preferenze } from "./preferenze";
@@ -12,7 +13,7 @@ import {
   type Profilo,
 } from "./profili";
 import { Sincronia } from "./sincronia";
-import { inserimenti, scritture, usaTerminale } from "./terminale";
+import { inCorso, inserimenti, scritture, usaTerminale } from "./terminale";
 
 export type Direzione = "riga" | "colonna";
 
@@ -38,6 +39,8 @@ export class Pannelli {
   private readonly badge = new Map<HTMLElement, string>();
   /** Per i pannelli su un'altra macchina, per esempio via ssh: `utente@macchina`. */
   private readonly remoti = new Map<HTMLElement, string>();
+  /** Per i pannelli di un layout, il comando da eseguire appena c'è la shell. */
+  private readonly iniziali = new Map<HTMLElement, string>();
   private readonly osservatori = new Set<() => void>();
   private readonly ignoraPreferenze: () => void;
   /** I pannelli che mostrano la guida invece di una shell. */
@@ -124,6 +127,7 @@ export class Pannelli {
     this.badge.delete(pannello);
     this.remoti.delete(pannello);
     this.guide.delete(pannello);
+    this.iniziali.delete(pannello);
     fermo.abort();
 
     if (this.aperti.size === 0) {
@@ -208,6 +212,8 @@ export class Pannelli {
         profilo: this.profili.get(parte) ?? null,
         cartella: this.cartelle.get(parte)?.percorso,
         badge: this.badge.get(parte),
+        // Di ciò che è in esecuzione, solo le connessioni si rilanciano da sole.
+        comando: connessione(inCorso.get(parte)?.() ?? "") ?? this.iniziali.get(parte),
       };
     const [prima, , seconda] = parte.children as unknown as HTMLElement[];
     return {
@@ -221,13 +227,14 @@ export class Pannelli {
   private costruisci(disposizione: Disposizione, fuoco: boolean): HTMLElement {
     if ("guida" in disposizione) return this.creaPannello(null, fuoco, undefined, true);
     if ("profilo" in disposizione) {
-      const { profilo, cartella, badge } = disposizione;
+      const { profilo, cartella, badge, comando } = disposizione;
       const pannello = this.creaPannello(
         profilo,
         fuoco,
         profilo && cartella ? { profilo, percorso: cartella } : undefined,
       );
       if (badge) this.impostaBadge(pannello, badge);
+      if (profilo && comando) this.iniziali.set(pannello, comando);
       return pannello;
     }
     const { direzione, quota, parti } = disposizione;
@@ -406,9 +413,13 @@ export class Pannelli {
     this.cambiato(pannello);
     const locale = await computer;
     // Un percorso di Windows non vale in WSL, e viceversa.
+    // Con un'altra shell il comando potrebbe voler dire altro.
+    const comando = salvato ? this.iniziali.get(pannello) : undefined;
+    this.iniziali.delete(pannello);
     const stessaShell = cartella && uguali(cartella.profilo, profilo);
     await usaTerminale(pannello, {
       profilo,
+      comando,
       cartella: stessaShell ? cartella.percorso : null,
       sincronia: this.sincronia,
       fuoco,

@@ -4,12 +4,12 @@ import type { Profilo } from "./profili";
 
 /**
  * Come sono disposti i pannelli di una sessione: un pannello con la sua shell
- * (`null` se va scelta all'apertura), la cartella in cui era e il suo badge, la
- * guida, o una divisione in due parti, la prima delle quali occupa la frazione
+ * (`null` se va scelta all'apertura), la cartella in cui era, il suo badge e il
+ * comando da eseguire all'apertura, come `ssh utente@server`; la guida; o una divisione in due parti, la prima delle quali occupa la frazione
  * `quota` dello spazio.
  */
 export type Disposizione =
-  | { profilo: Profilo | null; cartella?: string; badge?: string }
+  | { profilo: Profilo | null; cartella?: string; badge?: string; comando?: string }
   | { guida: true }
   | { direzione: Direzione; quota: number; parti: [Disposizione, Disposizione] };
 
@@ -20,6 +20,10 @@ const tutti = (): Record<string, Disposizione> =>
 
 const scrivi = (layout: Record<string, Disposizione>) =>
   localStorage.setItem(CHIAVE, JSON.stringify(layout));
+
+/** I nomi dei layout salvati, in ordine alfabetico. */
+export const nomiLayout = (): string[] =>
+  Object.keys(tutti()).sort((a, b) => a.localeCompare(b));
 
 export const leggiLayout = (nome: string): Disposizione | undefined => tutti()[nome];
 
@@ -70,7 +74,7 @@ export function scegliLayout(): Promise<string | null> {
     finestra.append(elenco, nota);
 
     const mostra = (attivo = 0) => {
-      const nomi = Object.keys(tutti()).sort((a, b) => a.localeCompare(b));
+      const nomi = nomiLayout();
       nota.textContent = nomi.length
         ? "Invio apre · Canc elimina · Esc annulla"
         : "Nessun layout salvato: Ctrl+Shift+S salva quello della sessione.";

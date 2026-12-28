@@ -1,9 +1,9 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import type { Direzione } from "./pannelli";
 import { alternaPin, osservaPin, pinAttivo } from "./pin";
 
 /** Icone di Segoe Fluent Icons, il carattere delle icone di Windows 11. */
 const ICONE = {
-  barra: "\uE90C",
   nuova: "\uE710",
   fissa: "\uE718",
   fissata: "\uE840",
@@ -12,6 +12,25 @@ const ICONE = {
   ripristina: "\uE923",
   chiudi: "\uE8BB",
 };
+
+/** Un riquadro diviso come la finestra o il pannello: in Segoe non ci sono tutti. */
+const disegno = (linee: string) =>
+  `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="${linee}"/></svg>`;
+const DISEGNI = {
+  barra: disegno("M5.5 2.5v11"),
+  riga: disegno("M8 2.5v11"),
+  colonna: disegno("M1.5 8h13"),
+  layout: disegno("M6.5 2.5v11M6.5 8h8"),
+};
+
+/** Ciò che i pulsanti della barra chiedono alle sessioni. */
+export interface AzioniTitolo {
+  alternaBarra(): void;
+  nuova(): void;
+  dividi(direzione: Direzione): void;
+  /** Mostra il menu dei layout nel punto indicato. */
+  layout(x: number, y: number): void;
+}
 
 export interface Titolo {
   /** La barra intera, da mettere in cima alla finestra. */
@@ -26,11 +45,11 @@ export interface Titolo {
 
 /**
  * La barra del titolo disegnata da Airix al posto di quella di Windows: il
- * pulsante della barra laterale, le schede o il nome della sessione, il `+` per
+ * pulsante della barra laterale, quelli per dividere il pannello e per i layout, le schede o il nome della sessione, il `+` per
  * una nuova sessione e i pulsanti della finestra. Trascinando le zone vuote si
  * sposta la finestra; il doppio clic la ingrandisce.
  */
-export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Titolo {
+export function creaTitolo(azioni: AzioniTitolo): Titolo {
   const finestra = getCurrentWindow();
   const elemento = document.createElement("header");
   elemento.className = "titolo";
@@ -47,6 +66,17 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
     pulsante.onclick = () => void Promise.resolve(azione()).catch(console.error);
     return pulsante;
   };
+
+  const disegnato = (disegno: string, nome: string, azione: () => unknown) => {
+    const elemento = pulsante("", nome, azione);
+    elemento.classList.add("disegnata");
+    elemento.innerHTML = disegno;
+    return elemento;
+  };
+  const layout = disegnato(DISEGNI.layout, "Layout salvati", () => {
+    const { left, bottom } = layout.getBoundingClientRect();
+    azioni.layout(left, bottom);
+  });
 
   const schede = document.createElement("div");
   schede.className = "schede";
@@ -90,7 +120,10 @@ export function creaTitolo(azioni: { alternaBarra(): void; nuova(): void }): Tit
   );
 
   elemento.append(
-    pulsante(ICONE.barra, "Barra laterale (F12)", () => azioni.alternaBarra()),
+    disegnato(DISEGNI.barra, "Barra laterale (F12)", () => azioni.alternaBarra()),
+    disegnato(DISEGNI.riga, "Dividi a destra (Ctrl+Alt+R)", () => azioni.dividi("riga")),
+    disegnato(DISEGNI.colonna, "Dividi in basso (Ctrl+Alt+D)", () => azioni.dividi("colonna")),
+    layout,
     schede,
     pulsante(ICONE.nuova, "Nuova sessione (Ctrl+Shift+T)", () => azioni.nuova()),
     riquadroNome,

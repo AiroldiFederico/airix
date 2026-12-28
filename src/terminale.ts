@@ -3,55 +3,22 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { Comandi } from "./comandi";
 import { avvisa, mostraMenu } from "./menu";
-import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
+import { notificaFine } from "./notifiche";
 import type { Azione } from "./pannelli";
-import { alternaPin, pinAttivo } from "./pin";
 import type { Profilo } from "./profili";
-import { MODI, scegliSchede, schedeCorrenti } from "./schede";
+import { Puntine } from "./puntine";
 import { mostraPreferenze, opzioniTerminale, osservaPreferenze } from "./preferenze";
 import { Ricerca } from "./ricerca";
 import { fermaVista } from "./scorrimento";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
-import { impostaTendina, tendinaAttiva } from "./tendina";
-import {
-  TEMI,
-  osservaTema,
-  schemaCorrente,
-  scegliTema,
-  temaCorrente,
-  type Schema,
-} from "./temi";
+import { osservaTema, schemaCorrente, type Schema } from "./temi";
 
 /** I colori del tema per xterm.js; il righello a destra non ha il bordo. */
 const coloriXterm = ({ terminale }: Schema) => ({
   ...terminale,
   overviewRulerBorder: terminale.background,
 });
-
-/** L'elenco dei temi, con il segno su quello in uso. */
-const mostraTemi = (x: number, y: number) =>
-  mostraMenu(
-    x,
-    y,
-    TEMI.map((tema) => ({
-      nome: `${tema.nome === temaCorrente().nome ? "✓ " : "\u2003"}${tema.nome}`,
-      attiva: true,
-      azione: () => scegliTema(tema),
-    })),
-  );
-
-/** Dove si vedono le sessioni, con il segno sulla scelta in uso. */
-const mostraSchede = (x: number, y: number) =>
-  mostraMenu(
-    x,
-    y,
-    MODI.map(({ modo, nome }) => ({
-      nome: `${modo === schedeCorrenti() ? "✓ " : "\u2003"}${nome}`,
-      attiva: true,
-      azione: () => scegliSchede(modo),
-    })),
-  );
 
 /**
  * Per ogni pannello con una shell, come scriverle come da tastiera: con
@@ -65,8 +32,13 @@ export const scritture = new WeakMap<HTMLElement, (dati: string) => void>();
  */
 export const inserimenti = new WeakMap<HTMLElement, (nome: string) => Promise<void>>();
 
+/** Per ogni pannello con una shell, il comando che sta eseguendo, se si conosce. */
+export const inCorso = new WeakMap<HTMLElement, () => string | undefined>();
+
 export interface Opzioni {
   profilo: Profilo;
+  /** Da eseguire appena la shell è pronta, come `ssh utente@server`. */
+  comando?: string;
   /** Dove avviare la shell; senza, nella cartella personale. */
   cartella: string | null;
   /** Ciò che si scrive passa di qui, che può mandarlo anche agli altri pannelli. */
@@ -90,7 +62,7 @@ export interface Opzioni {
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
-  { profilo, cartella, sincronia, fuoco, fermo, allaCartella, allaMacchina }: Opzioni,
+  { profilo, comando, cartella, sincronia, fuoco, fermo, allaCartella, allaMacchina }: Opzioni,
 ): Promise<void> {
   const terminale = new Terminal({
     ...opzioniTerminale(),
@@ -112,6 +84,8 @@ export async function usaTerminale(
   const comandi = new Comandi(terminale, (codice, riga) =>
     notificaFine(codice, riga, Date.now() - ultimoInvio),
   );
+  const puntine = new Puntine(terminale, contenitore);
+  inCorso.set(contenitore, () => comandi.inCorso);
   const ignoraTema = osservaTema(
     () => (terminale.options.theme = coloriXterm(schemaCorrente())),
   );
@@ -175,6 +149,7 @@ export async function usaTerminale(
   let ultimoInvio = Date.now();
   const scrivi = (dati: string) => {
     if (terminata) return;
+    comandi.scrive();
     if (dati.includes("\r")) {
       ultimoInvio = Date.now();
       comandi.invio();
@@ -236,6 +211,21 @@ export async function usaTerminale(
     terminale.paste(testo);
   };
 
+  if (comando) void eseguiAllAvvio(comando);
+  /** Aspetta il primo prompt; se intanto si scrive qualcosa, lascia stare. */
+  async function eseguiAllAvvio(comando: string) {
+    let toccato = false;
+    const tocca = terminale.onData(() => (toccato ||= dallaTastiera));
+    await id.catch(() => {});
+    // Le shell come zsh non segnalano il prompt: dopo un po' si scrive comunque.
+    const scadenza = Date.now() + ATTESA_PROMPT;
+    while (!comandi.alPrompt && Date.now() < scadenza && !fermo.aborted) await dormi(50);
+    // Il segnale arriva appena prima del prompt: il tempo di scriverlo.
+    await dormi(200);
+    tocca.dispose();
+    if (!toccato && !fermo.aborted) scrivi(`${comando}\r`);
+  }
+
   // Le azioni sui pannelli le esegue la sessione, che li conosce tutti.
   const aiPannelli = (azione: Azione) =>
     contenitore.dispatchEvent(new CustomEvent("airix:pannello", { bubbles: true, detail: azione }));
@@ -259,6 +249,7 @@ export async function usaTerminale(
   );
   contenitore.addEventListener("contextmenu", (evento) => {
     const sincronizzato = sincronia.attiva(scrivi);
+    const riga = puntine.rigaA(evento.clientY);
     mostraMenu(evento.clientX, evento.clientY, [
       {
         nome: "Dividi a destra",
@@ -292,6 +283,14 @@ export async function usaTerminale(
         attiva: !terminata,
         azione: () => incolla().catch(console.error),
       },
+      {
+        nome: riga !== undefined && puntine.fissata(riga) ? "Libera questa riga" : "Fissa questa riga",
+        attiva: riga !== undefined,
+        azione: () => puntine.alterna(riga!),
+      },
+      ...(puntine.qualcuna
+        ? [{ nome: "Libera tutte le righe", attiva: true, azione: () => puntine.togliTutte() }]
+        : []),
       { nome: "Cerca", scorciatoia: "Ctrl+Shift+F", attiva: true, azione: () => ricerca.apri() },
       null,
       {
@@ -326,40 +325,11 @@ export async function usaTerminale(
       { nome: "Trigger…", attiva: true, azione: apri(gestisciTrigger) },
       null,
       {
-        nome: "Tema…",
-        attiva: true,
-        azione: () => mostraTemi(evento.clientX, evento.clientY),
-      },
-      {
-        nome: "Schede…",
-        attiva: true,
-        azione: () => mostraSchede(evento.clientX, evento.clientY),
-      },
-      {
         nome: "Preferenze…",
         scorciatoia: "Ctrl+,",
         attiva: true,
         azione: apri(mostraPreferenze),
       },
-      {
-        nome: `${pinAttivo() ? "✓ " : ""}Sempre in primo piano`,
-        scorciatoia: "Ctrl+Alt+P",
-        // La tendina lo è già.
-        attiva: !tendinaAttiva(),
-        azione: () => void alternaPin(),
-      },
-      {
-        nome: `${tendinaAttiva() ? "✓ " : ""}Finestra a tendina`,
-        scorciatoia: "Win+\\",
-        attiva: true,
-        azione: () => impostaTendina(!tendinaAttiva()),
-      },
-      {
-        nome: `${notificheAttive() ? "✓ " : ""}Notifiche a fine comando`,
-        attiva: true,
-        azione: alternaNotifiche,
-      },
-      null,
       {
         nome: "Come funziona",
         scorciatoia: "F1",
@@ -424,6 +394,8 @@ export async function usaTerminale(
   disiscrivi();
   scritture.delete(contenitore);
   inserimenti.delete(contenitore);
+  inCorso.delete(contenitore);
+  puntine.dispose();
   ignoraTema();
   ignoraPreferenze();
   comandi.dispose();
@@ -431,6 +403,12 @@ export async function usaTerminale(
   osservatore.disconnect();
   terminale.dispose();
 }
+
+/** Quanto aspettare il primo prompt prima di scrivere comunque: WSL può doversi avviare. */
+const ATTESA_PROMPT = 10_000;
+
+const dormi = (millisecondi: number) =>
+  new Promise<void>((risolvi) => setTimeout(risolvi, millisecondi));
 
 /** Il percorso di un URL `file://host/percorso`, come lo manda OSC 7. */
 function percorsoDiUrl(url: string): string | null {

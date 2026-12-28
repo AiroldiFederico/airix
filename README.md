@@ -4,7 +4,7 @@
 
 Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
 
-> **Stato:** versione 1.0. Pannelli e sessioni con PowerShell o WSL, input
+> **Stato:** versione 1.4. Pannelli e sessioni con PowerShell o WSL, input
 > sincronizzato, layout, segnalibri, trigger, temi e finestra a tendina. Le idee
 > per il futuro sono nella [roadmap](ROADMAP.md).
 

@@ -2,7 +2,10 @@ import { invoke } from "@tauri-apps/api/core";
 import type { ITerminalOptions } from "@xterm/xterm";
 import { cercaOra, controlloAttivo, impostaControllo } from "./aggiornamenti";
 import { finestrella } from "./finestrella";
+import { alternaNotifiche, notificheAttive } from "./notifiche";
+import { alternaPin, osservaPin, pinAttivo } from "./pin";
 import { MODI, osservaSchede, scegliSchede, schedeCorrenti, type Schede } from "./schede";
+import { impostaTendina, tendinaAttiva } from "./tendina";
 import {
   TEMI,
   osservaTema,
@@ -216,12 +219,42 @@ export async function mostraPreferenze(): Promise<void> {
       (modo: Schede) => scegliSchede(modo),
     );
 
-    // Le stesse scelte cambiano anche da fuori: Ctrl+rotella, clic destro.
-    const rileggiTutto = () => aggiorna.forEach((rileggi) => rileggi());
+    const interruttore = (
+      nome: string,
+      attivo: () => boolean,
+      alterna: () => unknown,
+      disponibile = () => true,
+    ) => {
+      const casella = document.createElement("input");
+      casella.type = "checkbox";
+      // Dopo, si rileggono tutti: l'azione può non riuscire o cambiarne altri.
+      casella.onchange = () => void Promise.resolve(alterna()).finally(rileggiTutto);
+      riga(nome, casella, () => {
+        casella.checked = attivo();
+        casella.disabled = !disponibile();
+      });
+    };
+    // La tendina è già sempre in primo piano.
+    interruttore(
+      "Sempre in primo piano (Ctrl+Alt+P)",
+      () => pinAttivo() || tendinaAttiva(),
+      alternaPin,
+      () => !tendinaAttiva(),
+    );
+    interruttore("Finestra a tendina (Win+\\)", tendinaAttiva, () =>
+      impostaTendina(!tendinaAttiva()),
+    );
+    interruttore("Notifiche a fine comando", notificheAttive, alternaNotifiche);
+
+    // Le stesse scelte cambiano anche da fuori: Ctrl+rotella, Ctrl+Alt+P.
+    function rileggiTutto() {
+      for (const rileggi of aggiorna) rileggi();
+    }
     const smetti = [
       osservaPreferenze(rileggiTutto),
       osservaTema(rileggiTutto),
       osservaSchede(rileggiTutto),
+      osservaPin(rileggiTutto),
     ];
     new MutationObserver((_, osservatore) => {
       if (finestra.isConnected) return;

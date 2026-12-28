@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "Airix",
         "width": 1000,
         "height": 650,

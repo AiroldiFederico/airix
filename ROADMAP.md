@@ -56,6 +56,13 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Altri temi scuri: Airix notte, Rosé Pine, Kanagawa, Ayu, Everforest
 - [x] Correzioni a incolla, clic e scorrimento dello storico
 
+## Dopo la 1.3 (1.4)
+- [x] Incolla di immagini e file, anche con la rotella
+- [x] Pulsanti per dividere e per i layout nella barra del titolo
+- [x] Connessioni ssh riaperte dai layout
+- [x] Righe fissate, con le freccette per tornarci
+- [x] Icona accanto all'orologio con i segnalibri
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

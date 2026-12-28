@@ -2,12 +2,14 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   chiediNome,
   leggiLayout,
+  nomiLayout,
   salvaLayout,
   scegliLayout,
   type Disposizione,
 } from "./layout";
-import { avvisa } from "./menu";
+import { avvisa, mostraMenu } from "./menu";
 import { Pannelli } from "./pannelli";
+import type { DaAprire } from "./icona";
 import { BarraSegnalibri } from "./barraSegnalibri";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
 import { rinominaInLinea } from "./rinomina";
@@ -48,10 +50,16 @@ export class Sessioni {
   /** La sessione della guida, se è stata aperta. */
   private guida?: Sessione;
 
-  constructor(private readonly radice: HTMLElement) {
+  /** Apre le sessioni `iniziali` o, se non ce ne sono, una con la scelta della shell. */
+  constructor(
+    private readonly radice: HTMLElement,
+    iniziali: DaAprire[] = [],
+  ) {
     this.titolo = creaTitolo({
       alternaBarra: () => this.alternaBarra(),
       nuova: () => this.nuova(),
+      dividi: (direzione) => this.pannelli.dividi(direzione),
+      layout: (x, y) => this.menuLayout(x, y),
     });
     this.barra.className = "barra";
     this.elencoSessioni.className = "sessioni";
@@ -79,7 +87,8 @@ export class Sessioni {
     addEventListener("airix:cerca-segnalibri", () =>
       void this.apriSegnalibri().catch(console.error),
     );
-    this.nuova();
+    if (!iniziali.length) this.nuova();
+    for (const { disposizione, nome } of iniziali) this.nuova(disposizione, nome);
   }
 
   get pannelli(): Pannelli {
@@ -163,6 +172,33 @@ export class Sessioni {
       this.rinomina(sessione, nome);
     }
     this.pannelli.mettiAFuoco();
+  }
+
+  /** Il menu del pulsante dei layout: quelli salvati, da aprire con un clic. */
+  private menuLayout(x: number, y: number): void {
+    const nomi = nomiLayout();
+    mostraMenu(x, y, [
+      ...(nomi.length
+        ? nomi.map((nome) => ({
+            nome,
+            attiva: true,
+            azione: () => this.nuova(leggiLayout(nome), nome),
+          }))
+        : [{ nome: "Nessun layout salvato", attiva: false, azione: () => {} }]),
+      null,
+      {
+        nome: "Salva questo layout…",
+        scorciatoia: "Ctrl+Shift+S",
+        attiva: true,
+        azione: () => void this.salvaLayout().catch(console.error),
+      },
+      {
+        nome: "Cerca o elimina…",
+        scorciatoia: "Ctrl+Shift+O",
+        attiva: nomi.length > 0,
+        azione: () => void this.apriLayout().catch(console.error),
+      },
+    ]);
   }
 
   /** Fa scegliere un layout salvato e lo apre in una nuova sessione. */

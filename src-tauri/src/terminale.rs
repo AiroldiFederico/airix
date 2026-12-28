@@ -31,6 +31,13 @@ impl Terminali {
             let _ = terminale.input.send(dati);
         }
     }
+
+    /// Fa terminare tutte le shell, quando si chiude la finestra.
+    pub fn chiudi_tutti(&self) {
+        for (_, chiuso) in self.aperti.lock().unwrap().drain() {
+            thread::spawn(move || drop(chiuso));
+        }
+    }
 }
 
 fn dimensione(colonne: u16, righe: u16) -> PtySize {

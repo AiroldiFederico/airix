@@ -8,8 +8,11 @@ const osservatori = new Set<() => void>();
 /** Vero se la finestra resta sopra a quelle degli altri programmi. */
 export const pinAttivo = (): boolean => attivo;
 
-/** Avvisa a ogni cambio. */
-export const osservaPin = (osservatore: () => void): void => void osservatori.add(osservatore);
+/** Avvisa a ogni cambio; la funzione restituita smette. */
+export function osservaPin(osservatore: () => void): () => void {
+  osservatori.add(osservatore);
+  return () => osservatori.delete(osservatore);
+}
 
 /** Riporta la finestra alla scelta fatta: serve anche uscendo dalla tendina. */
 export const applicaPin = (): Promise<void> => getCurrentWindow().setAlwaysOnTop(attivo);
