@@ -5,6 +5,10 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Corretto
+- Dopo un aggiornamento che cambia il logo, la barra delle applicazioni non resta più
+  con quello vecchio: l'installer fa rileggere le icone a Windows.
+
 ## [1.5.0] - 2026-12-28
 
 ### Aggiunto

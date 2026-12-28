@@ -48,7 +48,8 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": ["Italian"],
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "windows/hooks.nsh"
       }
     }
   }
