@@ -1,4 +1,5 @@
 import { finestrella } from "./finestrella";
+import { t, type Testo } from "./lingua";
 
 export type Tipo = "cartella" | "comando" | "connessione";
 
@@ -49,7 +50,7 @@ function sposta(percorso: string, gruppo: string, nuovo: string | undefined): st
   return [nuovo, resto].filter(Boolean).join(SEPARATORE) || undefined;
 }
 
-const TIPI: { tipo: Tipo; nome: string; segno: string; esempio: string }[] = [
+const TIPI: { tipo: Tipo; nome: Testo; segno: string; esempio: string }[] = [
   { tipo: "cartella", nome: "Cartella", segno: "▸", esempio: "C:\\Progetti\\airix" },
   { tipo: "comando", nome: "Comando", segno: "$", esempio: "Get-Content app.log -Wait" },
   { tipo: "connessione", nome: "Connessione", segno: "⇄", esempio: "ssh utente@server" },
@@ -164,6 +165,38 @@ export function spostaSegnalibro(nome: string, gruppo?: string, prima?: string):
   salva(resto);
 }
 
+/** I segnalibri nello stesso gruppo di `segnalibro`, lui compreso, in ordine. */
+export const compagni = ({ gruppo }: Segnalibro): Segnalibro[] =>
+  tutti().filter((voce) => (voce.gruppo ?? "") === (gruppo ?? ""));
+
+/** Scambia il segnalibro con quello prima (-1) o dopo (1) di lui nel suo gruppo. */
+export function ordinaSegnalibro(nome: string, passo: -1 | 1): void {
+  const elenco = tutti();
+  const segnalibro = elenco.find((voce) => voce.nome === nome);
+  if (!segnalibro) return;
+  const vicini = compagni(segnalibro).map((voce) => voce.nome);
+  const altro = vicini[vicini.indexOf(nome) + passo];
+  if (altro === undefined) return;
+  const [qui, li] = [nome, altro].map((cerca) => elenco.findIndex((voce) => voce.nome === cerca));
+  [elenco[qui], elenco[li]] = [elenco[li], elenco[qui]];
+  salva(elenco);
+}
+
+/**
+ * Scambia il gruppo con quello prima (-1) o dopo (1) di lui allo stesso livello;
+ * ognuno porta con sé i suoi sottogruppi.
+ */
+export function ordinaGruppo(percorso: string, passo: -1 | 1): void {
+  const fratelli = sottogruppi(padreDi(percorso));
+  const qui = fratelli.indexOf(percorso);
+  const li = qui + passo;
+  if (qui < 0 || !fratelli[li]) return;
+  [fratelli[qui], fratelli[li]] = [fratelli[li], fratelli[qui]];
+  const elenco = gruppi();
+  const ordinati = fratelli.flatMap((fratello) => elenco.filter((voce) => dentro(voce, fratello)));
+  salva(tutti(), [...elenco.filter((voce) => !ordinati.includes(voce)), ...ordinati]);
+}
+
 /** Aggiunge il gruppo `percorso`, con i gruppi che lo contengono. */
 export function aggiungiGruppo(percorso: string): void {
   percorso = pulisciPercorso(percorso);
@@ -259,17 +292,17 @@ export async function scegliSegnalibro(cartella?: string): Promise<Scelta | null
 }
 
 function elenco(): Promise<Scelta | "nuovo" | null> {
-  return finestrella<Scelta | "nuovo">("Segnalibri", (finestra, fine) => {
+  return finestrella<Scelta | "nuovo">(t("Segnalibri"), (finestra, fine) => {
     const filtro = document.createElement("input");
     filtro.type = "text";
-    filtro.placeholder = "Cerca…";
+    filtro.placeholder = t("Cerca…");
     filtro.spellcheck = false;
-    filtro.setAttribute("aria-label", "Cerca nei segnalibri");
+    filtro.setAttribute("aria-label", t("Cerca nei segnalibri"));
     const lista = document.createElement("div");
     lista.className = "elenco";
     const nuovo = document.createElement("button");
     nuovo.className = "nuovo";
-    nuovo.textContent = "+ Nuovo segnalibro";
+    nuovo.textContent = t("+ Nuovo segnalibro");
     nuovo.onclick = () => fine("nuovo");
     const nota = document.createElement("p");
     finestra.append(filtro, lista, nuovo, nota);
@@ -302,8 +335,8 @@ function elenco(): Promise<Scelta | "nuovo" | null> {
       );
       lista.children[scelto]?.scrollIntoView({ block: "nearest" });
       nota.textContent = tutti().length
-        ? "Invio usa · Maiusc+Invio scrive senza eseguire · Canc elimina · Ctrl+N nuovo"
-        : "Nessun segnalibro: Ctrl+N o il pulsante qui sopra per aggiungerne uno.";
+        ? t("Invio usa · Maiusc+Invio scrive senza eseguire · Canc elimina · Ctrl+N nuovo")
+        : t("Nessun segnalibro: Ctrl+N o il pulsante qui sopra per aggiungerne uno.");
     };
 
     filtro.oninput = () => {
@@ -345,15 +378,15 @@ export interface Modulo {
 
 /** Il modulo per un segnalibro nuovo o da modificare; `null` se si annulla. */
 export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promise<Segnalibro | null> {
-  const titolo = iniziale ? "Modifica segnalibro" : "Nuovo segnalibro";
+  const titolo = iniziale ? t("Modifica segnalibro") : t("Nuovo segnalibro");
   return finestrella<Segnalibro>(titolo, (finestra, fine) => {
     let tipo: Tipo = iniziale?.tipo ?? "comando";
     const tipi = document.createElement("div");
     tipi.className = "tipi";
     tipi.role = "radiogroup";
-    const nome = campo("Nome", "Come lo cercherai");
-    const valore = campo("Valore", "");
-    const campoGruppo = campo("Gruppo", "Facoltativo: per esempio Lavoro o Lavoro/Clienti");
+    const nome = campo(t("Nome"), t("Come lo cercherai"));
+    const valore = campo(t("Valore"), "");
+    const campoGruppo = campo(t("Gruppo"), t("Facoltativo: per esempio Lavoro o Lavoro/Clienti"));
     const suggeriti = document.createElement("datalist");
     suggeriti.id = "airix-gruppi";
     for (const nomeGruppo of gruppi()) suggeriti.append(new Option(nomeGruppo));
@@ -362,13 +395,16 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
     valore.input.value = iniziale?.valore ?? "";
     campoGruppo.input.value = iniziale?.gruppo ?? gruppo ?? "";
     const nota = document.createElement("p");
-    nota.textContent = "Invio salva · Esc annulla · Tab passa al campo successivo";
+    nota.textContent = t("Invio salva · Esc annulla · Tab passa al campo successivo");
     const aiuto = document.createElement("p");
-    aiuto.textContent = `Con ${SEGNAPOSTO} nel valore il comando non parte da solo: il cursore si ferma lì e lo completi tu.`;
+    aiuto.textContent = t(
+      "Con {segnaposto} nel valore il comando non parte da solo: il cursore si ferma lì e lo completi tu.",
+      { segnaposto: SEGNAPOSTO },
+    );
 
     const pulsanti = TIPI.map((voce) => {
       const pulsante = document.createElement("button");
-      pulsante.textContent = `${voce.segno} ${voce.nome}`;
+      pulsante.textContent = `${voce.segno} ${t(voce.nome)}`;
       pulsante.role = "radio";
       pulsante.onmousedown = (evento) => evento.preventDefault();
       pulsante.onclick = () => scegli(voce.tipo);
@@ -381,7 +417,8 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
       pulsanti.forEach((pulsante, indice) =>
         pulsante.setAttribute("aria-checked", String(TIPI[indice].tipo === scelto)),
       );
-      valore.input.placeholder = voce.esempio;
+      valore.input.placeholder =
+        scelto === "connessione" ? t("ssh utente@server") : voce.esempio;
       // La cartella del pannello è la proposta ovvia per una cartella.
       if (scelto === "cartella" && cartella && !valore.input.value)
         valore.input.value = cartella;
@@ -412,7 +449,7 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
         dati.nome !== iniziale?.nome && tutti().some((voce) => voce.nome === dati.nome);
       if (!dati.nome || occupato) {
         nota.textContent = occupato
-          ? "C'è già un segnalibro con questo nome: scegline un altro."
+          ? t("C'è già un segnalibro con questo nome: scegline un altro.")
           : nota.textContent;
         nome.input.focus();
       } else if (!dati.valore) valore.input.focus();

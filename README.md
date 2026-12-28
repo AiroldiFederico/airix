@@ -1,82 +1,82 @@
-<img src="src-tauri/icon.svg" alt="Logo di Airix" width="96">
+<img src="src-tauri/icon.svg" alt="Airix logo" width="96">
 
 # Airix
 
-Terminale a pannelli per Windows, ispirato a [Tilix](https://github.com/gnunn1/tilix).
+A tiling terminal for Windows, inspired by [Tilix](https://github.com/gnunn1/tilix).
 
-> **Stato:** versione 1.4. Pannelli e sessioni con PowerShell o WSL, input
-> sincronizzato, layout, segnalibri, trigger, temi e finestra a tendina. Le idee
-> per il futuro sono nella [roadmap](ROADMAP.md).
+English · [Italiano](README.it.md)
 
-## Installazione
+- **Panes and sessions** with PowerShell, WSL and running Docker containers
+- **Saved layouts** that remember splits, folders and `ssh` connections
+- **Bookmarks** for folders, commands and connections, in nested groups
+- **Synchronized input**, pane by pane
+- **Triggers** that color a line or notify you when a text appears in the output
+- **Passwords** kept in Windows Credential Manager and inserted when you need them
+- **18 themes**, a Quake-style drop-down window, notifications when long commands finish
+- **English, Italian, French and Spanish** interface
 
-Scarica `Airix_<versione>_x64-setup.exe` dall'ultima
-[release](https://github.com/AiroldiFederico/airix/releases/latest) e aprilo.
-Airix si installa solo per il tuo utente, senza permessi da amministratore, e
-compare nel menu Start; si disinstalla da Impostazioni → App. Serve Windows 11
-(o Windows 10 con WebView2). Dalla versione 1.1 Airix propone da solo gli
-aggiornamenti all'avvio.
+## Installation
 
-## Obiettivo
+Download `Airix_<version>_x64-setup.exe` from the latest
+[release](https://github.com/AiroldiFederico/airix/releases/latest) and open it.
+Airix installs for your user only, without administrator rights, and appears in the
+Start menu. You choose the language during installation and can change it later in
+Preferences. Uninstall it from Settings → Apps.
 
-Portare su Windows il modo di lavorare di Tilix: pannelli affiancati, sessioni
-nella barra laterale, input sincronizzato e layout salvati, con PowerShell e WSL.
+It needs Windows 11, or Windows 10 with WebView2. Airix offers new versions by itself at
+startup.
 
-## Uso
+## Usage
 
-Scorciatoie e comandi sono nella [guida](docs/guida.md).
+Press `F1` inside Airix for the illustrated guide. The essentials:
 
-## Tecnologie
+| Shortcut | Action |
+|---|---|
+| `Ctrl+Alt+R` / `Ctrl+Alt+D` | split right / down |
+| `Alt+arrows` | move to the neighbouring pane |
+| `Ctrl+Shift+T` | new session |
+| `Ctrl+Shift+S` / `Ctrl+Shift+O` | save / open a layout |
+| `Ctrl+Shift+B` | search bookmarks |
+| `Ctrl+Alt+S` | synchronize all panes |
+| `F12` | show or hide the sidebar |
+| `Ctrl+,` | preferences |
 
-- **Rust** e **Tauri 2** per l'applicazione
-- **portable-pty** (ConPTY) per i processi
-- **xterm.js** per l'emulazione del terminale
-- **TypeScript** per l'interfaccia
+The [complete guide](docs/guida.md), the [changelog](CHANGELOG.md) and the
+[roadmap](ROADMAP.md) are in Italian for now.
 
-Il perché di queste scelte è in [docs/architettura.md](docs/architettura.md).
+## Technology
 
-## Sviluppo
+- **Rust** and **Tauri 2** for the application
+- **portable-pty** (ConPTY) for the processes
+- **xterm.js** for terminal emulation
+- **TypeScript** for the interface
 
-Servono Windows 11, [Node.js](https://nodejs.org), [Rust](https://rustup.rs) e gli
-strumenti C++ di Visual Studio Build Tools.
+The reasons for these choices are in [docs/architettura.md](docs/architettura.md)
+(in Italian).
+
+## Development
+
+You need Windows 11, [Node.js](https://nodejs.org), [Rust](https://rustup.rs) and the C++
+tools from Visual Studio Build Tools.
 
 ```powershell
 npm install
-npm run app          # avvia con aggiornamento automatico
-npm run app:prova    # crea solo l'eseguibile di prova
-npm run tauri build  # crea l'installer in src-tauri/target/release/bundle/nsis
+npm run app          # run with live reload
+npm run app:prova    # build only the test executable
+npm run tauri build  # build the installer in src-tauri/target/release/bundle/nsis
 ```
 
-I primi due usano `src-tauri/tauri.dev.conf.json`: un identificativo diverso, quindi
-preferenze, segnalibri e layout separati da quelli dell'Airix installato.
+The first two use `src-tauri/tauri.dev.conf.json`, with a different identifier, so
+preferences, bookmarks and layouts stay separate from those of the installed Airix.
 
-### Pubblicare una versione
+`npm run tauri build` also signs the update files, so it needs the private key; the release
+steps are in the [Italian README](README.it.md#pubblicare-una-versione).
 
-Gli aggiornamenti automatici accettano solo installer firmati con la chiave di
-Airix. La chiave privata **non** sta nel repository: è in `~/.tauri/airix.key`,
-e senza di lei le versioni installate non riceveranno più aggiornamenti; la
-pubblica è in `src-tauri/tauri.conf.json`.
+## Relationship with Tilix
 
-1. Aggiorna la versione in `package.json`, `src-tauri/Cargo.toml` e
-   `src-tauri/tauri.conf.json`, e scrivi la sua sezione nel changelog.
-2. Compila con la chiave e prepara `latest.json`:
+Airix is an independent project, not affiliated with Tilix. It is written from scratch and
+contains none of its code.
 
-   ```powershell
-   $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw ~/.tauri/airix.key
-   $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
-   npm run tauri build
-   node scripts/latest.mjs
-   ```
-
-3. Crea la release `vX.Y.Z` su GitHub e allega da
-   `src-tauri/target/release/bundle/nsis` l'installer, la sua firma `.sig` e
-   `latest.json`. Airix legge `latest.json` dall'ultima release.
-
-## Rapporto con Tilix
-
-Airix è un progetto indipendente, non affiliato a Tilix. È scritto da capo e non
-ne contiene codice.
-
-## Licenza
+## License
 
 [MIT](LICENSE)

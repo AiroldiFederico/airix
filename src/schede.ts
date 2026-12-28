@@ -1,7 +1,9 @@
+import type { Testo } from "./lingua";
+
 /** Dove si vedono le sessioni: da nessuna parte, in alto nella barra del titolo o a sinistra. */
 export type Schede = "nessuna" | "alto" | "sinistra";
 
-export const MODI: { modo: Schede; nome: string }[] = [
+export const MODI: { modo: Schede; nome: Testo }[] = [
   { modo: "nessuna", nome: "Nessuna scheda" },
   { modo: "alto", nome: "Schede in alto" },
   { modo: "sinistra", nome: "Schede a sinistra" },

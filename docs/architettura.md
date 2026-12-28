@@ -21,6 +21,11 @@ xterm.js: interpreta le sequenze e disegna
   (orizzontale o verticale) oppure un terminale. Lo stesso albero si salva come
   JSON per i layout.
 
+- I testi dell'interfaccia si scrivono in italiano e `t` li traduce: le altre lingue
+  stanno in `src/testi.ts`, in `src/guide/` e, per il menu dell'icona e gli errori di
+  Rust, accanto al testo con `lingua::testo`. TypeScript rifiuta un testo senza
+  traduzione. La lingua scelta sta nel registro, nel valore scritto dall'installer.
+
 ## Decisioni
 
 | Scelta | Motivo | Scartato |

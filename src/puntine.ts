@@ -1,4 +1,5 @@
 import type { IDecoration, IMarker, Terminal } from "@xterm/xterm";
+import { t } from "./lingua";
 
 /** Quante righe lasciare sopra a quella fissata, quando ci si torna. */
 const MARGINE = 2;
@@ -109,8 +110,8 @@ export class Puntine {
     const sotto = this.fuori(1).length;
     this.su.hidden = !this.fuori(-1).length;
     this.giu.hidden = !sotto && viewportY >= baseY;
-    this.su.title = "Vai alla riga fissata più in alto";
-    this.giu.title = sotto ? "Vai alla riga fissata più in basso" : "Torna in fondo";
+    this.su.title = t("Vai alla riga fissata più in alto");
+    this.giu.title = sotto ? t("Vai alla riga fissata più in basso") : t("Torna in fondo");
     this.frecce.hidden = !attive || (this.su.hidden && this.giu.hidden);
   }
 

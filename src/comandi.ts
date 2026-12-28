@@ -1,5 +1,6 @@
 import type { IMarker, Terminal } from "@xterm/xterm";
 import { osservaTema, schemaCorrente } from "./temi";
+import { linguaCorrente, t } from "./lingua";
 
 const colori = (riuscito: boolean) =>
   riuscito
@@ -171,20 +172,20 @@ function disegna(elemento: HTMLElement, { codice, inizio, fine }: Segno): void {
   }
   barretta.style.background = colori(codice === 0);
   barretta.title = [
-    codice === 0 ? "Comando riuscito" : `Comando non riuscito (codice ${codice})`,
-    `Avviato alle ${ora(inizio)}`,
-    `Finito alle ${ora(fine)}`,
-    `Durata: ${durata(fine - inizio)}`,
+    codice === 0 ? t("Comando riuscito") : t("Comando non riuscito (codice {codice})", { codice }),
+    t("Avviato alle {ora}", { ora: ora(inizio) }),
+    t("Finito alle {ora}", { ora: ora(fine) }),
+    t("Durata: {durata}", { durata: durata(fine - inizio) }),
   ].join("\n");
 }
 
-const ora = (istante: number) => new Date(istante).toLocaleTimeString("it-IT");
+const ora = (istante: number) => new Date(istante).toLocaleTimeString(linguaCorrente());
 
 /** Come "0,4 s", "12 s", "3 min 05 s" o "1 h 02 min". */
 export function durata(millisecondi: number): string {
   const secondi = Math.round(millisecondi / 1000);
   if (millisecondi < 10_000)
-    return `${(millisecondi / 1000).toLocaleString("it-IT", { maximumFractionDigits: 1 })} s`;
+    return `${(millisecondi / 1000).toLocaleString(linguaCorrente(), { maximumFractionDigits: 1 })} s`;
   if (secondi < 60) return `${secondi} s`;
   const minuti = Math.floor(secondi / 60);
   if (minuti < 60) return `${minuti} min ${String(secondi % 60).padStart(2, "0")} s`;

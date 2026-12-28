@@ -17,6 +17,7 @@ import { rinominaInLinea } from "./rinomina";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
 import { scegliPassword } from "./password";
 import { creaTitolo, type Titolo } from "./titolo";
+import { etichetta as traduci, osservaLingua, t } from "./lingua";
 
 function creaAmbiente(): HTMLElement {
   const ambiente = document.createElement("small");
@@ -39,7 +40,7 @@ interface Sessione {
 
 /** Il nome scelto o, senza, la macchina o la shell del pannello attivo. */
 const nomeDi = ({ nome, pannelli }: Sessione): string =>
-  nome ?? pannelli.macchina() ?? "Nuova";
+  nome ?? pannelli.macchina() ?? t("Nuova");
 
 /**
  * Le sessioni aperte, una visibile alla volta: le altre restano in esecuzione.
@@ -73,7 +74,7 @@ export class Sessioni {
     const segnalibri = new BarraSegnalibri({
       usa: (segnalibro, esegui) => {
         if (!this.pannelli.scriviNellAttivo(testoDa(segnalibro, esegui)))
-          avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+          avvisa(t("Il pannello attivo non ha una shell: scegline una e riprova."));
         this.pannelli.mettiAFuoco();
       },
       cartella: () => this.pannelli.cartellaAttiva(),
@@ -87,6 +88,9 @@ export class Sessioni {
     radice.append(this.titolo.elemento, this.corpo);
     this.applicaSchede(schedeCorrenti());
     osservaSchede((modo) => this.applicaSchede(modo));
+    osservaLingua(() => {
+      for (const sessione of this.aperte) this.mostraNome(sessione);
+    });
     // Dal menu del clic destro di un pannello.
     addEventListener("airix:guida", () => this.apriGuida());
     addEventListener("airix:segnalibri", () => (this.barra.hidden = false));
@@ -121,7 +125,7 @@ export class Sessioni {
     const chiudi = document.createElement("button");
     chiudi.className = "chiudi-scheda";
     chiudi.textContent = "\uE8BB";
-    chiudi.title = "Chiudi la sessione";
+    traduci(chiudi, { title: "Chiudi la sessione" });
     scheda.append(etichetta, creaAmbiente(), chiudi);
     // Il fuoco resta al terminale.
     for (const elemento of [voce, scheda])
@@ -192,16 +196,16 @@ export class Sessioni {
             attiva: true,
             azione: () => this.nuova(leggiLayout(nome), nome),
           }))
-        : [{ nome: "Nessun layout salvato", attiva: false, azione: () => {} }]),
+        : [{ nome: t("Nessun layout salvato"), attiva: false, azione: () => {} }]),
       null,
       {
-        nome: "Salva questo layout…",
+        nome: t("Salva questo layout…"),
         scorciatoia: "Ctrl+Shift+S",
         attiva: true,
         azione: () => void this.salvaLayout().catch(console.error),
       },
       {
-        nome: "Cerca o elimina…",
+        nome: t("Cerca o elimina…"),
         scorciatoia: "Ctrl+Shift+O",
         attiva: nomi.length > 0,
         azione: () => void this.apriLayout().catch(console.error),
@@ -224,7 +228,7 @@ export class Sessioni {
     if (scelta) {
       const testo = testoDa(scelta.segnalibro, scelta.esegui);
       if (!pannelli.scriviNellAttivo(testo))
-        avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+        avvisa(t("Il pannello attivo non ha una shell: scegline una e riprova."));
     }
     pannelli.mettiAFuoco();
   }
@@ -237,9 +241,9 @@ export class Sessioni {
       const nome = await scegliPassword();
       if (nome === null) return;
       if (inserisci) await inserisci(nome);
-      else avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+      else avvisa(t("Il pannello attivo non ha una shell: scegline una e riprova."));
     } catch (errore) {
-      avvisa(`Password non inserita: ${errore}.`);
+      avvisa(t("Password non inserita: {errore}.", { errore: String(errore) }));
     } finally {
       pannelli.mettiAFuoco();
     }
@@ -250,7 +254,7 @@ export class Sessioni {
     const aperta = this.aperte.find((sessione) => sessione === this.guida);
     if (aperta) this.mostra(aperta);
     else {
-      this.nuova({ guida: true }, "Guida");
+      this.nuova({ guida: true }, t("Guida"));
       this.guida = this.aperte.at(-1);
     }
   }
@@ -295,7 +299,7 @@ export class Sessioni {
     for (const elemento of [sessione.voce, sessione.scheda]) {
       elemento.querySelector(".ambiente")!.textContent = ambiente;
       const sincronizzata = elemento.classList.contains("sincronizzata");
-      elemento.title = [sessione.nome, completo, sincronizzata && "Pannelli sincronizzati"]
+      elemento.title = [sessione.nome, completo, sincronizzata && t("Pannelli sincronizzati")]
         .filter(Boolean)
         .join(" · ");
     }

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { avvisa } from "./menu";
 import { applicaPin } from "./pin";
+import { t } from "./lingua";
 
 const CHIAVE = "airix.tendina";
 let attiva = false;
@@ -21,9 +22,9 @@ export async function impostaTendina(accesa: boolean): Promise<void> {
     // Nella tendina i pulsanti della finestra non servono: si nasconde con Win+\.
     document.documentElement.classList.toggle("tendina", accesa);
     localStorage.setItem(CHIAVE, String(accesa));
-    if (accesa) avvisa("Finestra a tendina: Win+\\ la mostra e la nasconde.");
+    if (accesa) avvisa(t("Finestra a tendina: Win+\\ la mostra e la nasconde."));
   } catch (errore) {
-    avvisa(`Finestra a tendina non disponibile: ${errore}.`);
+    avvisa(t("Finestra a tendina non disponibile: {errore}.", { errore: String(errore) }));
   }
 }
 

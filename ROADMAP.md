@@ -69,6 +69,13 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [x] Esporta e importa i segnalibri
 - [x] Nuovo logo
 
+## Dopo la 1.7 (1.8)
+- [x] Interfaccia in inglese, francese e spagnolo
+- [x] Ordine di segnalibri e gruppi dal clic destro
+- [ ] Link per le donazioni
+- [ ] Pagina su X con gli aggiornamenti
+- [x] README in inglese
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

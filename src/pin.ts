@@ -1,5 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { avvisa } from "./menu";
+import { t } from "./lingua";
 
 const CHIAVE = "airix.pin";
 let attivo = localStorage.getItem(CHIAVE) === "true";
@@ -27,7 +28,7 @@ export async function alternaPin(): Promise<void> {
     localStorage.setItem(CHIAVE, String(attivo));
   } catch (errore) {
     attivo = !attivo;
-    avvisa(`Impossibile fissare la finestra: ${errore}.`);
+    avvisa(t("Impossibile fissare la finestra: {errore}.", { errore: String(errore) }));
   }
   for (const osservatore of osservatori) osservatore();
 }

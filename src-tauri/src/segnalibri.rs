@@ -6,6 +6,8 @@ use std::fs;
 use rfd::FileDialog;
 use tauri::WebviewWindow;
 
+use crate::lingua::testo as tradotto;
+
 /// Chiede dove salvare `testo` e lo scrive; il percorso, o nulla se si annulla.
 // In un altro thread: la finestra di Windows non deve fermare i terminali.
 #[tauri::command(async)]
@@ -15,9 +17,27 @@ pub fn esporta_segnalibri(
 ) -> Result<Option<String>, String> {
     let Some(percorso) = FileDialog::new()
         .set_parent(&finestra)
-        .set_title("Esporta segnalibri")
-        .set_file_name("segnalibri-airix.json")
-        .add_filter("Segnalibri di Airix", &["json"])
+        .set_title(tradotto([
+            "Esporta segnalibri",
+            "Export bookmarks",
+            "Exporter les favoris",
+            "Exportar marcadores",
+        ]))
+        .set_file_name(tradotto([
+            "segnalibri-airix.json",
+            "airix-bookmarks.json",
+            "favoris-airix.json",
+            "marcadores-airix.json",
+        ]))
+        .add_filter(
+            tradotto([
+                "Segnalibri di Airix",
+                "Airix bookmarks",
+                "Favoris Airix",
+                "Marcadores de Airix",
+            ]),
+            &["json"],
+        )
         .save_file()
     else {
         return Ok(None);

@@ -1,4 +1,6 @@
 import type { ITheme } from "@xterm/xterm";
+import { t, type Testo } from "./lingua";
+import { TESTI } from "./testi";
 
 /** I colori dell'interfaccia attorno ai terminali; il testo è il loro. */
 interface Interfaccia {
@@ -516,6 +518,9 @@ let corrente = trova(localStorage.getItem(CHIAVE)) ?? TEMI[0];
 /** Il tema da cui prendere i colori del terminale; senza, quelli del tema. */
 let schema = trova(localStorage.getItem(CHIAVE_SCHEMA));
 const osservatori = new Set<() => void>();
+
+/** Il nome da mostrare: quelli con una parola italiana si traducono. */
+export const nomeTema = (nome: string): string => (nome in TESTI ? t(nome as Testo) : nome);
 
 /** Il tema dell'interfaccia. */
 export const temaCorrente = (): Tema => corrente;

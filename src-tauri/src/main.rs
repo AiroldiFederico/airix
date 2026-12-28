@@ -5,6 +5,7 @@ mod aggiornamenti;
 mod appunti;
 mod caratteri;
 mod icona;
+mod lingua;
 mod notifiche;
 mod password;
 mod profili;
@@ -36,6 +37,7 @@ fn main() {
         .manage(tendina::Tendina::default())
         .manage(icona::InAttesa::default())
         .setup(|app| {
+            lingua::carica(app.handle());
             icona::crea(app.handle())?;
             if !std::env::args().any(|argomento| argomento == icona::NASCOSTO) {
                 icona::crea_finestra(app.handle())?;
@@ -57,6 +59,7 @@ fn main() {
             caratteri::caratteri_installati,
             icona::aggiorna_icona,
             icona::segnalibri_in_attesa,
+            lingua::imposta_lingua,
             notifiche::notifica,
             password::elenca_password,
             password::salva_password,

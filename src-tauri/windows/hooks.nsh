@@ -1,3 +1,7 @@
+; La scelta della lingua, prima di tutto il resto: chi la legge non ne ha ancora una.
+!define MUI_LANGDLL_WINDOWTITLE "Airix"
+!define MUI_LANGDLL_INFO "Language / Lingua / Langue / Idioma"
+
 ; Dopo un aggiornamento la barra delle applicazioni può mostrare ancora il logo
 ; vecchio, preso dalla cache di Windows: qui si chiede di rileggere le icone.
 !macro NSIS_HOOK_POSTINSTALL

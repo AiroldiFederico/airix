@@ -1,6 +1,8 @@
 import { SearchAddon, type ISearchOptions } from "@xterm/addon-search";
 import type { Terminal } from "@xterm/xterm";
+import type { Testo } from "./lingua";
 import { schemaCorrente } from "./temi";
+import { etichetta, t } from "./lingua";
 
 /** Evidenziazione dei risultati: scura sui temi scuri, chiara su quelli chiari. */
 const opzioni = (): ISearchOptions => ({
@@ -39,15 +41,14 @@ export class Ricerca {
     this.barra.className = "ricerca";
     this.barra.hidden = true;
     this.campo.type = "text";
-    this.campo.placeholder = "Cerca";
     this.campo.spellcheck = false;
-    this.campo.setAttribute("aria-label", "Cerca nello storico");
+    etichetta(this.campo, { placeholder: "Cerca", "aria-label": "Cerca nello storico" });
     this.conteggio.className = "conteggio";
 
-    const pulsante = (testo: string, titolo: string, azione: () => void) => {
+    const pulsante = (testo: string, titolo: Testo, azione: () => void) => {
       const elemento = document.createElement("button");
       elemento.textContent = testo;
-      elemento.title = titolo;
+      etichetta(elemento, { title: titolo });
       // Il fuoco resta al campo.
       elemento.onmousedown = (evento) => evento.preventDefault();
       elemento.onclick = azione;
@@ -68,10 +69,10 @@ export class Ricerca {
       this.conteggio.textContent = !this.campo.value
         ? ""
         : resultCount === 0
-          ? "nessuno"
+          ? t("nessuno")
           : resultIndex < 0
             ? `${resultCount}+`
-            : `${resultIndex + 1} di ${resultCount}`;
+            : t("{indice} di {totale}", { indice: resultIndex + 1, totale: resultCount });
     });
     // Dal basso verso l'alto: di solito si cerca qualcosa di appena passato.
     this.campo.oninput = () => this.vai(-1);

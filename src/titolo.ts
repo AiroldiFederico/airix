@@ -1,6 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Direzione } from "./pannelli";
 import { alternaPin, osservaPin, pinAttivo } from "./pin";
+import { etichetta, osservaLingua, t, type Testo } from "./lingua";
 
 /** Icone di Segoe Fluent Icons, il carattere delle icone di Windows 11. */
 const ICONE = {
@@ -55,19 +56,18 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
   elemento.className = "titolo";
   elemento.dataset.tauriDragRegion = "";
 
-  const pulsante = (icona: string, nome: string, azione: () => unknown) => {
+  const pulsante = (icona: string, nome: Testo, azione: () => unknown) => {
     const pulsante = document.createElement("button");
     pulsante.className = "icona";
     pulsante.textContent = icona;
-    pulsante.title = nome;
-    pulsante.setAttribute("aria-label", nome);
+    etichetta(pulsante, { title: nome, "aria-label": nome });
     // Il fuoco resta al terminale.
     pulsante.onmousedown = (evento) => evento.preventDefault();
     pulsante.onclick = () => void Promise.resolve(azione()).catch(console.error);
     return pulsante;
   };
 
-  const disegnato = (disegno: string, nome: string, azione: () => unknown) => {
+  const disegnato = (disegno: string, nome: Testo, azione: () => unknown) => {
     const elemento = pulsante("", nome, azione);
     elemento.classList.add("disegnata");
     elemento.innerHTML = disegno;
@@ -86,7 +86,7 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
   riquadroNome.className = "nome-sessione";
   riquadroNome.dataset.tauriDragRegion = "";
   const nome = document.createElement("span");
-  nome.title = "Doppio clic per rinominare la sessione";
+  etichetta(nome, { title: "Doppio clic per rinominare la sessione" });
   const ambiente = document.createElement("small");
   ambiente.className = "ambiente";
   ambiente.dataset.tauriDragRegion = "";
@@ -103,14 +103,16 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
   controlli.className = "controlli";
   const chiudi = pulsante(ICONE.chiudi, "Chiudi", () => finestra.close());
   chiudi.classList.add("chiudi");
-  const fissa = pulsante(ICONE.fissa, "", alternaPin);
+  const fissa = pulsante(ICONE.fissa, "Sempre in primo piano", alternaPin);
   const aggiornaPin = () => {
     fissa.textContent = pinAttivo() ? ICONE.fissata : ICONE.fissa;
-    fissa.title = `${pinAttivo() ? "Non tenere" : "Tieni"} sempre in primo piano (Ctrl+Alt+P)`;
-    fissa.setAttribute("aria-label", "Sempre in primo piano");
+    fissa.title = pinAttivo()
+      ? t("Non tenere sempre in primo piano (Ctrl+Alt+P)")
+      : t("Tieni sempre in primo piano (Ctrl+Alt+P)");
     fissa.setAttribute("aria-pressed", String(pinAttivo()));
   };
   osservaPin(aggiornaPin);
+  osservaLingua(aggiornaPin);
   aggiornaPin();
   controlli.append(
     fissa,
@@ -135,9 +137,10 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
   const aggiorna = async () => {
     const ingrandita = await finestra.isMaximized();
     ingrandisci.textContent = ingrandita ? ICONE.ripristina : ICONE.ingrandisci;
-    ingrandisci.title = ingrandita ? "Ripristina" : "Ingrandisci";
+    ingrandisci.title = ingrandita ? t("Ripristina") : t("Ingrandisci");
   };
   void finestra.onResized(() => void aggiorna().catch(console.error));
+  osservaLingua(() => void aggiorna().catch(console.error));
   void aggiorna().catch(console.error);
 
   return { elemento, schede, nome, ambiente };

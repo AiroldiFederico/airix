@@ -5,6 +5,14 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Airix in inglese, francese e spagnolo, oltre all'italiano: la lingua si sceglie
+  all'installazione e si cambia quando si vuole in Preferenze → Lingua, senza riavviare e
+  senza chiudere le shell. Chi aggiorna resta in italiano.
+- Clic destro su un segnalibro o su un gruppo → Sposta su e Sposta giù, per metterli in
+  ordine.
+- Il README è anche in inglese.
+
 ## [1.7.0] - 2026-12-28
 
 ### Aggiunto

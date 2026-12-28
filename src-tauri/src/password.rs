@@ -12,6 +12,7 @@ use windows_sys::Win32::Security::Credentials::{
     CRED_MAX_CREDENTIAL_BLOB_SIZE, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC,
 };
 
+use crate::lingua::testo as tradotto;
 use crate::terminale::Terminali;
 
 /// Come cominciano i nomi delle credenziali: "Airix/", o "Airix sviluppo/" per
@@ -77,11 +78,23 @@ fn elenca(prefisso: &str) -> Result<Vec<String>, String> {
 
 fn salva(prefisso: &str, nome: &str, password: &str) -> Result<(), String> {
     if nome.is_empty() || password.is_empty() {
-        return Err("servono un nome e una password".into());
+        return Err(tradotto([
+            "servono un nome e una password",
+            "a name and a password are required",
+            "il faut un nom et un mot de passe",
+            "se necesitan un nombre y una contraseña",
+        ])
+        .into());
     }
     // Un a capo la eseguirebbe come comando; gli altri sono tasti, come Ctrl+C.
     if nome.chars().chain(password.chars()).any(char::is_control) {
-        return Err("non può contenere a capo o altri caratteri di controllo".into());
+        return Err(tradotto([
+            "non può contenere a capo o altri caratteri di controllo",
+            "it cannot contain line breaks or other control characters",
+            "il ne peut pas contenir de sauts de ligne ni d'autres caractères de contrôle",
+            "no puede contener saltos de línea ni otros caracteres de control",
+        ])
+        .into());
     }
     // In UTF-16, come fanno Windows e gli altri programmi.
     let mut byte: Vec<u8> = password
@@ -89,7 +102,13 @@ fn salva(prefisso: &str, nome: &str, password: &str) -> Result<(), String> {
         .flat_map(|unita| unita.to_le_bytes())
         .collect();
     if byte.len() > CRED_MAX_CREDENTIAL_BLOB_SIZE as usize {
-        return Err("la password è troppo lunga per il Gestore credenziali".into());
+        return Err(tradotto([
+            "la password è troppo lunga per il Gestore credenziali",
+            "the password is too long for Credential Manager",
+            "le mot de passe est trop long pour le Gestionnaire d'identification",
+            "la contraseña es demasiado larga para el Administrador de credenciales",
+        ])
+        .into());
     }
     let mut destinazione = utf16(&format!("{prefisso}{nome}"));
     let mut utente = utf16(nome);
@@ -137,7 +156,15 @@ fn leggi(prefisso: &str, nome: &str) -> Result<String, String> {
     String::from_utf16(&unita)
         .ok()
         .filter(|password| !password.chars().any(char::is_control))
-        .ok_or_else(|| "la password salvata non è un testo valido".into())
+        .ok_or_else(|| {
+            tradotto([
+                "la password salvata non è un testo valido",
+                "the saved password is not valid text",
+                "le mot de passe enregistré n'est pas un texte valide",
+                "la contraseña guardada no es un texto válido",
+            ])
+            .into()
+        })
 }
 
 fn esito(riuscito: i32) -> Result<(), String> {
@@ -149,7 +176,13 @@ fn esito(riuscito: i32) -> Result<(), String> {
 
 fn errore(codice: u32) -> String {
     match codice {
-        ERROR_NOT_FOUND => "la password non c'è più nel Gestore credenziali".into(),
+        ERROR_NOT_FOUND => tradotto([
+            "la password non c'è più nel Gestore credenziali",
+            "the password is no longer in Credential Manager",
+            "le mot de passe n'est plus dans le Gestionnaire d'identification",
+            "la contraseña ya no está en el Administrador de credenciales",
+        ])
+        .into(),
         _ => std::io::Error::from_raw_os_error(codice as i32).to_string(),
     }
 }

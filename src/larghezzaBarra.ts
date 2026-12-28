@@ -1,3 +1,5 @@
+import { etichetta } from "./lingua";
+
 const CHIAVE = "airix.larghezzaBarra";
 const PREDEFINITA = 210;
 const MINIMA = 140;
@@ -12,7 +14,9 @@ const RESTO = 200;
 export function creaBordoBarra(barra: HTMLElement): HTMLElement {
   const bordo = document.createElement("div");
   bordo.className = "bordo bordo-barra";
-  bordo.title = "Trascina per allargare la barra; doppio clic per la larghezza predefinita";
+  etichetta(bordo, {
+    title: "Trascina per allargare la barra; doppio clic per la larghezza predefinita",
+  });
 
   let larghezza = Number(localStorage.getItem(CHIAVE)) || PREDEFINITA;
   const applica = (nuova: number) => {

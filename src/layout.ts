@@ -1,6 +1,7 @@
 import { finestrella } from "./finestrella";
 import type { Direzione } from "./pannelli";
 import type { Profilo } from "./profili";
+import { t } from "./lingua";
 
 /**
  * Come sono disposti i pannelli di una sessione: un pannello con la sua shell
@@ -40,18 +41,18 @@ function eliminaLayout(nome: string): void {
 
 /** Chiede il nome con cui salvare un layout; `null` se si annulla. */
 export function chiediNome(proposto: string): Promise<string | null> {
-  return finestrella("Salva il layout della sessione", (finestra, fine) => {
+  return finestrella(t("Salva il layout della sessione"), (finestra, fine) => {
     const campo = document.createElement("input");
     campo.type = "text";
     campo.value = proposto;
     campo.spellcheck = false;
-    campo.setAttribute("aria-label", "Nome del layout");
+    campo.setAttribute("aria-label", t("Nome del layout"));
     const nota = document.createElement("p");
     const aggiorna = () =>
       (nota.textContent =
         leggiLayout(campo.value.trim()) !== undefined
-          ? "Invio sostituisce il layout con questo nome · Esc annulla"
-          : "Invio salva · Esc annulla");
+          ? t("Invio sostituisce il layout con questo nome · Esc annulla")
+          : t("Invio salva · Esc annulla"));
     campo.oninput = aggiorna;
     campo.onkeydown = (evento) => {
       if (evento.key !== "Enter" || !campo.value.trim()) return;
@@ -67,7 +68,7 @@ export function chiediNome(proposto: string): Promise<string | null> {
 
 /** Mostra i layout salvati e restituisce il nome di quello scelto, o `null`. */
 export function scegliLayout(): Promise<string | null> {
-  return finestrella("Apri un layout", (finestra, fine) => {
+  return finestrella(t("Apri un layout"), (finestra, fine) => {
     const elenco = document.createElement("div");
     elenco.className = "elenco";
     const nota = document.createElement("p");
@@ -76,8 +77,8 @@ export function scegliLayout(): Promise<string | null> {
     const mostra = (attivo = 0) => {
       const nomi = nomiLayout();
       nota.textContent = nomi.length
-        ? "Invio apre · Canc elimina · Esc annulla"
-        : "Nessun layout salvato: Ctrl+Shift+S salva quello della sessione.";
+        ? t("Invio apre · Canc elimina · Esc annulla")
+        : t("Nessun layout salvato: Ctrl+Shift+S salva quello della sessione.");
       const pulsanti = nomi.map((nome) => {
         const pulsante = document.createElement("button");
         pulsante.textContent = nome;

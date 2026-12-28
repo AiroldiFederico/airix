@@ -8,6 +8,7 @@ import {
   type Segnalibro,
   type Tipo,
 } from "./segnalibri";
+import { t } from "./lingua";
 
 /** Il file esportato: `airix` dice cosa contiene, `versione` in che formato. */
 interface File {
@@ -28,9 +29,9 @@ export async function esporta(): Promise<void> {
   try {
     const testo = JSON.stringify(file, null, 2) + "\n";
     const percorso = await invoke<string | null>("esporta_segnalibri", { testo });
-    if (percorso) avvisa(`Segnalibri esportati in ${percorso}`);
+    if (percorso) avvisa(t("Segnalibri esportati in {percorso}", { percorso }));
   } catch (errore) {
-    avvisa(`Segnalibri non esportati: ${errore}.`);
+    avvisa(t("Segnalibri non esportati: {errore}.", { errore: String(errore) }));
   }
 }
 
@@ -43,12 +44,12 @@ export function importa(): void {
     const file = scelta.files?.[0];
     if (!file) return;
     const letti = interpreta(await file.text().catch(() => ""));
-    if (!letti) return avvisa(`${file.name} non è un file di segnalibri di Airix.`);
+    if (!letti) return avvisa(t("{file} non è un file di segnalibri di Airix.", { file: file.name }));
     const { aggiunti, presenti } = aggiungiTutti(letti.segnalibri, letti.gruppi);
     const esito = [
-      `Segnalibri importati: ${aggiunti}`,
-      presenti && `già presenti: ${presenti}`,
-      letti.scartati && `non validi: ${letti.scartati}`,
+      t("Segnalibri importati: {numero}", { numero: aggiunti }),
+      presenti && t("già presenti: {numero}", { numero: presenti }),
+      letti.scartati && t("non validi: {numero}", { numero: letti.scartati }),
     ];
     avvisa(`${esito.filter(Boolean).join(", ")}.`);
   };

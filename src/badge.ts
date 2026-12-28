@@ -1,4 +1,5 @@
 import { finestrella } from "./finestrella";
+import { t } from "./lingua";
 
 /**
  * La pillola in alto a destra di `pannello`: il badge scelto, in evidenza, per
@@ -32,16 +33,16 @@ export function mostraBadge(pannello: HTMLElement, badge?: string, ambiente?: st
 
 /** Chiede il testo del badge; `null` se si annulla, vuoto per toglierlo. */
 export function chiediBadge(attuale: string): Promise<string | null> {
-  return finestrella("Badge del pannello", (finestra, fine) => {
+  return finestrella(t("Badge del pannello"), (finestra, fine) => {
     const campo = document.createElement("input");
     campo.type = "text";
     campo.value = attuale;
     campo.maxLength = 40;
     campo.spellcheck = false;
-    campo.placeholder = "PRODUZIONE";
-    campo.setAttribute("aria-label", "Testo del badge");
+    campo.placeholder = t("PRODUZIONE");
+    campo.setAttribute("aria-label", t("Testo del badge"));
     const nota = document.createElement("p");
-    nota.textContent = "Invio conferma · vuoto toglie il badge · Esc annulla";
+    nota.textContent = t("Invio conferma · vuoto toglie il badge · Esc annulla");
     campo.onkeydown = (evento) => {
       if (evento.key !== "Enter") return;
       evento.preventDefault();

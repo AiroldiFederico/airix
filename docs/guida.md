@@ -144,8 +144,8 @@ con le schede a sinistra stanno sotto le sessioni.
 | Trascinare un segnalibro | lo sposta in un altro gruppo, o prima di un altro segnalibro; in cima lo toglie dai gruppi |
 | Trascinare un gruppo | lo mette dentro un altro gruppo, con tutto il suo contenuto; in cima lo riporta al primo livello |
 | Clic sul nome di un gruppo | lo chiude o lo apre |
-| Clic destro su un segnalibro | Usa, Scrivi senza eseguire, Rinomina, Modifica, Sposta in, Elimina |
-| Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Nuovo sottogruppo, Rinomina gruppo, Sposta in, Elimina gruppo |
+| Clic destro su un segnalibro | Usa, Scrivi senza eseguire, Rinomina, Modifica, Sposta in, Sposta su, Sposta giù, Elimina |
+| Clic destro su un gruppo | Nuovo segnalibro nel gruppo, Nuovo sottogruppo, Rinomina gruppo, Sposta in, Sposta su, Sposta giù, Elimina gruppo |
 | `+` accanto a Segnalibri | nuovo segnalibro o nuovo gruppo, Importa, Esporta |
 
 I gruppi possono stare uno dentro l'altro, come cartelle: per esempio Lavoro →
@@ -153,6 +153,10 @@ Clienti → Rossi. Il numero accanto a un gruppo conta anche i segnalibri dei
 suoi sottogruppi. Nel modulo di un segnalibro, il gruppo si scrive come
 percorso, `Lavoro/Clienti`, e i gruppi che mancano si creano da soli; per
 questo il nome di un gruppo non può contenere `/`.
+
+**Sposta su** e **Sposta giù** cambiano l'ordine: un segnalibro si scambia con quello
+vicino nello stesso gruppo, un gruppo con quello vicino allo stesso livello, con tutto il
+suo contenuto. Lo stesso ordine vale nel menu dell'icona accanto all'orologio.
 
 Se un comando va completato ogni volta, scrivi `{?}` nel punto in cui manca
 qualcosa: per esempio `scp utente@server:/home/web/{?} C:\Scaricati`. Usandolo,
@@ -298,6 +302,7 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 
 | Voce | Scelte |
 |---|---|
+| Lingua | italiano, inglese, francese o spagnolo; cambia subito, senza chiudere le shell |
 | Carattere | si sceglie dall'elenco dei caratteri a spaziatura fissa installati in Windows, come Cascadia Mono, Consolas, JetBrains Mono, Fira Code o i Nerd Font; ogni voce è scritta nel suo carattere e, con l'elenco aperto, scrivendo le iniziali si salta alla voce |
 | Dimensione del testo | da 8 a 32 (predefinita 14) |
 | Interlinea | da 1 a 2 |
@@ -313,6 +318,9 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 |---|---|
 | `Ctrl+rotella` o `Ctrl+tastierino +` `-` | ingrandisce o rimpicciolisce il testo |
 | `Ctrl+0` | riporta il testo alla dimensione 14 |
+
+La prima lingua è quella scelta all'installazione o, senza una scelta, quella di Windows;
+se Airix non la parla, l'inglese.
 
 Il pulsante in fondo alla finestra ripristina carattere, cursore e storico, senza
 toccare tema e schede.

@@ -16,6 +16,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetMessageW, PostThreadMessageW, MSG, WM_HOTKEY, WM_QUIT,
 };
 
+use crate::lingua::testo;
+
 /// Il tasto a sinistra di `1`: `\` sulla tastiera italiana, `` ` `` su quella
 /// americana. Si indica con il codice fisico, che non dipende dalla lingua.
 const CODICE_TASTO: u32 = 0x29;
@@ -88,11 +90,15 @@ fn ascolta_scorciatoia(finestra: WebviewWindow) -> Result<u32, String> {
         }
         UnregisterHotKey(null_mut(), 1);
     });
-    registrata
-        .recv()
-        .ok()
-        .flatten()
-        .ok_or_else(|| "la scorciatoia Win+\\ è già usata da un altro programma".into())
+    registrata.recv().ok().flatten().ok_or_else(|| {
+        testo([
+            "la scorciatoia Win+\\ è già usata da un altro programma",
+            "the Win+\\ shortcut is already used by another program",
+            "le raccourci Win+\\ est déjà utilisé par un autre programme",
+            "el atajo Win+\\ ya lo usa otro programa",
+        ])
+        .into()
+    })
 }
 
 /// Nasconde la tendina se è in primo piano, altrimenti la fa scendere.

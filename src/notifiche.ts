@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { durata as scriviDurata } from "./comandi";
+import { t } from "./lingua";
 
 /** Un comando più breve non merita una notifica. */
 export const DURATA_MINIMA = 10_000;
@@ -23,7 +24,7 @@ export function notificaFine(codice: number, riga: string, durata: number): void
   if (!attive || durata < DURATA_MINIMA || document.hasFocus()) return;
   invoke("notifica", {
     titolo:
-      codice === 0 ? "Comando finito" : `Comando non riuscito (codice ${codice})`,
-    testo: `${riga.trim() || "Comando"}\nDurata: ${scriviDurata(durata)}`,
+      codice === 0 ? t("Comando finito") : t("Comando non riuscito (codice {codice})", { codice }),
+    testo: `${riga.trim() || t("Comando")}\n${t("Durata: {durata}", { durata: scriviDurata(durata) })}`,
   }).catch(console.error);
 }

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { ITerminalOptions } from "@xterm/xterm";
 import { cercaOra, controlloAttivo, impostaControllo } from "./aggiornamenti";
 import { finestrella } from "./finestrella";
+import { avvisa } from "./menu";
 import { alternaNotifiche, notificheAttive } from "./notifiche";
 import { alternaPin, osservaPin, pinAttivo } from "./pin";
 import { elencaProfili, nomeProfilo, type Profilo } from "./profili";
@@ -9,12 +10,14 @@ import { MODI, osservaSchede, scegliSchede, schedeCorrenti, type Schede } from "
 import { impostaTendina, tendinaAttiva } from "./tendina";
 import {
   TEMI,
+  nomeTema,
   osservaTema,
   scegliSchema,
   scegliTema,
   schemaScelto,
   temaCorrente,
 } from "./temi";
+import { LINGUE, linguaCorrente, scegliLingua, t, type Testo } from "./lingua";
 
 type Cursore = "block" | "bar" | "underline";
 
@@ -69,7 +72,7 @@ export async function caratteriInstallati(): Promise<string[]> {
     return esiste && larghezza(famiglia, "iiiiiiiiii") === larghezza(famiglia, "WWWWWWWWWW");
   });
 }
-const CURSORI: { cursore: Cursore; nome: string }[] = [
+const CURSORI: { cursore: Cursore; nome: Testo }[] = [
   { cursore: "block", nome: "Blocco" },
   { cursore: "bar", nome: "Barra" },
   { cursore: "underline", nome: "Sottolineato" },
@@ -132,9 +135,14 @@ export function opzioniTerminale(): ITerminalOptions {
 }
 /** La finestra delle preferenze: ogni modifica si applica subito. */
 export async function mostraPreferenze(): Promise<void> {
+  // Cambiata la lingua si riapre, tradotta; chi l'ha aperta aspetta l'ultima.
+  while ((await apriPreferenze()) === "lingua");
+}
+
+async function apriPreferenze(): Promise<"lingua" | null> {
   // Solo i caratteri installati: niente nomi scritti a mano che non esistono.
   const [installati, profili] = await Promise.all([caratteriInstallati(), elencaProfili()]);
-  await finestrella<never>("Preferenze", (finestra) => {
+  return finestrella<"lingua">(t("Preferenze"), (finestra, fine) => {
     finestra.classList.add("preferenze");
     const griglia = document.createElement("div");
     griglia.className = "griglia";
@@ -157,6 +165,7 @@ export async function mostraPreferenze(): Promise<void> {
       for (const voce of voci) elenco.add(new Option(voce.nome, voce.valore));
       elenco.onchange = () => scegli(elenco.value as T);
       riga(nome, elenco, () => (elenco.value = attuale()));
+      return elenco;
     };
     const numero = (nome: string, chiave: keyof typeof LIMITI, passo: number) => {
       const campo = document.createElement("input");
@@ -168,57 +177,68 @@ export async function mostraPreferenze(): Promise<void> {
     };
 
     scelta(
-      "Carattere",
+      t("Lingua"),
+      LINGUE.map(({ lingua, nome }) => ({ valore: lingua, nome })),
+      linguaCorrente,
+      (lingua) =>
+        void scegliLingua(lingua)
+          .then(() => fine("lingua"))
+          .catch((errore) => {
+            rileggiTutto();
+            avvisa(t("Lingua non cambiata: {errore}.", { errore: String(errore) }));
+          }),
+    );
+    const caratteri = scelta(
+      t("Carattere"),
       // Uno scelto prima e non più installato resta nell'elenco, segnalato.
       [...new Set([correnti.carattere, ...installati])].sort((a, b) => a.localeCompare(b)).map((nome) => ({
         valore: nome,
-        nome: installati.includes(nome) ? nome : `${nome} (non installato)`,
+        nome: installati.includes(nome) ? nome : t("{nome} (non installato)", { nome }),
       })),
       () => correnti.carattere,
       (carattere) => cambia({ carattere }),
     );
     // Ogni voce scritta nel suo carattere, per vederlo prima di sceglierlo.
-    const tendina = griglia.querySelector("select")!;
-    for (const voce of tendina.options) voce.style.fontFamily = `"${voce.value}", monospace`;
-    numero("Dimensione del testo", "dimensione", 1);
-    numero("Interlinea", "interlinea", 0.1);
+    for (const voce of caratteri.options) voce.style.fontFamily = `"${voce.value}", monospace`;
+    numero(t("Dimensione del testo"), "dimensione", 1);
+    numero(t("Interlinea"), "interlinea", 0.1);
     scelta(
-      "Cursore",
-      CURSORI.map(({ cursore, nome }) => ({ valore: cursore, nome })),
+      t("Cursore"),
+      CURSORI.map(({ cursore, nome }) => ({ valore: cursore, nome: t(nome) })),
       () => correnti.cursore,
       (cursore) => cambia({ cursore }),
     );
     const lampeggia = document.createElement("input");
     lampeggia.type = "checkbox";
     lampeggia.onchange = () => cambia({ lampeggia: lampeggia.checked });
-    riga("Cursore lampeggiante", lampeggia, () => (lampeggia.checked = correnti.lampeggia));
-    numero("Righe di storico", "storico", 1000);
+    riga(t("Cursore lampeggiante"), lampeggia, () => (lampeggia.checked = correnti.lampeggia));
+    numero(t("Righe di storico"), "storico", 1000);
     const automatico = document.createElement("input");
     automatico.type = "checkbox";
     automatico.onchange = () => cambia({ badgeAutomatico: automatico.checked });
     riga(
-      "Mostra la shell o la macchina nel pannello",
+      t("Mostra la shell o la macchina nel pannello"),
       automatico,
       () => (automatico.checked = correnti.badgeAutomatico),
     );
     scelta(
-      "Tema",
-      TEMI.map(({ nome }) => ({ valore: nome, nome })),
+      t("Tema"),
+      TEMI.map(({ nome }) => ({ valore: nome, nome: nomeTema(nome) })),
       () => temaCorrente().nome,
       (nome) => scegliTema(TEMI.find((tema) => tema.nome === nome)!),
     );
     scelta(
-      "Schema colori del terminale",
+      t("Schema colori del terminale"),
       [
-        { valore: "", nome: "Come il tema" },
-        ...TEMI.map(({ nome }) => ({ valore: nome, nome })),
+        { valore: "", nome: t("Come il tema") },
+        ...TEMI.map(({ nome }) => ({ valore: nome, nome: nomeTema(nome) })),
       ],
       () => schemaScelto() ?? "",
       (nome) => scegliSchema(nome || null),
     );
     scelta(
-      "Schede",
-      MODI.map(({ modo, nome }) => ({ valore: modo, nome })),
+      t("Schede"),
+      MODI.map(({ modo, nome }) => ({ valore: modo, nome: t(nome) })),
       schedeCorrenti,
       (modo: Schede) => scegliSchede(modo),
     );
@@ -227,10 +247,10 @@ export async function mostraPreferenze(): Promise<void> {
     const nomiShell = profili.map(nomeProfilo);
     const shellScelta = nomeProfilo(correnti.shellIcona);
     scelta(
-      "Shell dei segnalibri aperti dall'icona",
+      t("Shell dei segnalibri aperti dall'icona"),
       [...new Set([...nomiShell, shellScelta])].map((nome) => ({
         valore: nome,
-        nome: nomiShell.includes(nome) ? nome : `${nome} (non installata)`,
+        nome: nomiShell.includes(nome) ? nome : t("{nome} (non installata)", { nome }),
       })),
       () => nomeProfilo(correnti.shellIcona),
       (nome) => {
@@ -256,15 +276,15 @@ export async function mostraPreferenze(): Promise<void> {
     };
     // La tendina è già sempre in primo piano.
     interruttore(
-      "Sempre in primo piano (Ctrl+Alt+P)",
+      t("Sempre in primo piano (Ctrl+Alt+P)"),
       () => pinAttivo() || tendinaAttiva(),
       alternaPin,
       () => !tendinaAttiva(),
     );
-    interruttore("Finestra a tendina (Win+\\)", tendinaAttiva, () =>
+    interruttore(t("Finestra a tendina (Win+\\)"), tendinaAttiva, () =>
       impostaTendina(!tendinaAttiva()),
     );
-    interruttore("Notifiche a fine comando", notificheAttive, alternaNotifiche);
+    interruttore(t("Notifiche a fine comando"), notificheAttive, alternaNotifiche);
 
     // Le stesse scelte cambiano anche da fuori: Ctrl+rotella, Ctrl+Alt+P.
     function rileggiTutto() {
@@ -284,21 +304,21 @@ export async function mostraPreferenze(): Promise<void> {
 
     const ripristina = document.createElement("button");
     ripristina.className = "nuovo";
-    ripristina.textContent = "Ripristina carattere, cursore e storico";
+    ripristina.textContent = t("Ripristina carattere, cursore e storico");
     ripristina.onclick = () => {
       const { badgeAutomatico, shellIcona } = correnti;
       cambia({ ...PREDEFINITE, badgeAutomatico, shellIcona });
     };
     const nota = document.createElement("p");
     nota.textContent =
-      "Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione";
+      t("Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione");
     const controlla = document.createElement("input");
     controlla.type = "checkbox";
     controlla.onchange = () => impostaControllo(controlla.checked);
-    riga("Cerca aggiornamenti all'avvio", controlla, () => (controlla.checked = controlloAttivo()));
+    riga(t("Cerca aggiornamenti all'avvio"), controlla, () => (controlla.checked = controlloAttivo()));
     const cerca = document.createElement("button");
     cerca.className = "nuovo";
-    cerca.textContent = "Cerca aggiornamenti ora";
+    cerca.textContent = t("Cerca aggiornamenti ora");
     cerca.onclick = () => {
       finestra.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
       void cercaOra();

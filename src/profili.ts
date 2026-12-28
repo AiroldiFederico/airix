@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { t } from "./lingua";
 
 /** Una shell che si può aprire. Corrisponde a `Profilo` in profili.rs. */
 export type Profilo =
@@ -125,7 +126,7 @@ export function scegliProfilo(
         // Una didascalia: sono container dentro la distribuzione, non altre shell.
         const didascalia = document.createElement("div");
         didascalia.className = "didascalia";
-        didascalia.textContent = `Container Docker in ${distribuzione}`;
+        didascalia.textContent = t("Container Docker in {distribuzione}", { distribuzione });
         pulsanti[indice].after(didascalia, ...rami(distribuzione, contenitori, scelta));
       }
     });
@@ -151,13 +152,16 @@ function rami(
     const freccia = document.createElement("span");
     freccia.className = "freccia";
     const nome = document.createElement("span");
-    nome.textContent = progetto || (soloSciolti ? "Container" : "Altri container");
+    nome.textContent = progetto || (soloSciolti ? t("Container") : t("Altri container"));
     const conta = document.createElement("small");
     conta.textContent = String(membri.length);
     gruppo.append(freccia, nome, conta);
     gruppo.title = progetto
-      ? `Container del progetto docker compose "${progetto}" in ${distribuzione}`
-      : `Container in ${distribuzione}`;
+      ? t('Container del progetto docker compose "{progetto}" in {distribuzione}', {
+          progetto,
+          distribuzione,
+        })
+      : t("Container in {distribuzione}", { distribuzione });
 
     const ramo = document.createElement("div");
     ramo.className = "ramo";

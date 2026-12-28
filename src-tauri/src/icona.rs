@@ -13,6 +13,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder, Wry};
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
+use crate::lingua::{self, testo};
+
 /// Avviato con Windows, Airix mostra solo l'icona.
 pub const NASCOSTO: &str = "--nascosto";
 
@@ -94,7 +96,11 @@ pub fn mostra_finestra(app: &AppHandle) {
 
 pub fn crea_finestra(app: &AppHandle) -> tauri::Result<()> {
     let configurazione = &app.config().app.windows[0];
-    WebviewWindowBuilder::from_config(app, configurazione)?.build()?;
+    // La pagina deve sapere la lingua prima di disegnare qualcosa.
+    let lingua = format!("window.AIRIX_LINGUA = {:?};", lingua::corrente());
+    WebviewWindowBuilder::from_config(app, configurazione)?
+        .initialization_script(lingua)
+        .build()?;
     Ok(())
 }
 
@@ -113,12 +119,19 @@ pub fn aggiorna_icona(app: AppHandle, voci: Vec<Voce>) -> Result<(), String> {
     }
     let testo = serde_json::to_string(&voci).map_err(|errore| errore.to_string())?;
     fs::write(percorso, testo).map_err(|errore| errore.to_string())?;
-    if let Some(icona) = app.tray_by_id(ID) {
-        menu(&app, &voci)
-            .and_then(|menu| icona.set_menu(Some(menu)))
-            .map_err(|errore| errore.to_string())?;
+    mostra_voci(&app, &voci).map_err(|errore| errore.to_string())
+}
+
+/// Riscrive il menu, per esempio in un'altra lingua, con gli stessi segnalibri.
+pub fn ridisegna(app: &AppHandle) -> tauri::Result<()> {
+    mostra_voci(app, &leggi(app))
+}
+
+fn mostra_voci(app: &AppHandle, voci: &[Voce]) -> tauri::Result<()> {
+    match app.tray_by_id(ID) {
+        Some(icona) => icona.set_menu(Some(menu(app, voci)?)),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 fn file_segnalibri(app: &AppHandle) -> Result<PathBuf, String> {
@@ -144,23 +157,43 @@ fn menu(app: &AppHandle, voci: &[Voce]) -> tauri::Result<Menu<Wry>> {
     if voci.is_empty() {
         menu.append(&MenuItem::new(
             app,
-            "Nessun segnalibro",
+            testo([
+                "Nessun segnalibro",
+                "No bookmarks",
+                "Aucun favori",
+                "No hay marcadores",
+            ]),
             false,
             None::<&str>,
         )?)?;
     }
     menu.append(&PredefinedMenuItem::separator(app)?)?;
-    let apri = format!("Apri {}", nome_app(app));
+    let apri = format!(
+        "{} {}",
+        testo(["Apri", "Open", "Ouvrir", "Abrir"]),
+        nome_app(app)
+    );
     menu.append(&MenuItem::with_id(app, "apri", apri, true, None::<&str>)?)?;
     menu.append(&CheckMenuItem::with_id(
         app,
         "avvio",
-        "Avvia con Windows",
+        testo([
+            "Avvia con Windows",
+            "Start with Windows",
+            "Démarrer avec Windows",
+            "Iniciar con Windows",
+        ]),
         true,
         avvio_attivo(app),
         None::<&str>,
     )?)?;
-    menu.append(&MenuItem::with_id(app, "esci", "Esci", true, None::<&str>)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
+        "esci",
+        testo(["Esci", "Quit", "Quitter", "Salir"]),
+        true,
+        None::<&str>,
+    )?)?;
     Ok(menu)
 }
 

@@ -14,6 +14,7 @@ import { tastiPer } from "./segnalibri";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { osservaTema, schemaCorrente, type Schema } from "./temi";
+import { t } from "./lingua";
 
 /** I colori del tema per xterm.js; il righello a destra non ha il bordo. */
 const coloriXterm = ({ terminale }: Schema) => ({
@@ -101,14 +102,14 @@ export async function usaTerminale(
   let terminata = false;
   const termina = (messaggio: string) => {
     terminata = true;
-    terminale.write(`\r\n[${messaggio}: premi Invio per chiudere]\r\n`);
+    terminale.write(`\r\n[${messaggio}: ${t("premi Invio per chiudere")}]\r\n`);
   };
 
   const output = new Channel<ArrayBuffer | number>();
   output.onmessage = (dati) => {
     if (dati instanceof ArrayBuffer) terminale.write(new Uint8Array(dati));
     else if (dati === 0) chiudi();
-    else termina(`processo terminato con codice ${dati}`);
+    else termina(t("processo terminato con codice {codice}", { codice: dati }));
   };
 
   // La cartella corrente, che PowerShell comunica con OSC 9;9 e bash con OSC 7.
@@ -137,7 +138,7 @@ export async function usaTerminale(
     righe: terminale.rows,
     output,
   });
-  id.catch((errore) => termina(`impossibile avviare la shell, ${errore}`));
+  id.catch((errore) => termina(t("impossibile avviare la shell, {errore}", { errore: String(errore) })));
 
   // Un comando alla volta, dopo l'apertura: i tasti arrivano sempre in ordine.
   let coda: Promise<unknown> = id;
@@ -166,7 +167,7 @@ export async function usaTerminale(
     if (terminata) return;
     // Al prompt la password comparirebbe in chiaro, e poi nella cronologia.
     if (comandi.alPrompt)
-      throw "la shell aspetta un comando, non una password: si leggerebbe in chiaro";
+      throw t("la shell aspetta un comando, non una password: si leggerebbe in chiaro");
     const inserita = coda.then(async () =>
       invoke("inserisci_password", { id: await id, nome }),
     );
@@ -204,7 +205,7 @@ export async function usaTerminale(
   const incolla = async () => {
     // Al posto di un'immagine o di un file arriva il suo percorso.
     const testo = await invoke<string>("incolla", { profilo }).catch((errore) => {
-      avvisa(`Non incollato: ${errore}.`);
+      avvisa(t("Non incollato: {errore}.", { errore: String(errore) }));
       return "";
     });
     if (!testo || terminata) return;
@@ -253,86 +254,86 @@ export async function usaTerminale(
     const riga = puntine.rigaA(evento.clientY);
     mostraMenu(evento.clientX, evento.clientY, [
       {
-        nome: "Dividi a destra",
+        nome: t("Dividi a destra"),
         scorciatoia: "Ctrl+Alt+R",
         attiva: true,
         azione: () => aiPannelli("riga"),
       },
       {
-        nome: "Dividi in basso",
+        nome: t("Dividi in basso"),
         scorciatoia: "Ctrl+Alt+D",
         attiva: true,
         azione: () => aiPannelli("colonna"),
       },
       {
-        nome: "Chiudi pannello",
+        nome: t("Chiudi pannello"),
         scorciatoia: "Ctrl+Shift+W",
         attiva: true,
         azione: () => aiPannelli("chiudi"),
       },
-      { nome: "Badge…", attiva: true, azione: () => aiPannelli("badge") },
+      { nome: t("Badge…"), attiva: true, azione: () => aiPannelli("badge") },
       null,
       {
-        nome: "Copia",
+        nome: t("Copia"),
         scorciatoia: "Ctrl+C",
         attiva: terminale.hasSelection(),
         azione: copia,
       },
       {
-        nome: "Incolla",
+        nome: t("Incolla"),
         scorciatoia: "Ctrl+V",
         attiva: !terminata,
         azione: () => incolla().catch(console.error),
       },
       {
-        nome: riga !== undefined && puntine.fissata(riga) ? "Libera questa riga" : "Fissa questa riga",
+        nome: riga !== undefined && puntine.fissata(riga) ? t("Libera questa riga") : t("Fissa questa riga"),
         attiva: riga !== undefined,
         azione: () => puntine.alterna(riga!),
       },
       ...(puntine.qualcuna
-        ? [{ nome: "Libera tutte le righe", attiva: true, azione: () => puntine.togliTutte() }]
+        ? [{ nome: t("Libera tutte le righe"), attiva: true, azione: () => puntine.togliTutte() }]
         : []),
-      { nome: "Cerca", scorciatoia: "Ctrl+Shift+F", attiva: true, azione: () => ricerca.apri() },
+      { nome: t("Cerca"), scorciatoia: "Ctrl+Shift+F", attiva: true, azione: () => ricerca.apri() },
       null,
       {
-        nome: `${sincronizzato ? "✓ " : ""}Sincronizza questo pannello`,
+        nome: `${sincronizzato ? "✓ " : ""}${t("Sincronizza questo pannello")}`,
         attiva: !terminata,
         azione: () => sincronia.alterna(scrivi),
       },
       {
-        nome: sincronia.qualcuna ? "Stacca tutti i pannelli" : "Sincronizza tutti i pannelli",
+        nome: sincronia.qualcuna ? t("Stacca tutti i pannelli") : t("Sincronizza tutti i pannelli"),
         scorciatoia: "Ctrl+Alt+S",
         attiva: true,
         azione: () => sincronia.alternaTutte(),
       },
       {
-        nome: "Segnalibri nella barra",
+        nome: t("Segnalibri nella barra"),
         scorciatoia: "F12",
         attiva: true,
         azione: () => dispatchEvent(new Event("airix:segnalibri")),
       },
       {
-        nome: "Cerca segnalibro",
+        nome: t("Cerca segnalibro"),
         scorciatoia: "Ctrl+Shift+B",
         attiva: !terminata,
         azione: () => dispatchEvent(new Event("airix:cerca-segnalibri")),
       },
       {
-        nome: "Password…",
+        nome: t("Password…"),
         scorciatoia: "Ctrl+Shift+P",
         attiva: !terminata,
         azione: () => dispatchEvent(new Event("airix:password")),
       },
-      { nome: "Trigger…", attiva: true, azione: apri(gestisciTrigger) },
+      { nome: t("Trigger…"), attiva: true, azione: apri(gestisciTrigger) },
       null,
       {
-        nome: "Preferenze…",
+        nome: t("Preferenze…"),
         scorciatoia: "Ctrl+,",
         attiva: true,
         azione: apri(mostraPreferenze),
       },
       {
-        nome: "Come funziona",
+        nome: t("Come funziona"),
         scorciatoia: "F1",
         attiva: true,
         azione: () => dispatchEvent(new Event("airix:guida")),

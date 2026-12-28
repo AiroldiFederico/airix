@@ -10,6 +10,7 @@ use arboard::{Clipboard, ImageData};
 use tauri::AppHandle;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
+use crate::lingua::testo;
 use crate::profili::Profilo;
 
 /// Dopo quanto si eliminano le immagini incollate.
@@ -44,11 +45,27 @@ pub fn incolla(app: AppHandle, profilo: Profilo) -> Result<String, String> {
         return Ok(String::new());
     }
     if matches!(profilo, Profilo::Docker { .. }) {
-        return Err("il container non vede i file di Windows".into());
+        return Err(testo([
+            "il container non vede i file di Windows",
+            "the container cannot see Windows files",
+            "le conteneur ne voit pas les fichiers de Windows",
+            "el contenedor no ve los archivos de Windows",
+        ])
+        .into());
     }
     let file = match immagine {
         Some(immagine) => {
-            vec![salva(&immagine).map_err(|errore| format!("immagine non salvata, {errore}"))?]
+            vec![salva(&immagine).map_err(|errore| {
+                format!(
+                    "{}, {errore}",
+                    testo([
+                        "immagine non salvata",
+                        "image not saved",
+                        "image non enregistrée",
+                        "imagen no guardada"
+                    ])
+                )
+            })?]
         }
         None => copiati,
     };

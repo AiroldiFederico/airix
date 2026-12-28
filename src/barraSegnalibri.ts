@@ -1,15 +1,18 @@
-import { mostraMenu } from "./menu";
+import { mostraMenu, type Voce } from "./menu";
 import { rinominaInLinea } from "./rinomina";
 import { esporta, importa } from "./scambio";
 import {
   SEPARATORE,
   aggiungiGruppo,
   chiediSegnalibro,
+  compagni,
   dentro,
   eliminaGruppo,
   eliminaSegnalibro,
   gruppi,
   nomeGruppo,
+  ordinaGruppo,
+  ordinaSegnalibro,
   osservaSegnalibri,
   padreDi,
   rinominaGruppo,
@@ -21,6 +24,7 @@ import {
   tutti,
   type Segnalibro,
 } from "./segnalibri";
+import { etichetta as traduci, osservaLingua, t } from "./lingua";
 
 export interface Azioni {
   /** Usa il segnalibro nel pannello attivo; `esegui` falso lo scrive soltanto. */
@@ -52,20 +56,20 @@ export class BarraSegnalibri {
     this.elemento.className = "segnalibri-barra";
     const intestazione = document.createElement("header");
     const titolo = document.createElement("span");
-    titolo.textContent = "Segnalibri";
+    traduci(titolo, { testo: "Segnalibri" });
     const piu = document.createElement("button");
     piu.className = "piu";
     piu.textContent = "+";
-    piu.title = "Nuovo segnalibro o gruppo, importa, esporta";
+    traduci(piu, { title: "Nuovo segnalibro o gruppo, importa, esporta" });
     piu.onmousedown = (evento) => evento.preventDefault();
     piu.onclick = (evento) =>
       mostraMenu(evento.clientX, evento.clientY, [
-        { nome: "Nuovo segnalibro", attiva: true, azione: () => this.nuovo() },
-        { nome: "Nuovo gruppo", attiva: true, azione: () => this.nuovoGruppo() },
+        { nome: t("Nuovo segnalibro"), attiva: true, azione: () => this.nuovo() },
+        { nome: t("Nuovo gruppo"), attiva: true, azione: () => this.nuovoGruppo() },
         null,
-        { nome: "Importa…", attiva: true, azione: importa },
+        { nome: t("Importa…"), attiva: true, azione: importa },
         {
-          nome: "Esporta…",
+          nome: t("Esporta…"),
           attiva: tutti().length > 0 || gruppi().length > 0,
           azione: () => void esporta().finally(() => this.azioni.torna()),
         },
@@ -74,6 +78,7 @@ export class BarraSegnalibri {
     this.elenco.className = "elenco-segnalibri";
     this.elemento.append(intestazione, this.elenco);
     osservaSegnalibri(() => this.mostra());
+    osservaLingua(() => this.mostra());
     this.mostra();
   }
 
@@ -84,7 +89,7 @@ export class BarraSegnalibri {
     // gruppo, o per riportare un gruppo al primo livello.
     const sciolti = document.createElement("div");
     sciolti.className = "voci sciolti";
-    sciolti.dataset.vuoto = "Lascia qui per portarlo fuori dai gruppi";
+    sciolti.dataset.vuoto = t("Lascia qui per portarlo fuori dai gruppi");
     sciolti.append(...segnalibri.filter((s) => !s.gruppo).map((s) => this.voce(s)));
     this.bersaglio(sciolti, undefined);
     parti.push(sciolti);
@@ -93,7 +98,7 @@ export class BarraSegnalibri {
     if (segnalibri.length === 0 && gruppi().length === 0) {
       const vuoto = document.createElement("p");
       vuoto.className = "vuoto";
-      vuoto.textContent = "Nessun segnalibro: + per aggiungerne uno.";
+      vuoto.textContent = t("Nessun segnalibro: + per aggiungerne uno.");
       parti.push(vuoto);
     }
     this.elenco.replaceChildren(...parti);
@@ -148,21 +153,24 @@ export class BarraSegnalibri {
       evento.stopPropagation();
       mostraMenu(evento.clientX, evento.clientY, [
         {
-          nome: "Nuovo segnalibro nel gruppo",
+          nome: t("Nuovo segnalibro nel gruppo"),
           attiva: true,
           azione: () => this.nuovo(percorso),
         },
-        { nome: "Nuovo sottogruppo", attiva: true, azione: () => this.nuovoGruppo(percorso) },
+        { nome: t("Nuovo sottogruppo"), attiva: true, azione: () => this.nuovoGruppo(percorso) },
         null,
-        { nome: "Rinomina gruppo", attiva: true, azione: rinomina },
+        { nome: t("Rinomina gruppo"), attiva: true, azione: rinomina },
         {
-          nome: "Sposta in…",
+          nome: t("Sposta in…"),
           attiva: true,
           azione: () => this.spostaGruppoIn(percorso, evento.clientX, evento.clientY),
         },
+        ...vociOrdine(sottogruppi(padreDi(percorso)), percorso, (passo) =>
+          ordinaGruppo(percorso, passo),
+        ),
         null,
         {
-          nome: "Elimina gruppo (il contenuto resta)",
+          nome: t("Elimina gruppo (il contenuto resta)"),
           attiva: true,
           azione: () => this.elimina(percorso),
         },
@@ -232,23 +240,28 @@ export class BarraSegnalibri {
       evento.preventDefault();
       evento.stopPropagation();
       mostraMenu(evento.clientX, evento.clientY, [
-        { nome: "Usa", attiva: true, azione: () => this.azioni.usa(segnalibro, true) },
+        { nome: t("Usa"), attiva: true, azione: () => this.azioni.usa(segnalibro, true) },
         {
-          nome: "Scrivi senza eseguire",
+          nome: t("Scrivi senza eseguire"),
           attiva: true,
           azione: () => this.azioni.usa(segnalibro, false),
         },
         null,
-        { nome: "Rinomina", attiva: true, azione: rinomina },
-        { nome: "Modifica…", attiva: true, azione: () => this.modifica(segnalibro) },
+        { nome: t("Rinomina"), attiva: true, azione: rinomina },
+        { nome: t("Modifica…"), attiva: true, azione: () => this.modifica(segnalibro) },
         {
-          nome: "Sposta in…",
+          nome: t("Sposta in…"),
           attiva: true,
           azione: () => this.sposta(segnalibro, evento.clientX, evento.clientY),
         },
+        ...vociOrdine(
+          compagni(segnalibro).map(({ nome }) => nome),
+          segnalibro.nome,
+          (passo) => ordinaSegnalibro(segnalibro.nome, passo),
+        ),
         null,
         {
-          nome: "Elimina",
+          nome: t("Elimina"),
           attiva: true,
           azione: () => eliminaSegnalibro(segnalibro.nome),
         },
@@ -370,9 +383,9 @@ export class BarraSegnalibri {
   /** Un gruppo nuovo, dentro `padre` o al primo livello, da rinominare subito. */
   private nuovoGruppo(padre?: string): void {
     const percorsoDi = (nome: string) => (padre ? `${padre}${SEPARATORE}${nome}` : nome);
-    let nome = "Nuovo gruppo";
+    let nome = t("Nuovo gruppo");
     for (let numero = 2; gruppi().includes(percorsoDi(nome)); numero++)
-      nome = `Nuovo gruppo ${numero}`;
+      nome = `${t("Nuovo gruppo")} ${numero}`;
     const percorso = percorsoDi(nome);
     if (padre) this.apri(padre);
     aggiungiGruppo(percorso);
@@ -398,7 +411,7 @@ export class BarraSegnalibri {
   private vociGruppi(attuale: string | undefined, scegli: (gruppo?: string) => void, escluso?: string) {
     return [
       {
-        nome: `${attuale ? "\u2003" : "✓ "}Fuori dai gruppi`,
+        nome: `${attuale ? "\u2003" : "✓ "}${t("Fuori dai gruppi")}`,
         attiva: true,
         azione: () => scegli(undefined),
       },
@@ -440,6 +453,15 @@ export class BarraSegnalibri {
       ),
     );
   }
+}
+
+/** "Sposta su" e "Sposta giù" per `voce`, spente se è già la prima o l'ultima. */
+function vociOrdine(elenco: string[], voce: string, ordina: (passo: -1 | 1) => void): Voce[] {
+  const posto = elenco.indexOf(voce);
+  return [
+    { nome: t("Sposta su"), attiva: posto > 0, azione: () => ordina(-1) },
+    { nome: t("Sposta giù"), attiva: posto < elenco.length - 1, azione: () => ordina(1) },
+  ];
 }
 
 function leggiChiusi(): string[] {

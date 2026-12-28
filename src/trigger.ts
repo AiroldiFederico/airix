@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { IMarker, Terminal } from "@xterm/xterm";
 import { finestrella } from "./finestrella";
+import { t, type Testo } from "./lingua";
 
 export type Azione = "rosso" | "giallo" | "verde" | "blu" | "notifica";
 
@@ -11,7 +12,7 @@ export interface Regola {
   azione: Azione;
 }
 
-const AZIONI: { azione: Azione; nome: string; colore?: string }[] = [
+const AZIONI: { azione: Azione; nome: Testo; colore?: string }[] = [
   { azione: "rosso", nome: "Rosso", colore: "#f85149" },
   { azione: "giallo", nome: "Giallo", colore: "#d29922" },
   { azione: "verde", nome: "Verde", colore: "#3fb950" },
@@ -128,7 +129,7 @@ function notifica(regola: Regola, testo: string): void {
   if (adesso - (ultimaNotifica.get(regola.testo) ?? 0) < PAUSA_NOTIFICHE) return;
   ultimaNotifica.set(regola.testo, adesso);
   invoke("notifica", {
-    titolo: `Trigger: ${regola.testo}`,
+    titolo: t("Trigger: {testo}", { testo: regola.testo }),
     testo: testo.trim().slice(0, 200),
   }).catch(console.error);
 }
@@ -144,13 +145,13 @@ export async function gestisciTrigger(): Promise<void> {
 }
 
 function elenco(): Promise<"nuovo" | null> {
-  return finestrella<"nuovo">("Trigger", (finestra, fine) => {
+  return finestrella<"nuovo">(t("Trigger"), (finestra, fine) => {
     const lista = document.createElement("div");
     lista.className = "elenco";
     lista.tabIndex = -1;
     const nuovo = document.createElement("button");
     nuovo.className = "nuovo";
-    nuovo.textContent = "+ Nuovo trigger";
+    nuovo.textContent = t("+ Nuovo trigger");
     nuovo.onclick = () => fine("nuovo");
     const nota = document.createElement("p");
     finestra.append(lista, nuovo, nota);
@@ -169,9 +170,9 @@ function elenco(): Promise<"nuovo" | null> {
           if (colore) titolo.style.borderLeft = `4px solid ${colore}`;
           const dettaglio = document.createElement("small");
           dettaglio.textContent = colore
-            ? `evidenzia in ${nome.toLowerCase()}`
-            : "notifica di Windows";
-          if (!espressione(regola.testo)) dettaglio.textContent += " · espressione non valida";
+            ? t("evidenzia in {colore}", { colore: t(nome).toLowerCase() })
+            : t("notifica di Windows");
+          if (!espressione(regola.testo)) dettaglio.textContent += ` · ${t("espressione non valida")}`;
           voce.append(titolo, dettaglio);
           voce.onclick = () => {
             scelta = indice;
@@ -181,8 +182,8 @@ function elenco(): Promise<"nuovo" | null> {
         }),
       );
       nota.textContent = regole.length
-        ? "↑ ↓ scelgono · Canc elimina · Ctrl+N nuovo · Esc chiude"
-        : "Nessun trigger: Ctrl+N o il pulsante qui sopra per aggiungerne uno.";
+        ? t("↑ ↓ scelgono · Canc elimina · Ctrl+N nuovo · Esc chiude")
+        : t("Nessun trigger: Ctrl+N o il pulsante qui sopra per aggiungerne uno.");
     };
     finestra.addEventListener("keydown", (evento) => {
       const passo = { ArrowDown: 1, ArrowUp: -1 }[evento.key];
@@ -206,21 +207,21 @@ function elenco(): Promise<"nuovo" | null> {
 
 /** Il modulo per una regola nuova; `null` se si annulla. */
 function chiediRegola(): Promise<Regola | null> {
-  return finestrella<Regola>("Nuovo trigger", (finestra, fine) => {
+  return finestrella<Regola>(t("Nuovo trigger"), (finestra, fine) => {
     let azione: Azione = "rosso";
     const etichetta = document.createElement("label");
-    etichetta.textContent = "Quando nell'output compare";
+    etichetta.textContent = t("Quando nell'output compare");
     const testo = document.createElement("input");
     testo.type = "text";
     testo.spellcheck = false;
-    testo.placeholder = "error   oppure   /err(or)?\\b/";
+    testo.placeholder = t("error   oppure   /err(or)?\\b/");
     etichetta.append(testo);
     const tipi = document.createElement("div");
     tipi.className = "tipi";
     tipi.role = "radiogroup";
     const pulsanti = AZIONI.map((voce) => {
       const pulsante = document.createElement("button");
-      pulsante.textContent = voce.nome;
+      pulsante.textContent = t(voce.nome);
       pulsante.role = "radio";
       if (voce.colore) pulsante.style.borderBottom = `3px solid ${voce.colore}`;
       pulsante.onmousedown = (evento) => evento.preventDefault();
@@ -236,7 +237,7 @@ function chiediRegola(): Promise<Regola | null> {
     tipi.append(...pulsanti);
     const nota = document.createElement("p");
     nota.textContent =
-      "Maiuscole e minuscole non contano. Tra barre è un'espressione regolare. Invio salva · Esc annulla";
+      t("Maiuscole e minuscole non contano. Tra barre è un'espressione regolare. Invio salva · Esc annulla");
     finestra.append(etichetta, tipi, nota);
     scegli("rosso");
 
@@ -246,7 +247,7 @@ function chiediRegola(): Promise<Regola | null> {
       const valore = testo.value.trim();
       if (!valore) return;
       if (!espressione(valore)) {
-        nota.textContent = "Espressione regolare non valida: correggila o togli le barre.";
+        nota.textContent = t("Espressione regolare non valida: correggila o togli le barre.");
         return;
       }
       fine({ testo: valore, azione });

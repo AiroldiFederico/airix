@@ -14,6 +14,7 @@ import {
 } from "./profili";
 import { Sincronia } from "./sincronia";
 import { inCorso, inserimenti, scritture, usaTerminale } from "./terminale";
+import { etichetta } from "./lingua";
 
 export type Direzione = "riga" | "colonna";
 
@@ -305,8 +306,10 @@ export class Pannelli {
     const chiudi = document.createElement("button");
     chiudi.className = "chiudi-pannello";
     chiudi.textContent = "\uE8BB";
-    chiudi.title = "Chiudi pannello (Ctrl+Shift+W)";
-    chiudi.setAttribute("aria-label", "Chiudi pannello");
+    etichetta(chiudi, {
+      title: "Chiudi pannello (Ctrl+Shift+W)",
+      "aria-label": "Chiudi pannello",
+    });
     chiudi.tabIndex = -1;
     // Il fuoco resta al terminale, e il clic non arriva ai suoi programmi.
     chiudi.onmousedown = (evento) => {
@@ -324,7 +327,7 @@ export class Pannelli {
   private creaManiglia(pannello: HTMLElement): HTMLElement {
     const maniglia = document.createElement("div");
     maniglia.className = "maniglia";
-    maniglia.title = "Trascina per spostare il pannello";
+    etichetta(maniglia, { title: "Trascina per spostare il pannello" });
     let anteprima: HTMLElement | undefined;
     let meta: { bersaglio: HTMLElement; zona: Zona } | undefined;
 
