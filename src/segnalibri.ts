@@ -215,12 +215,28 @@ export function eliminaGruppo(percorso: string): void {
   riporta(percorso, padreDi(percorso));
 }
 
-/** Ciò che va scritto nella shell per usare il segnalibro. */
-export function testoDa({ tipo, valore }: Segnalibro, esegui: boolean): string {
+/** Nel valore di un segnalibro, il punto da completare a mano prima di eseguirlo. */
+const SEGNAPOSTO = "{?}";
+
+/** Il comando del segnalibro, con il segnaposto se c'è. */
+export const comandoDi = ({ tipo, valore }: Segnalibro): string =>
   // Le virgolette doppie vanno bene sia in PowerShell sia in bash.
-  const testo = tipo === "cartella" ? `cd "${valore}"` : valore;
-  return esegui ? `${testo}\r` : testo;
+  tipo === "cartella" ? `cd "${valore}"` : valore;
+
+/**
+ * I tasti che scrivono `comando` nella shell, con l'Invio se `esegui`. Con un
+ * segnaposto l'Invio non c'è mai: il cursore torna lì, pronto per completare.
+ */
+export function tastiPer(comando: string, esegui: boolean): string {
+  const [prima, ...resto] = comando.split(SEGNAPOSTO);
+  if (!resto.length) return esegui ? `${comando}\r` : comando;
+  const dopo = resto.join("");
+  return prima + dopo + "\x1b[D".repeat([...dopo].length);
 }
+
+/** Ciò che va scritto nella shell per usare il segnalibro. */
+export const testoDa = (segnalibro: Segnalibro, esegui: boolean): string =>
+  tastiPer(comandoDi(segnalibro), esegui);
 
 /** Scelta fatta nell'elenco: quale segnalibro, e se eseguirlo subito. */
 export interface Scelta {
@@ -347,6 +363,8 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
     campoGruppo.input.value = iniziale?.gruppo ?? gruppo ?? "";
     const nota = document.createElement("p");
     nota.textContent = "Invio salva · Esc annulla · Tab passa al campo successivo";
+    const aiuto = document.createElement("p");
+    aiuto.textContent = `Con ${SEGNAPOSTO} nel valore il comando non parte da solo: il cursore si ferma lì e lo completi tu.`;
 
     const pulsanti = TIPI.map((voce) => {
       const pulsante = document.createElement("button");
@@ -377,6 +395,7 @@ export function chiediSegnalibro({ cartella, gruppo, iniziale }: Modulo): Promis
       valore.etichetta,
       campoGruppo.etichetta,
       suggeriti,
+      aiuto,
       nota,
     );
     scegli(tipo);

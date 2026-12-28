@@ -85,6 +85,12 @@ export class Pannelli {
     return this.remoti.get(pannello) ?? nomeProfilo(profilo);
   }
 
+  /** Come `ambiente` per il pannello attivo, ma di una macchina remota solo il nome. */
+  macchina(): string | undefined {
+    const remoto = this.remoti.get(this.attivo);
+    return remoto?.slice(remoto.indexOf("@") + 1) ?? this.ambiente();
+  }
+
   /** Avvisa quando cambia l'ambiente del pannello attivo. */
   osservaAmbiente(osservatore: () => void): void {
     this.osservatori.add(osservatore);

@@ -10,6 +10,7 @@ import { Puntine } from "./puntine";
 import { mostraPreferenze, opzioniTerminale, osservaPreferenze } from "./preferenze";
 import { Ricerca } from "./ricerca";
 import { fermaVista } from "./scorrimento";
+import { tastiPer } from "./segnalibri";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { osservaTema, schemaCorrente, type Schema } from "./temi";
@@ -223,7 +224,7 @@ export async function usaTerminale(
     // Il segnale arriva appena prima del prompt: il tempo di scriverlo.
     await dormi(200);
     tocca.dispose();
-    if (!toccato && !fermo.aborted) scrivi(`${comando}\r`);
+    if (!toccato && !fermo.aborted) scrivi(tastiPer(comando, true));
   }
 
   // Le azioni sui pannelli le esegue la sessione, che li conosce tutti.

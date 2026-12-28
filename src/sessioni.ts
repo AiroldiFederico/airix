@@ -25,7 +25,10 @@ function creaAmbiente(): HTMLElement {
 }
 
 interface Sessione {
-  nome: string;
+  /** Il nome scelto; senza, si mostra la macchina in cui si trova. */
+  nome?: string;
+  /** Dove si legge il nome: nella voce e nella scheda. */
+  etichette: HTMLElement[];
   area: HTMLElement;
   /** Il suo pulsante nella barra laterale. */
   voce: HTMLElement;
@@ -33,6 +36,10 @@ interface Sessione {
   scheda: HTMLElement;
   pannelli: Pannelli;
 }
+
+/** Il nome scelto o, senza, la macchina o la shell del pannello attivo. */
+const nomeDi = ({ nome, pannelli }: Sessione): string =>
+  nome ?? pannelli.macchina() ?? "Nuova";
 
 /**
  * Le sessioni aperte, una visibile alla volta: le altre restano in esecuzione.
@@ -47,7 +54,6 @@ export class Sessioni {
   private readonly corpo = document.createElement("div");
   private readonly titolo: Titolo;
   private corrente!: Sessione;
-  private create = 0;
   /** La sessione della guida, se è stata aperta. */
   private guida?: Sessione;
 
@@ -97,7 +103,7 @@ export class Sessioni {
   }
 
   /** Apre una sessione con un pannello, o con i pannelli di `disposizione`. */
-  nuova(disposizione?: Disposizione, nome = `Sessione ${++this.create}`): void {
+  nuova(disposizione?: Disposizione, nome?: string): void {
     const area = document.createElement("div");
     area.className = "sessione";
     this.corpo.append(area);
@@ -125,19 +131,20 @@ export class Sessioni {
 
     const sessione: Sessione = {
       nome,
+      etichette: [nomeVoce, etichetta],
       area,
       voce,
       scheda,
       pannelli: new Pannelli(area, () => this.elimina(sessione), disposizione),
     };
-    this.rinomina(sessione, nome);
+    this.mostraNome(sessione);
     voce.onclick = scheda.onclick = () => this.mostra(sessione);
     // Doppio clic sul nome: si rinomina, come i segnalibri.
     voce.ondblclick = () => this.chiediNome(sessione, nomeVoce);
     scheda.ondblclick = (evento) => {
       if (evento.target !== chiudi) this.chiediNome(sessione, etichetta);
     };
-    sessione.pannelli.osservaAmbiente(() => this.mostraAmbiente(sessione));
+    sessione.pannelli.osservaAmbiente(() => this.mostraNome(sessione));
     // Clic con la rotella su una scheda: la chiude, come nei browser.
     scheda.onauxclick = (evento) => {
       if (evento.button === 1) sessione.pannelli.chiudiTutti();
@@ -149,7 +156,7 @@ export class Sessioni {
     // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
     sessione.pannelli.sincronia.osserva((qualcuna) => {
       for (const elemento of [voce, scheda]) elemento.classList.toggle("sincronizzata", qualcuna);
-      this.mostraAmbiente(sessione);
+      this.mostraNome(sessione);
     });
     this.aperte.push(sessione);
     // A sinistra, con la seconda sessione la barra diventa utile.
@@ -167,7 +174,7 @@ export class Sessioni {
   /** Salva con un nome il layout della sessione visibile, che prende quel nome. */
   async salvaLayout(): Promise<void> {
     const sessione = this.corrente;
-    const nome = await chiediNome(sessione.nome);
+    const nome = await chiediNome(nomeDi(sessione));
     if (nome) {
       salvaLayout(nome, sessione.pannelli.descrivi());
       this.rinomina(sessione, nome);
@@ -263,7 +270,7 @@ export class Sessioni {
   private chiediNome(sessione: Sessione, etichetta: HTMLElement): void {
     rinominaInLinea(
       etichetta,
-      sessione.nome,
+      nomeDi(sessione),
       (nome) => this.rinomina(sessione, nome),
       () => this.pannelli.mettiAFuoco(),
     );
@@ -271,29 +278,32 @@ export class Sessioni {
 
   private rinomina(sessione: Sessione, nome: string): void {
     sessione.nome = nome;
-    for (const elemento of [sessione.voce, sessione.scheda])
-      elemento.querySelector(".nome")!.textContent = nome;
-    this.mostraAmbiente(sessione);
+    this.mostraNome(sessione);
   }
 
   /**
-   * Accanto al nome, l'ambiente del pannello attivo della sessione: la shell,
-   * o la macchina remota dopo un ssh. Lo dice anche la finestra di Windows.
+   * Il nome della sessione e, se è stato scelto, accanto l'ambiente del
+   * pannello attivo: la shell, o la macchina remota dopo un ssh. Lo dice anche
+   * la finestra di Windows.
    */
-  private mostraAmbiente(sessione: Sessione): void {
-    const ambiente = sessione.pannelli.ambiente() ?? "";
+  private mostraNome(sessione: Sessione): void {
+    const nome = nomeDi(sessione);
+    const completo = sessione.pannelli.ambiente() ?? "";
+    // Senza un nome scelto, il nome è già l'ambiente.
+    const ambiente = sessione.nome ? completo : "";
+    for (const etichetta of sessione.etichette) etichetta.textContent = nome;
     for (const elemento of [sessione.voce, sessione.scheda]) {
       elemento.querySelector(".ambiente")!.textContent = ambiente;
       const sincronizzata = elemento.classList.contains("sincronizzata");
-      elemento.title = [sessione.nome, ambiente, sincronizzata && "Pannelli sincronizzati"]
+      elemento.title = [sessione.nome, completo, sincronizzata && "Pannelli sincronizzati"]
         .filter(Boolean)
         .join(" · ");
     }
-    sessione.scheda.setAttribute("aria-label", sessione.nome);
+    sessione.scheda.setAttribute("aria-label", nome);
     if (sessione !== this.corrente) return;
-    this.titolo.nome.textContent = sessione.nome;
+    this.titolo.nome.textContent = nome;
     this.titolo.ambiente.textContent = ambiente;
-    document.title = ambiente ? `${sessione.nome} · ${ambiente} - Airix` : `${sessione.nome} - Airix`;
+    document.title = ambiente ? `${nome} · ${ambiente} - Airix` : `${nome} - Airix`;
   }
 
   private mostra(sessione: Sessione): void {
@@ -303,7 +313,7 @@ export class Sessioni {
       voce.ariaCurrent = String(voce === sessione.voce);
       scheda.ariaSelected = String(scheda === sessione.scheda);
     }
-    this.mostraAmbiente(sessione);
+    this.mostraNome(sessione);
     sessione.voce.scrollIntoView({ block: "nearest" });
     sessione.scheda.scrollIntoView({ inline: "nearest" });
     sessione.pannelli.mettiAFuoco();

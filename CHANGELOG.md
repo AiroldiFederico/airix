@@ -5,7 +5,18 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Segnalibri da completare: con `{?}` nel comando, Airix lo scrive senza eseguirlo e
+  mette il cursore in quel punto.
+
+### Cambiato
+- La X che chiude un pannello è rotonda e allineata a quella della finestra.
+- Una sessione nuova prende il nome della macchina o della shell in cui si trova, al
+  posto di "Sessione 1", e lo aggiorna dopo un `ssh`. Un nome scelto ha la precedenza.
+
 ### Corretto
+- Con tante schede aperte resta sempre uno spazio libero, prima dei pulsanti della
+  finestra, da cui trascinarla.
 - Dopo un aggiornamento che cambia il logo, la barra delle applicazioni non resta più
   con quello vecchio: l'installer fa rileggere le icone a Windows.
 

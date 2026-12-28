@@ -3,10 +3,10 @@ import { listen } from "@tauri-apps/api/event";
 import type { Disposizione } from "./layout";
 import { elencaProfili } from "./profili";
 import {
+  comandoDi,
   nomeGruppo,
   osservaSegnalibri,
   sottogruppi,
-  testoDa,
   tutti,
   type Segnalibro,
 } from "./segnalibri";
@@ -64,7 +64,7 @@ async function sessioneDi(segnalibro: Segnalibro): Promise<DaAprire> {
     nome: segnalibro.nome,
     disposizione: {
       profilo: wsl || { tipo: "powershell" },
-      comando: testoDa(segnalibro, false),
+      comando: comandoDi(segnalibro),
     },
   };
 }

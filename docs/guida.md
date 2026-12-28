@@ -57,8 +57,8 @@ In alto a destra, ogni pannello ha una pillola che dice dove si trova: il nome
 della shell (PowerShell, Ubuntu…), del container oppure, dopo un `ssh`,
 `utente@server`. Uscendo dal server torna il nome della shell. Il server viene
 riconosciuto se il suo prompt scrive il titolo come `utente@server: cartella`,
-come fanno Ubuntu, Debian e la maggior parte delle distribuzioni. Lo stesso
-compare, tenue, accanto al nome della sessione nella scheda, nella barra
+come fanno Ubuntu, Debian e la maggior parte delle distribuzioni. Se hai
+rinominato la sessione, lo stesso compare, tenue, accanto al suo nome nella scheda, nella barra
 laterale e nella barra del titolo, per il pannello attivo, e nel nome della
 finestra nella barra delle applicazioni.
 
@@ -76,6 +76,10 @@ pannelli con un badge.
 ## Sessioni
 
 Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
+
+Una sessione nuova si chiama come la macchina in cui si trova il pannello attivo: il
+server dopo un `ssh`, altrimenti la shell, come PowerShell o Ubuntu. Se la rinomini
+resta il nome che hai scelto.
 
 | Comando | Effetto |
 |---|---|
@@ -149,6 +153,11 @@ Clienti → Rossi. Il numero accanto a un gruppo conta anche i segnalibri dei
 suoi sottogruppi. Nel modulo di un segnalibro, il gruppo si scrive come
 percorso, `Lavoro/Clienti`, e i gruppi che mancano si creano da soli; per
 questo il nome di un gruppo non può contenere `/`.
+
+Se un comando va completato ogni volta, scrivi `{?}` nel punto in cui manca
+qualcosa: per esempio `scp utente@server:/home/web/{?} C:\Scaricati`. Usandolo,
+Airix scrive il comando senza eseguirlo e senza `{?}`, con il cursore in quel
+punto: completi e premi `Invio`. Se i `{?}` sono più di uno, il cursore va al primo.
 
 Esporta salva tutti i segnalibri e i gruppi in un file JSON, per portarli su un altro
 computer o darli a un collega. Importa li aggiunge a quelli che ci sono: quelli
