@@ -5,6 +5,8 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.7.0] - 2026-12-28
+
 ### Aggiunto
 - Preferenze → Shell dei segnalibri aperti dall'icona: si può scegliere una
   distribuzione WSL al posto di PowerShell, per esempio per gli `ssh` configurati in Ubuntu.
