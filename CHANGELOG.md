@@ -9,6 +9,10 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 - Password nel Gestore credenziali di Windows: `Ctrl+Shift+P` o clic destro →
   Password… ne inserisce una nel terminale, per esempio per `sudo` o `ssh`, senza
   scriverla. Se la shell aspetta un comando non la inserisce, per non mostrarla.
+- `Ctrl+V` incolla anche le immagini, per esempio uno screenshot in Claude Code:
+  Airix le salva in un PNG e ne incolla il percorso. Vale anche per i file
+  copiati da Esplora file.
+- Il clic con la rotella dentro un pannello incolla.
 
 ## [1.3.0] - 2026-12-26
 

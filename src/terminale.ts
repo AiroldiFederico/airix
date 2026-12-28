@@ -2,7 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { Comandi } from "./comandi";
-import { mostraMenu } from "./menu";
+import { avvisa, mostraMenu } from "./menu";
 import { alternaNotifiche, notificaFine, notificheAttive } from "./notifiche";
 import type { Azione } from "./pannelli";
 import { alternaPin, pinAttivo } from "./pin";
@@ -226,7 +226,11 @@ export async function usaTerminale(
     terminale.clearSelection();
   };
   const incolla = async () => {
-    const testo = await invoke<string>("incolla");
+    // Al posto di un'immagine o di un file arriva il suo percorso.
+    const testo = await invoke<string>("incolla", { profilo }).catch((errore) => {
+      avvisa(`Non incollato: ${errore}.`);
+      return "";
+    });
     if (!testo || terminata) return;
     segna();
     terminale.paste(testo);
@@ -238,16 +242,18 @@ export async function usaTerminale(
   const apri = (azione: () => Promise<unknown>) => () =>
     void azione().finally(() => terminale.focus());
 
-  // Il clic destro è del menu. I programmi che usano il mouse, come Claude Code,
-  // non devono riceverlo: alcuni incollano, e con "Incolla" il testo arriverebbe
-  // due volte.
+  // Il clic destro è del menu e quello con la rotella incolla. I programmi che
+  // usano il mouse, come Claude Code, non devono riceverli: alcuni incollano, e
+  // il testo arriverebbe due volte.
   contenitore.addEventListener(
     "mousedown",
     (evento) => {
-      if (evento.button !== 2 || !terminale.element?.contains(evento.target as Node)) return;
+      if (evento.button !== 1 && evento.button !== 2) return;
+      if (!terminale.element?.contains(evento.target as Node)) return;
       evento.preventDefault();
       evento.stopPropagation();
       terminale.focus();
+      if (evento.button === 1) incolla().catch(console.error);
     },
     true,
   );

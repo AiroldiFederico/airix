@@ -131,6 +131,8 @@ const GUIDA = [
   "",
   riga("Ctrl+C  o  Ctrl+Shift+C", "copia la selezione (doppio clic: una parola)"),
   riga("Ctrl+V  o  Ctrl+Shift+V", "incolla"),
+  riga("clic con la rotella", "incolla, dentro un pannello"),
+  riga("Ctrl+V con un'immagine", "la salva e incolla il percorso, es. per Claude Code"),
   riga("Ctrl+C senza selezione", "interrompe il comando in corso"),
   riga("Ctrl+Shift+F", "cerca nello storico (Invio, Maiusc+Invio, Esc)"),
   riga("Ctrl+Shift+↑  ↓", "salta al comando precedente o successivo"),

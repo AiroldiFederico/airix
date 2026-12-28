@@ -218,12 +218,20 @@ Chiudendo l'ultima sessione si chiude la finestra.
 | Comando | Effetto |
 |---|---|
 | `Ctrl+C` o `Ctrl+Shift+C` | copia il testo selezionato e toglie la selezione |
-| `Ctrl+V` o `Ctrl+Shift+V` | incolla |
+| `Ctrl+V` o `Ctrl+Shift+V` o clic con la rotella | incolla |
+| `Ctrl+V` con un'immagine o un file copiato | incolla il suo percorso |
 | `Ctrl+C` senza selezione | interrompe il comando in corso |
 | Doppio clic | seleziona una parola, per esempio il nome di un file |
 | Clic destro | menu con dividi, copia, incolla e le altre voci, con le loro scorciatoie |
 | Rotella del mouse | scorre lo storico |
 | `Ctrl+Shift+↑` `Ctrl+Shift+↓` | salta al comando precedente o successivo nello storico |
+
+Un terminale trasporta solo testo: incollando un'immagine, per esempio uno
+screenshot, Airix la salva in un PNG e ne incolla il percorso. Claude Code lo
+riconosce e allega l'immagine. Le immagini stanno nella cartella temporanea di
+Windows, in `Airix`, e quelle più vecchie di una settimana si eliminano da sole.
+Con WSL il percorso è quello di Linux, `/mnt/c/…`. Dopo un `ssh` il percorso si
+incolla ma il server non può leggere il file; nei container compare un avviso.
 
 Ogni comando finito ha accanto, a sinistra, una barretta verde se è riuscito e
 rossa se è fallito, ripetuta nel righello a destra del pannello. Passandoci
