@@ -62,5 +62,5 @@ Idee da fare quando capita, fuori dalle fasi.
 
 - [x] Badge: un'etichetta del pannello, per esempio
   "PRODUZIONE", per non confondere i pannelli
-- [ ] Password nel Gestore credenziali di Windows, da inserire nel terminale senza
+- [x] Password nel Gestore credenziali di Windows, da inserire nel terminale senza
   scriverle

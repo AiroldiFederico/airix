@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Password nel Gestore credenziali di Windows: `Ctrl+Shift+P` o clic destro →
+  Password… ne inserisce una nel terminale, per esempio per `sudo` o `ssh`, senza
+  scriverla. Se la shell aspetta un comando non la inserisce, per non mostrarla.
+
 ## [1.3.0] - 2026-12-26
 
 ### Aggiunto

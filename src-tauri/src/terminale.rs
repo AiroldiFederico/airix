@@ -24,6 +24,15 @@ pub struct Terminali {
     aperti: Mutex<HashMap<u32, Terminale>>,
 }
 
+impl Terminali {
+    /// Manda `dati` alla shell; se il terminale si è già chiuso non fa nulla.
+    pub fn scrivi(&self, id: u32, dati: Vec<u8>) {
+        if let Some(terminale) = self.aperti.lock().unwrap().get(&id) {
+            let _ = terminale.input.send(dati);
+        }
+    }
+}
+
 fn dimensione(colonne: u16, righe: u16) -> PtySize {
     PtySize {
         rows: righe,
@@ -107,9 +116,7 @@ pub fn apri_terminale(
 
 #[tauri::command]
 pub fn scrivi_terminale(terminali: State<Terminali>, id: u32, dati: String) {
-    if let Some(terminale) = terminali.aperti.lock().unwrap().get(&id) {
-        let _ = terminale.input.send(dati.into_bytes());
-    }
+    terminali.scrivi(id, dati.into_bytes());
 }
 
 #[tauri::command]

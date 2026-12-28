@@ -158,6 +158,30 @@ Per cercarli da tastiera c'è anche la ricerca veloce:
 | `Ctrl+N` | aggiunge un segnalibro |
 | `Canc` | elimina il segnalibro selezionato |
 
+### Password
+
+Le password che servono nel terminale, per esempio per `sudo` o `ssh`, si salvano
+con un nome nel Gestore credenziali di Windows, che le cifra per il tuo utente.
+Quando un programma ne chiede una, `Ctrl+Shift+P` la inserisce senza scriverla.
+
+| Comando | Effetto |
+|---|---|
+| `Ctrl+Shift+P` o clic destro → Password… | apre l'elenco; scrivendo si filtra per nome |
+| `Invio` o clic | scrive la password nel pannello attivo, senza premere Invio |
+| `Ctrl+N` | aggiunge una password; con un nome già usato la sostituisce, dopo una conferma |
+| `Canc` due volte | elimina la password selezionata |
+
+L'Invio finale resta a te, così puoi controllare che sia il pannello giusto. La
+password va solo al pannello attivo, anche con l'input sincronizzato, e una volta
+salvata Airix non la mostra più. Se PowerShell o bash stanno aspettando un
+comando, Airix non la inserisce: si leggerebbe in chiaro e resterebbe nella
+cronologia. Non può accorgersene dentro un `ssh`, un container o una shell che
+non segnala i suoi prompt, come zsh: lì controlla che la password sia richiesta.
+
+Nel Gestore credenziali di Windows stanno tra le credenziali generiche, con i nomi
+che iniziano per `Airix/`. Come per ogni programma, possono leggerle anche gli
+altri programmi avviati dal tuo utente.
+
 ### Trigger
 
 Regole del tipo "quando nell'output compare questo testo, fai questo". Clic

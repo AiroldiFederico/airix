@@ -59,6 +59,12 @@ const mostraSchede = (x: number, y: number) =>
  */
 export const scritture = new WeakMap<HTMLElement, (dati: string) => void>();
 
+/**
+ * Per ogni pannello con una shell, come scriverle una password salvata, dato il
+ * nome. Va solo a quella shell, anche con l'input sincronizzato, e senza Invio.
+ */
+export const inserimenti = new WeakMap<HTMLElement, (nome: string) => Promise<void>>();
+
 export interface Opzioni {
   profilo: Profilo;
   /** Dove avviare la shell; senza, nella cartella personale. */
@@ -180,6 +186,17 @@ export async function usaTerminale(
     contenitore.classList.toggle("sincronizzato", attiva),
   );
   scritture.set(contenitore, (dati) => sincronia.invia(dati, scrivi));
+  inserimenti.set(contenitore, async (nome) => {
+    if (terminata) return;
+    // Al prompt la password comparirebbe in chiaro, e poi nella cronologia.
+    if (comandi.alPrompt)
+      throw "la shell aspetta un comando, non una password: si leggerebbe in chiaro";
+    const inserita = coda.then(async () =>
+      invoke("inserisci_password", { id: await id, nome }),
+    );
+    coda = inserita.catch(() => {});
+    await inserita;
+  });
 
   // Solo tasti e incolla vanno agli altri pannelli: clic del mouse e risposte
   // del terminale alle domande della shell restano a questa shell.
@@ -294,6 +311,12 @@ export async function usaTerminale(
         attiva: !terminata,
         azione: () => dispatchEvent(new Event("airix:cerca-segnalibri")),
       },
+      {
+        nome: "Password…",
+        scorciatoia: "Ctrl+Shift+P",
+        attiva: !terminata,
+        azione: () => dispatchEvent(new Event("airix:password")),
+      },
       { nome: "Trigger…", attiva: true, azione: apri(gestisciTrigger) },
       null,
       {
@@ -394,6 +417,7 @@ export async function usaTerminale(
   output.onmessage = () => {};
   disiscrivi();
   scritture.delete(contenitore);
+  inserimenti.delete(contenitore);
   ignoraTema();
   ignoraPreferenze();
   comandi.dispose();

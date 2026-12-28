@@ -5,6 +5,7 @@ mod aggiornamenti;
 mod appunti;
 mod caratteri;
 mod notifiche;
+mod password;
 mod profili;
 mod tendina;
 mod terminale;
@@ -27,6 +28,10 @@ fn main() {
             appunti::incolla,
             caratteri::caratteri_installati,
             notifiche::notifica,
+            password::elenca_password,
+            password::salva_password,
+            password::elimina_password,
+            password::inserisci_password,
             profili::elenca_profili,
             profili::elenca_contenitori,
             profili::nome_computer,

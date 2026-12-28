@@ -51,6 +51,14 @@ export class Comandi {
     this.inizio ??= Date.now();
   }
 
+  /**
+   * Vero se la shell aspetta un comando: il prompt è comparso e nessun Invio
+   * l'ha ancora seguito. Falso anche se la shell non segnala i suoi prompt.
+   */
+  get alPrompt(): boolean {
+    return this.prompt.length > 0 && this.inizio === undefined;
+  }
+
   /** Scorre lo storico fino al prompt precedente (-1) o successivo (1). */
   vai(verso: -1 | 1): void {
     const vivi = this.prompt.filter((marker) => !marker.isDisposed);

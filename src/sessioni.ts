@@ -12,6 +12,7 @@ import { BarraSegnalibri } from "./barraSegnalibri";
 import { osservaSchede, schedeCorrenti, type Schede } from "./schede";
 import { rinominaInLinea } from "./rinomina";
 import { scegliSegnalibro, testoDa } from "./segnalibri";
+import { scegliPassword } from "./password";
 import { creaTitolo, type Titolo } from "./titolo";
 
 function creaAmbiente(): HTMLElement {
@@ -74,6 +75,7 @@ export class Sessioni {
     // Dal menu del clic destro di un pannello.
     addEventListener("airix:guida", () => this.apriGuida());
     addEventListener("airix:segnalibri", () => (this.barra.hidden = false));
+    addEventListener("airix:password", () => void this.apriPassword());
     addEventListener("airix:cerca-segnalibri", () =>
       void this.apriSegnalibri().catch(console.error),
     );
@@ -181,6 +183,22 @@ export class Sessioni {
         avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
     }
     pannelli.mettiAFuoco();
+  }
+
+  /** Fa scegliere una password salvata e la scrive nel pannello attivo. */
+  async apriPassword(): Promise<void> {
+    const pannelli = this.pannelli;
+    const inserisci = pannelli.inserimentoNellAttivo();
+    try {
+      const nome = await scegliPassword();
+      if (nome === null) return;
+      if (inserisci) await inserisci(nome);
+      else avvisa("Il pannello attivo non ha una shell: scegline una e riprova.");
+    } catch (errore) {
+      avvisa(`Password non inserita: ${errore}.`);
+    } finally {
+      pannelli.mettiAFuoco();
+    }
   }
 
   /** Mostra la guida in una sessione sua, o passa a quella se è già aperta. */

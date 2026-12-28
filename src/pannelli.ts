@@ -12,7 +12,7 @@ import {
   type Profilo,
 } from "./profili";
 import { Sincronia } from "./sincronia";
-import { scritture, usaTerminale } from "./terminale";
+import { inserimenti, scritture, usaTerminale } from "./terminale";
 
 export type Direzione = "riga" | "colonna";
 
@@ -152,6 +152,14 @@ export class Pannelli {
     const scrivi = scritture.get(this.attivo);
     scrivi?.(dati);
     return scrivi !== undefined;
+  }
+
+  /**
+   * Come inserire una password salvata nella shell del pannello attivo; nulla
+   * se non ha una shell. Vale per quel pannello, anche se poi cambia l'attivo.
+   */
+  inserimentoNellAttivo(): ((nome: string) => Promise<void>) | undefined {
+    return inserimenti.get(this.attivo);
   }
 
   /** La cartella in cui si trova il pannello attivo, se la shell l'ha detta. */

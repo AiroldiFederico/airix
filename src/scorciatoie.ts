@@ -24,6 +24,7 @@ const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+Digit0": () => zoom(0),
   "Ctrl+NumpadAdd": () => zoom(1),
   "Ctrl+NumpadSubtract": () => zoom(-1),
+  "Ctrl+Shift+KeyP": (sessioni) => void sessioni.apriPassword(),
   "Ctrl+Shift+KeyB": (sessioni) => void sessioni.apriSegnalibri().catch(console.error),
 };
 
