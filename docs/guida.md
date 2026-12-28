@@ -305,6 +305,7 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 | Righe di storico | quante righe restano scorrendo indietro (predefinite 1000) |
 | Tema | i colori di tutta l'app |
 | Schede | dove si vedono le sessioni: in alto, a sinistra o da nessuna parte |
+| Shell dei segnalibri aperti dall'icona | PowerShell (predefinita) o una distribuzione WSL |
 | Sempre in primo piano, Finestra a tendina, Notifiche a fine comando | si accendono e si spengono da qui |
 | Schema colori del terminale | i colori del solo terminale presi da un altro tema, o "Come il tema" |
 
@@ -357,10 +358,14 @@ successive.
 
 | Comando | Effetto |
 |---|---|
-| Clic destro → un segnalibro | lo apre in una sessione nuova, in PowerShell o, per una cartella di Linux, in WSL |
+| Clic destro → un segnalibro | lo apre in una sessione nuova, nella shell scelta in Preferenze → **Shell dei segnalibri aperti dall'icona** |
 | Clic | porta Airix in primo piano, o riapre la finestra |
 | Clic destro → Avvia con Windows | mette l'icona all'accesso, senza aprire la finestra; spento finché non lo si sceglie |
 | Clic destro → Esci | chiude Airix del tutto |
+
+La shell dei segnalibri è PowerShell finché non si sceglie una distribuzione WSL: serve,
+per esempio, se le chiavi e la configurazione di `ssh` stanno in Ubuntu. Le cartelle di
+Windows si aprono comunque in PowerShell e quelle di Linux in WSL.
 
 Chiudendo la finestra le shell si chiudono, ma l'icona resta, così i segnalibri sono
 sempre a portata di mano. Windows può nasconderla sotto la freccetta `^`: basta

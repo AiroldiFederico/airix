@@ -1,7 +1,9 @@
 import type { ITheme } from "@xterm/xterm";
 
-/** I colori dell'interfaccia attorno ai terminali; sfondo e testo sono i loro. */
+/** I colori dell'interfaccia attorno ai terminali; il testo è il loro. */
 interface Interfaccia {
+  /** Scheda attiva e campi di testo; senza, lo sfondo del terminale. */
+  sfondo?: string;
   /** Barra laterale, menu, barra di ricerca. */
   superficie: string;
   /** Bordi e linee di divisione. */
@@ -81,7 +83,7 @@ export const TEMI: Tema[] = [
     nome: "Airix notte",
     scuro: true,
     terminale: {
-      background: "#0b0d12",
+      background: "#070707",
       foreground: "#d5dae5",
       cursor: "#7cc4ff",
       selectionBackground: "#24324a",
@@ -103,6 +105,7 @@ export const TEMI: Tema[] = [
       brightWhite: "#f5f7fb",
     },
     interfaccia: {
+      sfondo: "#0b0d12",
       superficie: "#11141b",
       linea: "#232936",
       tenue: "#8b94a7",

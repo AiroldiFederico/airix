@@ -5,6 +5,13 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Preferenze → Shell dei segnalibri aperti dall'icona: si può scegliere una
+  distribuzione WSL al posto di PowerShell, per esempio per gli `ssh` configurati in Ubuntu.
+
+### Cambiato
+- Tema Airix notte: lo sfondo del terminale è più scuro e neutro, senza la tinta blu.
+
 ## [1.6.0] - 2026-12-28
 
 ### Aggiunto

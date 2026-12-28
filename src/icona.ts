@@ -1,7 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Disposizione } from "./layout";
-import { elencaProfili } from "./profili";
+import { preferenze } from "./preferenze";
+import { elencaProfili, type Profilo } from "./profili";
 import {
   comandoDi,
   nomeGruppo,
@@ -56,15 +57,21 @@ export async function ascoltaIcona(apri: (sessione: DaAprire) => void): Promise<
   await prendi();
 }
 
-/** Si apre in PowerShell, o in WSL se è una cartella di Linux. */
+/**
+ * La shell scelta nelle preferenze, tranne per le cartelle dell'altro sistema:
+ * quelle di Windows si aprono in PowerShell, quelle di Linux in WSL.
+ */
+async function shellPer({ tipo, valore }: Segnalibro): Promise<Profilo> {
+  const { shellIcona } = preferenze();
+  if (tipo !== "cartella") return shellIcona;
+  if (/^([a-z]:|\\\\)/i.test(valore)) return { tipo: "powershell" };
+  if (!valore.startsWith("/") || shellIcona.tipo === "wsl") return shellIcona;
+  return (await elencaProfili()).find((profilo) => profilo.tipo === "wsl") ?? shellIcona;
+}
+
 async function sessioneDi(segnalibro: Segnalibro): Promise<DaAprire> {
-  const linux = segnalibro.tipo === "cartella" && segnalibro.valore.startsWith("/");
-  const wsl = linux && (await elencaProfili()).find(({ tipo }) => tipo === "wsl");
   return {
     nome: segnalibro.nome,
-    disposizione: {
-      profilo: wsl || { tipo: "powershell" },
-      comando: comandoDi(segnalibro),
-    },
+    disposizione: { profilo: await shellPer(segnalibro), comando: comandoDi(segnalibro) },
   };
 }

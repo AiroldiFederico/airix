@@ -4,6 +4,7 @@ import { cercaOra, controlloAttivo, impostaControllo } from "./aggiornamenti";
 import { finestrella } from "./finestrella";
 import { alternaNotifiche, notificheAttive } from "./notifiche";
 import { alternaPin, osservaPin, pinAttivo } from "./pin";
+import { elencaProfili, nomeProfilo, type Profilo } from "./profili";
 import { MODI, osservaSchede, scegliSchede, schedeCorrenti, type Schede } from "./schede";
 import { impostaTendina, tendinaAttiva } from "./tendina";
 import {
@@ -27,6 +28,8 @@ export interface Preferenze {
   storico: number;
   /** Nei pannelli senza badge, la shell o la macchina remota come badge. */
   badgeAutomatico: boolean;
+  /** La shell in cui si aprono i segnalibri scelti dall'icona accanto all'orologio. */
+  shellIcona: Profilo;
 }
 
 const PREDEFINITE: Preferenze = {
@@ -37,6 +40,7 @@ const PREDEFINITE: Preferenze = {
   lampeggia: true,
   storico: 1000,
   badgeAutomatico: true,
+  shellIcona: { tipo: "powershell" },
 };
 
 /**
@@ -129,7 +133,7 @@ export function opzioniTerminale(): ITerminalOptions {
 /** La finestra delle preferenze: ogni modifica si applica subito. */
 export async function mostraPreferenze(): Promise<void> {
   // Solo i caratteri installati: niente nomi scritti a mano che non esistono.
-  const installati = await caratteriInstallati();
+  const [installati, profili] = await Promise.all([caratteriInstallati(), elencaProfili()]);
   await finestrella<never>("Preferenze", (finestra) => {
     finestra.classList.add("preferenze");
     const griglia = document.createElement("div");
@@ -219,6 +223,22 @@ export async function mostraPreferenze(): Promise<void> {
       (modo: Schede) => scegliSchede(modo),
     );
 
+    // Una distribuzione scelta prima e poi tolta resta nell'elenco, segnalata.
+    const nomiShell = profili.map(nomeProfilo);
+    const shellScelta = nomeProfilo(correnti.shellIcona);
+    scelta(
+      "Shell dei segnalibri aperti dall'icona",
+      [...new Set([...nomiShell, shellScelta])].map((nome) => ({
+        valore: nome,
+        nome: nomiShell.includes(nome) ? nome : `${nome} (non installata)`,
+      })),
+      () => nomeProfilo(correnti.shellIcona),
+      (nome) => {
+        const shellIcona = profili.find((profilo) => nomeProfilo(profilo) === nome);
+        if (shellIcona) cambia({ shellIcona });
+      },
+    );
+
     const interruttore = (
       nome: string,
       attivo: () => boolean,
@@ -265,7 +285,10 @@ export async function mostraPreferenze(): Promise<void> {
     const ripristina = document.createElement("button");
     ripristina.className = "nuovo";
     ripristina.textContent = "Ripristina carattere, cursore e storico";
-    ripristina.onclick = () => cambia({ ...PREDEFINITE, badgeAutomatico: correnti.badgeAutomatico });
+    ripristina.onclick = () => {
+      const { badgeAutomatico, shellIcona } = correnti;
+      cambia({ ...PREDEFINITE, badgeAutomatico, shellIcona });
+    };
     const nota = document.createElement("p");
     nota.textContent =
       "Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione";
