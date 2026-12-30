@@ -106,9 +106,11 @@ export async function usaTerminale(
     terminale.write(`\r\n[${messaggio}: ${t("premi Invio per chiudere")}]\r\n`);
   };
 
-  const output = new Channel<ArrayBuffer | number>();
+  // Se il protocollo ipc fallisce una volta, Tauri passa a postMessage fino al
+  // riavvio: da lì i blocchi grandi arrivano come array di numeri.
+  const output = new Channel<ArrayBuffer | number[] | number>();
   output.onmessage = (dati) => {
-    if (dati instanceof ArrayBuffer) terminale.write(new Uint8Array(dati));
+    if (typeof dati !== "number") terminale.write(new Uint8Array(dati));
     else if (dati === 0) chiudi();
     else termina(t("processo terminato con codice {codice}", { codice: dati }));
   };
