@@ -129,6 +129,7 @@ export const fr = [
   riga("clic molette", "colle, dans un panneau"),
   riga("Ctrl+V avec une image", "l'enregistre et colle son chemin (Claude Code)"),
   riga("Ctrl+C sans sélection", "interrompt la commande en cours"),
+  riga("clic sur un lien", "l'ouvre dans le navigateur"),
   riga("clic droit → Épingler", "marque la ligne ; la flèche en bas y ramène"),
   riga("Ctrl+Shift+F", "cherche dans l'historique (Entrée, Maj+Entrée)"),
   riga("Ctrl+Shift+↑  ↓", "saute à la commande précédente ou suivante"),

@@ -129,6 +129,7 @@ export const en = [
   riga("middle-click", "paste, inside a pane"),
   riga("Ctrl+V with an image", "save it and paste its path, e.g. for Claude Code"),
   riga("Ctrl+C with no selection", "interrupt the running command"),
+  riga("click a link", "open it in the browser"),
   riga("right-click → Pin line", "mark it; the arrow at the bottom goes back to it"),
   riga("Ctrl+Shift+F", "search the scrollback (Enter, Shift+Enter, Esc)"),
   riga("Ctrl+Shift+↑  ↓", "jump to the previous or next command"),

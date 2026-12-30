@@ -6,6 +6,7 @@ mod appunti;
 mod caratteri;
 mod icona;
 mod lingua;
+mod link;
 mod notifiche;
 mod password;
 mod profili;
@@ -60,6 +61,7 @@ fn main() {
             icona::aggiorna_icona,
             icona::segnalibri_in_attesa,
             lingua::imposta_lingua,
+            link::apri_link,
             notifiche::notifica,
             password::elenca_password,
             password::salva_password,

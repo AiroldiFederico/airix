@@ -298,6 +298,7 @@ versione vecchia che non li prevede.
 | `Ctrl+V` con un'immagine o un file copiato | incolla il suo percorso |
 | `Ctrl+C` senza selezione | interrompe il comando in corso |
 | Doppio clic | seleziona una parola, per esempio il nome di un file |
+| Clic su un link | lo apre nel browser; con il mouse sopra, in basso si legge l'indirizzo |
 | Clic destro | menu con dividi, copia, incolla e le altre voci, con le loro scorciatoie |
 | Rotella del mouse | scorre lo storico |
 | `Ctrl+Shift+↑` `Ctrl+Shift+↓` | salta al comando precedente o successivo nello storico |

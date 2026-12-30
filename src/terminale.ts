@@ -15,6 +15,7 @@ import { tastiPer } from "./segnalibri";
 import { Trigger, gestisciTrigger } from "./trigger";
 import type { Sincronia } from "./sincronia";
 import { osservaTema, schemaCorrente, type Schema } from "./temi";
+import { Link } from "./link";
 import { t } from "./lingua";
 
 /** I colori del tema per xterm.js; il righello a destra non ha il bordo. */
@@ -85,6 +86,7 @@ export async function usaTerminale(
   adatta.fit();
   const ricerca = new Ricerca(contenitore, terminale);
   new Trigger(terminale);
+  terminale.loadAddon(new Link(contenitore));
   fermaVista(terminale, contenitore);
   const attivita = new Attivita(allAttivita);
   const comandi = new Comandi(

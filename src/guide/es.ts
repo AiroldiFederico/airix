@@ -129,6 +129,7 @@ export const es = [
   riga("clic con la rueda", "pega, dentro de un panel"),
   riga("Ctrl+V con una imagen", "la guarda y pega su ruta, p. ej. en Claude Code"),
   riga("Ctrl+C sin selección", "interrumpe el comando en curso"),
+  riga("clic en un enlace", "lo abre en el navegador"),
   riga("clic derecho → Fijar", "marca la línea; la flecha de abajo vuelve a ella"),
   riga("Ctrl+Shift+F", "busca en el historial (Intro, Mayús+Intro, Esc)"),
   riga("Ctrl+Shift+↑  ↓", "salta al comando anterior o siguiente"),

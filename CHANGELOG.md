@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Corretto
+- Un clic su un link lo apre nel browser, senza avvisi e senza `Ctrl`. Vale anche per gli
+  indirizzi scritti per esteso, che prima non si potevano cliccare; con il mouse sopra, in
+  basso a sinistra si legge dove porta il link.
+
 ## [1.11.0] - 2026-12-30
 
 ### Aggiunto

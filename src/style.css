@@ -231,6 +231,29 @@ body,
   padding: 6px;
 }
 
+/* Con il mouse su un link: dove porta davvero, come nei browser. */
+.indirizzo-link {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 11;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 3px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 12px "Segoe UI", sans-serif;
+  color: var(--testo);
+  background: var(--sfondo);
+  border: 1px solid var(--linea);
+  pointer-events: none;
+}
+
+.indirizzo-link[hidden] {
+  display: none;
+}
+
 /* Residuo di xterm.js: lo scorrimento ormai lo disegna un altro elemento. */
 .pannello .xterm .xterm-viewport {
   overflow: hidden;

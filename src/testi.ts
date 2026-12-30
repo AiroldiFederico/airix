@@ -519,6 +519,7 @@ export const TESTI = {
   "processo terminato con codice {codice}": ["process exited with code {codice}", "processus terminé avec le code {codice}", "proceso terminado con código {codice}"],
   "impossibile avviare la shell, {errore}": ["could not start the shell, {errore}", "impossible de démarrer le shell, {errore}", "no se ha podido iniciar la shell, {errore}"],
   "Non incollato: {errore}.": ["Not pasted: {errore}.", "Non collé : {errore}.", "No pegado: {errore}."],
+  "Link non aperto: {errore}.": ["Link not opened: {errore}.", "Lien non ouvert : {errore}.", "Enlace no abierto: {errore}."],
   "Dividi a destra": ["Split right", "Diviser à droite", "Dividir a la derecha"],
   "Dividi in basso": ["Split down", "Diviser en bas", "Dividir abajo"],
   "Badge…": ["Badge…", "Badge…", "Etiqueta…"],

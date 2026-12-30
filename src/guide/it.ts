@@ -132,6 +132,7 @@ export const it = [
   riga("clic con la rotella", "incolla, dentro un pannello"),
   riga("Ctrl+V con un'immagine", "la salva e incolla il percorso, es. per Claude Code"),
   riga("Ctrl+C senza selezione", "interrompe il comando in corso"),
+  riga("clic su un link", "lo apre nel browser"),
   riga("clic destro → Fissa riga", "la segna; la freccetta in basso ci riporta"),
   riga("Ctrl+Shift+F", "cerca nello storico (Invio, Maiusc+Invio, Esc)"),
   riga("Ctrl+Shift+↑  ↓", "salta al comando precedente o successivo"),
