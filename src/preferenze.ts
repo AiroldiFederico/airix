@@ -33,6 +33,8 @@ export interface Preferenze {
   badgeAutomatico: boolean;
   /** La shell in cui si aprono i segnalibri scelti dall'icona accanto all'orologio. */
   shellIcona: Profilo;
+  /** Prima di chiudere un pannello, una sessione o la finestra con delle shell. */
+  confermaChiusura: boolean;
 }
 
 const PREDEFINITE: Preferenze = {
@@ -44,6 +46,7 @@ const PREDEFINITE: Preferenze = {
   storico: 1000,
   badgeAutomatico: true,
   shellIcona: { tipo: "powershell" },
+  confermaChiusura: true,
 };
 
 /**
@@ -285,6 +288,11 @@ async function apriPreferenze(): Promise<"lingua" | null> {
       impostaTendina(!tendinaAttiva()),
     );
     interruttore(t("Notifiche a fine comando"), notificheAttive, alternaNotifiche);
+    interruttore(
+      t("Chiedi conferma prima di chiudere"),
+      () => correnti.confermaChiusura,
+      () => cambia({ confermaChiusura: !correnti.confermaChiusura }),
+    );
 
     // Le stesse scelte cambiano anche da fuori: Ctrl+rotella, Ctrl+Alt+P.
     function rileggiTutto() {
@@ -306,8 +314,8 @@ async function apriPreferenze(): Promise<"lingua" | null> {
     ripristina.className = "nuovo";
     ripristina.textContent = t("Ripristina carattere, cursore e storico");
     ripristina.onclick = () => {
-      const { badgeAutomatico, shellIcona } = correnti;
-      cambia({ ...PREDEFINITE, badgeAutomatico, shellIcona });
+      const { badgeAutomatico, shellIcona, confermaChiusura } = correnti;
+      cambia({ ...PREDEFINITE, badgeAutomatico, shellIcona, confermaChiusura });
     };
     const nota = document.createElement("p");
     nota.textContent =

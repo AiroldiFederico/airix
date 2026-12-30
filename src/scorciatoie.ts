@@ -5,7 +5,7 @@ import type { Sessioni } from "./sessioni";
 const AZIONI: Record<string, (sessioni: Sessioni) => void> = {
   "Ctrl+Alt+KeyR": ({ pannelli }) => pannelli.dividi("riga"),
   "Ctrl+Alt+KeyD": ({ pannelli }) => pannelli.dividi("colonna"),
-  "Ctrl+Shift+KeyW": ({ pannelli }) => pannelli.chiudi(),
+  "Ctrl+Shift+KeyW": ({ pannelli }) => void pannelli.chiediChiudi(),
   "Ctrl+Alt+KeyS": ({ pannelli }) => pannelli.sincronia.alternaTutte(),
   "Ctrl+Alt+KeyP": () => void alternaPin(),
   "Alt+ArrowLeft": ({ pannelli }) => pannelli.spostati(-1, 0),

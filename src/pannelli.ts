@@ -1,4 +1,5 @@
 import { chiediBadge, mostraBadge } from "./badge";
+import { confermaChiusura, type Viva } from "./conferma";
 import { connessione } from "./connessioni";
 import { usaGuida } from "./guida";
 import type { Disposizione } from "./layout";
@@ -14,7 +15,7 @@ import {
 } from "./profili";
 import { Sincronia } from "./sincronia";
 import { inCorso, inserimenti, scritture, usaTerminale } from "./terminale";
-import { etichetta } from "./lingua";
+import { etichetta, t } from "./lingua";
 
 export type Direzione = "riga" | "colonna";
 
@@ -65,7 +66,7 @@ export class Pannelli {
       if (!pannello || !this.aperti.has(pannello)) return;
       const azione = (evento as CustomEvent<Azione>).detail;
       this.attivo = pannello;
-      if (azione === "chiudi") this.chiudi(pannello);
+      if (azione === "chiudi") void this.chiediChiudi(pannello);
       else if (azione === "badge") void this.cambiaBadge(pannello);
       else this.dividi(azione);
     });
@@ -125,7 +126,23 @@ export class Pannelli {
     );
   }
 
-  chiudi(pannello = this.attivo): void {
+  /** Le shell ancora vive, di tutti i pannelli o solo di quelli indicati. */
+  vive(pannelli: Iterable<HTMLElement> = this.aperti.keys()): Viva[] {
+    return [...pannelli].flatMap((pannello) => {
+      const comando = inCorso.get(pannello);
+      return comando ? { comando: comando() } : [];
+    });
+  }
+
+  /** Chiude `pannello` su richiesta di chi usa Airix, che prima conferma. */
+  async chiediChiudi(pannello = this.attivo): Promise<void> {
+    if (await confermaChiusura(t("Chiudere il pannello?"), this.vive([pannello])))
+      this.chiudi(pannello);
+    else if (this.aperti.has(pannello)) this.mettiAFuoco(pannello);
+  }
+
+  /** Chiude `pannello` senza chiedere, per esempio perché la shell è finita. */
+  private chiudi(pannello: HTMLElement): void {
     const fermo = this.aperti.get(pannello);
     if (!fermo) return;
     this.aperti.delete(pannello);
@@ -316,7 +333,7 @@ export class Pannelli {
       evento.preventDefault();
       evento.stopPropagation();
     };
-    chiudi.onclick = () => this.chiudi(pannello);
+    chiudi.onclick = () => void this.chiediChiudi(pannello);
     return chiudi;
   }
 

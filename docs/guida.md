@@ -34,7 +34,7 @@ se un container nel frattempo è fermo, si sceglie di nuovo la shell.
 | `Ctrl+Alt+R`, clic destro → Dividi a destra o il pulsante in alto a sinistra | divide a destra |
 | `Ctrl+Alt+D`, clic destro → Dividi in basso o il pulsante in alto a sinistra | divide in basso |
 | `Alt+frecce` | passa al pannello vicino |
-| `Ctrl+Shift+W`, clic destro → Chiudi pannello o la ✕ in alto a destra nel pannello | chiude il pannello, senza chiedere conferma |
+| `Ctrl+Shift+W`, clic destro → Chiudi pannello o la ✕ in alto a destra nel pannello | chiude il pannello, dopo una conferma |
 | Trascinare il bordo | ridimensiona |
 | Doppio clic sul bordo | riporta i due lati a metà |
 | Trascinare la maniglia in alto | sposta il pannello |
@@ -48,6 +48,11 @@ due si scambiano di posto. Rilasciando fuori da un pannello non cambia nulla.
 Il pannello attivo ha il bordo azzurro. Anche `exit` chiude il pannello; se la
 shell segnala un errore, il messaggio resta visibile finché si preme `Invio`.
 Chiudendo l'ultimo pannello si chiude la sessione.
+
+Prima di chiudere un pannello, una sessione o la finestra, Airix chiede conferma
+e mostra i comandi in esecuzione che conosce. `Invio` o `Esc` annullano, così un tasto
+di troppo non chiude nulla. Con `exit`, o se non ci sono shell aperte, non chiede.
+La domanda si spegne in Preferenze → **Chiedi conferma prima di chiudere**.
 
 Dividendo un pannello, il nuovo si apre nella stessa cartella se si sceglie la
 stessa shell: PowerShell e bash comunicano ad Airix la cartella a ogni prompt.
@@ -87,7 +92,7 @@ resta il nome che hai scelto.
 | `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
 | Clic su una scheda o su un nome nella barra laterale | passa a quella sessione |
 | Doppio clic sul nome della sessione | lo rinomina: nella scheda, nella barra laterale o, senza schede, al centro della barra del titolo; `Invio` conferma, `Esc` annulla |
-| ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli |
+| ✕ sulla scheda o clic con la rotella | chiude la sessione e tutti i suoi pannelli, dopo una conferma |
 | `F12` o il pulsante in alto a sinistra | mostra o nasconde la barra laterale, con i segnalibri |
 | Trascinare il bordo della barra laterale | la allarga o la stringe; il doppio clic torna alla larghezza predefinita |
 
@@ -311,7 +316,7 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 | Tema | i colori di tutta l'app |
 | Schede | dove si vedono le sessioni: in alto, a sinistra o da nessuna parte |
 | Shell dei segnalibri aperti dall'icona | PowerShell (predefinita) o una distribuzione WSL |
-| Sempre in primo piano, Finestra a tendina, Notifiche a fine comando | si accendono e si spengono da qui |
+| Sempre in primo piano, Finestra a tendina, Notifiche a fine comando, Chiedi conferma prima di chiudere | si accendono e si spengono da qui |
 | Schema colori del terminale | i colori del solo terminale presi da un altro tema, o "Come il tema" |
 
 | Comando | Effetto |

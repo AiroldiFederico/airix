@@ -1176,6 +1176,12 @@ body,
   color: #fff;
 }
 
+/* Quale pulsante preme Invio. */
+.finestrella .azioni button:focus {
+  outline: 2px solid var(--testo);
+  outline-offset: 2px;
+}
+
 .finestrella .azioni button:disabled {
   opacity: 0.6;
 }

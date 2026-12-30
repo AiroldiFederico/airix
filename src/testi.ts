@@ -21,6 +21,23 @@ export const TESTI = {
   "Sposta su": ["Move up", "Monter", "Subir"],
   "Sposta giù": ["Move down", "Descendre", "Bajar"],
 
+  // Conferma di chiusura
+  "Annulla": ["Cancel", "Annuler", "Cancelar"],
+  "Chiudere il pannello?": ["Close the pane?", "Fermer le panneau ?", "¿Cerrar el panel?"],
+  'Chiudere la sessione "{nome}"?': [
+    'Close the session "{nome}"?',
+    "Fermer la session « {nome} » ?",
+    '¿Cerrar la sesión "{nome}"?',
+  ],
+  "Chiudere la finestra di Airix?": ["Close the Airix window?", "Fermer la fenêtre d'Airix ?", "¿Cerrar la ventana de Airix?"],
+  "Shell aperte: {numero}": ["Open shells: {numero}", "Shells ouverts : {numero}", "Shells abiertas: {numero}"],
+  "In esecuzione:": ["Running:", "En cours d'exécution :", "En ejecución:"],
+  "Ciò che è in esecuzione si interrompe.": [
+    "Anything still running will be stopped.",
+    "Tout ce qui est en cours d'exécution sera interrompu.",
+    "Lo que esté en ejecución se interrumpirá.",
+  ],
+
   // Aggiornamenti
   "Hai già l'ultima versione, Airix {versione}.": [
     "You already have the latest version, Airix {versione}.",
@@ -254,6 +271,7 @@ export const TESTI = {
   "Sempre in primo piano (Ctrl+Alt+P)": ["Always on top (Ctrl+Alt+P)", "Toujours au premier plan (Ctrl+Alt+P)", "Siempre visible (Ctrl+Alt+P)"],
   "Finestra a tendina (Win+\\)": ["Drop-down window (Win+\\)", "Fenêtre déroulante (Win+\\)", "Ventana desplegable (Win+\\)"],
   "Notifiche a fine comando": ["Notify when a command finishes", "Notifier la fin des commandes", "Notificar al terminar un comando"],
+  "Chiedi conferma prima di chiudere": ["Ask before closing", "Demander confirmation avant de fermer", "Pedir confirmación antes de cerrar"],
   "Ripristina carattere, cursore e storico": ["Reset font, cursor and scrollback", "Réinitialiser police, curseur et historique", "Restablecer fuente, cursor e historial"],
   "Le modifiche si vedono subito · Esc chiude · Ctrl+rotella cambia la dimensione": [
     "Changes apply immediately · Esc closes · Ctrl+wheel changes the size",

@@ -34,7 +34,7 @@ export const scritture = new WeakMap<HTMLElement, (dati: string) => void>();
  */
 export const inserimenti = new WeakMap<HTMLElement, (nome: string) => Promise<void>>();
 
-/** Per ogni pannello con una shell, il comando che sta eseguendo, se si conosce. */
+/** Per ogni pannello con una shell viva, il comando che sta eseguendo, se si conosce. */
 export const inCorso = new WeakMap<HTMLElement, () => string | undefined>();
 
 export interface Opzioni {
@@ -102,6 +102,7 @@ export async function usaTerminale(
   let terminata = false;
   const termina = (messaggio: string) => {
     terminata = true;
+    inCorso.delete(contenitore);
     terminale.write(`\r\n[${messaggio}: ${t("premi Invio per chiudere")}]\r\n`);
   };
 

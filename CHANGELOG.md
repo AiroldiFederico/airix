@@ -5,6 +5,11 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Conferma prima di chiudere un pannello, una sessione o la finestra con delle shell
+  aperte, con i comandi in esecuzione. Si spegne in Preferenze → Chiedi conferma prima di
+  chiudere.
+
 ## [1.8.0] - 2026-12-28
 
 ### Aggiunto

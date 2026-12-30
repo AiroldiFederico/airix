@@ -7,8 +7,10 @@ import {
   scegliLayout,
   type Disposizione,
 } from "./layout";
+import { confermaChiusura } from "./conferma";
 import { avvisa, mostraMenu } from "./menu";
 import { Pannelli } from "./pannelli";
+import { preferenze } from "./preferenze";
 import type { DaAprire } from "./icona";
 import { BarraSegnalibri } from "./barraSegnalibri";
 import { creaBordoBarra } from "./larghezzaBarra";
@@ -98,6 +100,12 @@ export class Sessioni {
     addEventListener("airix:cerca-segnalibri", () =>
       void this.apriSegnalibri().catch(console.error),
     );
+    // La X, Alt+F4 o la barra delle applicazioni: tutte passano di qui.
+    void getCurrentWindow()
+      .onCloseRequested(async (evento) => {
+        if (!(await this.confermaUscita())) evento.preventDefault();
+      })
+      .catch(console.error);
     if (!iniziali.length) this.nuova();
     for (const { disposizione, nome } of iniziali) this.nuova(disposizione, nome);
   }
@@ -151,11 +159,11 @@ export class Sessioni {
     sessione.pannelli.osservaAmbiente(() => this.mostraNome(sessione));
     // Clic con la rotella su una scheda: la chiude, come nei browser.
     scheda.onauxclick = (evento) => {
-      if (evento.button === 1) sessione.pannelli.chiudiTutti();
+      if (evento.button === 1) void this.chiediChiudi(sessione);
     };
     chiudi.onclick = (evento) => {
       evento.stopPropagation();
-      sessione.pannelli.chiudiTutti();
+      void this.chiediChiudi(sessione);
     };
     // Si accende dalla scorciatoia o dal menu di un pannello: qui si mostra.
     sessione.pannelli.sincronia.osserva((qualcuna) => {
@@ -321,6 +329,28 @@ export class Sessioni {
     sessione.voce.scrollIntoView({ block: "nearest" });
     sessione.scheda.scrollIntoView({ inline: "nearest" });
     sessione.pannelli.mettiAFuoco();
+  }
+
+  /** Chiude `sessione` con i suoi pannelli, dopo la conferma. */
+  private async chiediChiudi(sessione: Sessione): Promise<void> {
+    const titolo = t('Chiudere la sessione "{nome}"?', { nome: nomeDi(sessione) });
+    if (await confermaChiusura(titolo, sessione.pannelli.vive())) sessione.pannelli.chiudiTutti();
+    else this.pannelli.mettiAFuoco();
+  }
+
+  /** Chiede conferma prima di chiudere la finestra con tutte le sue shell. */
+  private async confermaUscita(): Promise<boolean> {
+    const vive = this.aperte.flatMap(({ pannelli }) => pannelli.vive());
+    if (vive.length && preferenze().confermaChiusura) {
+      // Dalla barra delle applicazioni si chiude anche ridotta a icona: la
+      // domanda si deve vedere.
+      const finestra = getCurrentWindow();
+      await finestra.unminimize().catch(console.error);
+      await finestra.setFocus().catch(console.error);
+    }
+    if (await confermaChiusura(t("Chiudere la finestra di Airix?"), vive)) return true;
+    if (this.aperte.length) this.pannelli.mettiAFuoco();
+    return false;
   }
 
   private elimina(sessione: Sessione): void {
