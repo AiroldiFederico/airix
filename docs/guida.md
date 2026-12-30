@@ -1,7 +1,19 @@
 # Guida ai comandi
 
 La stessa guida, illustrata, si apre dentro Airix con `F1` o con il clic destro →
-**Come funziona**, e da sola al primo avvio. Si chiude con `q` o `Esc`.
+**Come funziona**, e da sola al primo avvio. Ogni sezione mostra i suoi comandi con
+un'animazione; l'ultima, **Tutti i comandi**, li elenca.
+
+| Comando | Effetto |
+|---|---|
+| `↑` `↓` o clic | cambia sezione |
+| `Spazio` | mette in pausa l'animazione o la riprende |
+| Clic su un comando | riparte da quello |
+| `→` `←` | entra nell'elenco di tutti i comandi, o ne esce |
+| `q` o `Esc` | chiude la guida |
+
+Se in Windows gli effetti di animazione sono spenti, ogni comando mostra subito il
+suo effetto e si va avanti con i clic.
 
 ## Scelta della shell
 

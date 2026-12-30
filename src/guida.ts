@@ -1,84 +1,144 @@
-import { FitAddon } from "@xterm/addon-fit";
-import { Terminal } from "@xterm/xterm";
-import { en } from "./guide/en";
-import { es } from "./guide/es";
-import { fr } from "./guide/fr";
-import { it } from "./guide/it";
-import { linguaCorrente, osservaLingua, type Lingua } from "./lingua";
-import { opzioniTerminale, osservaPreferenze } from "./preferenze";
-import { osservaTema, schemaCorrente, type Schema } from "./temi";
+import "./guide/guida.css";
+import { mostraElenco } from "./guide/elenco";
+import { crea, mostraScena, type Scena } from "./guide/scena";
+import { scenaLayout } from "./guide/scenaLayout";
+import { scenaPannelli } from "./guide/scenaPannelli";
+import { scenaSegnalibri } from "./guide/scenaSegnalibri";
+import { scenaSessioni } from "./guide/scenaSessioni";
+import { scenaSincronia } from "./guide/scenaSincronia";
+import { scenaTrigger } from "./guide/scenaTrigger";
+import { etichetta, type Testo } from "./lingua";
+import { osservaTema, schemaCorrente } from "./temi";
 
-/** Il testo della guida in ogni lingua. */
-const GUIDE: Record<Lingua, string[]> = { it, en, fr, es };
+/** Una sezione della guida, scelta dalla colonna a sinistra. */
+interface Sezione {
+  nome: Testo;
+  /** La riempie finché `fermo` non scatta; restituisce i suoi tasti, se ne ha. */
+  mostra: (contenitore: HTMLElement, fermo: AbortSignal, uscite: Uscite) => Tasti;
+}
 
-/** Della guida contano solo carattere, dimensione e interlinea. */
-const carattere = () => {
-  const { fontFamily, fontSize, lineHeight } = opzioniTerminale();
-  return { fontFamily, fontSize, lineHeight };
-};
+interface Uscite {
+  /** Chiude la guida. */
+  chiudi: () => void;
+  /** Ridà il fuoco alla colonna delle sezioni. */
+  torna: () => void;
+}
 
-const colori = ({ terminale }: Schema) => ({
-  ...terminale,
-  overviewRulerBorder: terminale.background,
+/** Cosa fanno nella sezione i tasti premuti dalla colonna. */
+interface Tasti {
+  /** `Invio` o `→`. */
+  entra?: () => void;
+  /** `Spazio`. */
+  pausa?: () => void;
+}
+
+const animata = (nome: Testo, scena: () => Scena): Sezione => ({
+  nome,
+  mostra: (contenitore, fermo) => ({ pausa: mostraScena(contenitore, scena(), fermo) }),
 });
 
+const SEZIONI: Sezione[] = [
+  animata("Pannelli", scenaPannelli),
+  animata("Sessioni", scenaSessioni),
+  animata("Layout salvati", scenaLayout),
+  animata("Segnalibri", scenaSegnalibri),
+  animata("Input sincronizzato", scenaSincronia),
+  animata("Trigger", scenaTrigger),
+  {
+    nome: "Tutti i comandi",
+    mostra: (contenitore, fermo, { chiudi, torna }) => {
+      contenitore.classList.add("elenco-comandi");
+      return { entra: mostraElenco(contenitore, fermo, chiudi, torna) };
+    },
+  },
+];
+
 /**
- * Mostra la guida in `contenitore`, in un terminale senza shell. Finisce con
- * `q` o `Esc`, o quando `fermo` scatta.
+ * Mostra la guida in `contenitore`: le sezioni a sinistra, accanto quella
+ * scelta. Finisce con `q` o `Esc`, o quando `fermo` scatta.
  */
 export async function usaGuida(
   contenitore: HTMLElement,
   fuoco: boolean,
   fermo: AbortSignal,
 ): Promise<void> {
-  const terminale = new Terminal({
-    ...carattere(),
-    cursorInactiveStyle: "none",
-    cursorStyle: "bar",
-    cursorWidth: 1,
-    disableStdin: false,
-    theme: colori(schemaCorrente()),
-  });
-  const adatta = new FitAddon();
-  terminale.loadAddon(adatta);
-  terminale.open(contenitore);
-  adatta.fit();
-  const mostra = () => {
-    terminale.reset();
-    // Il cursore non serve: la guida si legge soltanto.
-    terminale.write("\x1b[?25l");
-    terminale.write(GUIDE[linguaCorrente()].join("\r\n"), () => terminale.scrollToTop());
-  };
-  mostra();
-  const ignoraLingua = osservaLingua(mostra);
-
   let chiudi!: () => void;
   const chiusa = new Promise<void>((risolvi) => (chiudi = risolvi));
   fermo.addEventListener("abort", chiudi);
-  terminale.attachCustomKeyEventHandler((evento) => {
-    if (evento.type !== "keydown" || evento.ctrlKey || evento.altKey) return true;
-    const righe = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10 }[evento.key];
-    if (righe) terminale.scrollLines(righe);
-    else if (evento.key === "Home") terminale.scrollToTop();
-    else if (evento.key === "End") terminale.scrollToBottom();
-    else if (evento.key === "q" || evento.key === "Escape") chiudi();
-    return false;
+
+  const guida = crea("div", "guida");
+  const colonna = crea("nav");
+  const elenco = crea("div", "sezioni");
+  elenco.setAttribute("role", "tablist");
+  const aiuto = crea("p");
+  etichetta(aiuto, { testo: "↑ ↓ cambia sezione · Esc chiude" });
+  colonna.append(elenco, aiuto);
+  guida.append(colonna);
+
+  let scelta = 0;
+  let sezione: AbortController | undefined;
+  let tasti: Tasti = {};
+  const torna = () => voci[scelta].focus();
+  const voci = SEZIONI.map(({ nome }, indice) => {
+    // Non un pulsante: `mettiAFuoco` deve trovare la voce scelta, non la prima.
+    const voce = crea("div");
+    voce.setAttribute("role", "tab");
+    etichetta(voce, { testo: nome });
+    voce.onclick = () => {
+      scegli(indice);
+      torna();
+    };
+    elenco.append(voce);
+    return voce;
   });
-  const ignoraTema = osservaTema(() => (terminale.options.theme = colori(schemaCorrente())));
-  const ignoraPreferenze = osservaPreferenze(() => {
-    Object.assign(terminale.options, carattere());
-    adatta.fit();
+
+  function scegli(indice: number): void {
+    if (sezione && indice === scelta) return;
+    scelta = indice;
+    voci.forEach((voce, altro) => {
+      voce.setAttribute("aria-selected", String(altro === indice));
+      voce.tabIndex = altro === indice ? 0 : -1;
+    });
+    sezione?.abort();
+    sezione = new AbortController();
+    guida.querySelector(":scope > .sezione-guida")?.remove();
+    const spazio = crea("div", "sezione-guida");
+    spazio.setAttribute("role", "tabpanel");
+    guida.append(spazio);
+    tasti = SEZIONI[indice].mostra(spazio, sezione.signal, { chiudi, torna });
+  }
+
+  guida.addEventListener("keydown", (evento) => {
+    // L'elenco dei comandi gestisce i tasti da sé.
+    if ((evento.target as Element).matches("textarea")) return;
+    if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
+    const { key } = evento;
+    if (key === "Escape" || key === "q") chiudi();
+    else if (key === "ArrowDown" || key === "ArrowUp") {
+      const nuova = scelta + (key === "ArrowDown" ? 1 : -1);
+      if (nuova >= 0 && nuova < SEZIONI.length) scegli(nuova);
+      torna();
+    } else if (!(evento.target as Element).matches("[role=tab]")) return;
+    else if (key === "Enter" || key === "ArrowRight") tasti.entra?.();
+    else if (key === " ") tasti.pausa?.();
+    else return;
+    evento.preventDefault();
   });
-  const osservatore = new ResizeObserver(() => {
-    if (contenitore.clientWidth > 0 && contenitore.clientHeight > 0) adatta.fit();
-  });
-  osservatore.observe(contenitore);
-  if (fuoco) terminale.focus();
+
+  // Le finestre disegnate nelle scene hanno i colori del terminale.
+  const colora = () => {
+    const { green, foreground } = schemaCorrente().terminale;
+    guida.style.setProperty("--verde-terminale", green ?? foreground);
+  };
+  colora();
+  const ignoraTema = osservaTema(colora);
+
+  contenitore.append(guida);
+  scegli(0);
+  if (fuoco) torna();
 
   await chiusa;
-  ignoraLingua();
   ignoraTema();
-  ignoraPreferenze();
-  osservatore.disconnect();
-  terminale.dispose();
+  sezione?.abort();
+  guida.remove();
 }

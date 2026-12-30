@@ -1,0 +1,622 @@
+/* La guida: le sezioni a sinistra, accanto quella scelta. */
+.guida {
+  /* Il colore del tema tirato verso la pietra: la finestra disegnata, che ha
+     lo sfondo del terminale, così si stacca. */
+  --pietra: color-mix(in srgb, #8f867b 20%, var(--sfondo));
+  /* Sulla pietra il testo secondario del tema si leggerebbe poco. */
+  --secondario: color-mix(in srgb, var(--testo) 55%, var(--tenue));
+  display: grid;
+  grid-template: minmax(0, 1fr) / 180px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: var(--pietra);
+  color: var(--testo);
+  font: 14px / 1.45 "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+/* Un pannello può essere stretto anche in una finestra larga. */
+.pannello:has(> .guida) {
+  container: guida / inline-size;
+}
+
+.guida nav {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 12px 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--linea);
+  background: color-mix(in srgb, #8f867b 10%, var(--superficie));
+}
+
+.guida nav p {
+  margin: 12px 10px 0;
+  color: var(--secondario);
+  font-size: 12px;
+}
+
+.guida .sezioni {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guida [role="tab"] {
+  padding: 6px 10px;
+  border-radius: 4px;
+  outline: none;
+  color: var(--secondario);
+  cursor: default;
+}
+
+.guida [role="tab"]:hover {
+  background: var(--evidenza);
+}
+
+.guida [role="tab"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--testo) 18%, var(--superficie));
+  color: var(--testo);
+}
+
+.guida :is([role="tab"], button):focus-visible {
+  outline: 2px solid var(--accento);
+  outline-offset: -2px;
+}
+
+.sezione-guida {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+
+.sezione-guida.elenco-comandi {
+  padding: 0;
+  overflow: hidden;
+  background: var(--sfondo-terminale);
+}
+
+.sezione-guida h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sezione-guida .introduzione {
+  max-width: 62ch;
+  margin: 0 0 20px;
+  color: var(--secondario);
+}
+
+.corpo-scena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 24px;
+  align-items: start;
+  max-width: 1040px;
+}
+
+.sotto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  margin-top: 14px;
+}
+
+.guida kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--linea);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--superficie);
+  color: var(--testo);
+  font: 12px / 16px "Segoe UI", sans-serif;
+}
+
+.guida .tasti {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* I tasti sotto il disegno si abbassano quando il comando parte. */
+.comando kbd {
+  padding: 4px 12px;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 20px;
+  transition:
+    transform 0.1s,
+    background 0.1s;
+}
+
+.comando.premuto kbd {
+  border-color: var(--accento);
+  background: color-mix(in srgb, var(--accento) 30%, var(--superficie));
+  transform: translateY(2px);
+}
+
+.guida .pausa {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--secondario);
+  font: 14px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
+.guida .pausa:hover {
+  background: var(--evidenza);
+  color: var(--testo);
+}
+
+.guida .passi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guida .passi button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--secondario);
+  font: 13px / 1.35 "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+.guida .passi button:hover {
+  background: var(--evidenza);
+}
+
+.guida .passi button[aria-current] {
+  background: color-mix(in srgb, var(--accento) 16%, transparent);
+  color: var(--testo);
+}
+
+/* Una finestra di Airix in miniatura, con i colori del tema. */
+.finestra-finta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--sfondo-terminale);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.barra-finta {
+  display: flex;
+  flex: 0 0 26px;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--tenue);
+  font-size: 11px;
+  line-height: 26px;
+}
+
+.schede-finte {
+  display: flex;
+}
+
+.schede-finte span {
+  padding: 0 14px;
+  border-right: 1px solid var(--linea);
+}
+
+.schede-finte .attiva {
+  background: var(--sfondo);
+  box-shadow: inset 0 2px 0 var(--accento);
+  color: var(--testo);
+}
+
+.barra-finta i {
+  padding: 0 4px 0 12px;
+  font: 8px / 26px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  letter-spacing: 12px;
+}
+
+.finestra-finta {
+  --moto: 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.corpo-finto {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.area-finta {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Trascinando, il pannello segue il puntatore: stesso tempo, stessa curva. */
+.finestra-finta.trascina {
+  --moto: 1.1s ease-in-out;
+}
+
+.pannello-finto {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--sfondo-terminale);
+  box-shadow: 0 0 0 0.5px var(--linea);
+  color: var(--testo-terminale);
+  transition:
+    left var(--moto),
+    top var(--moto),
+    width var(--moto),
+    height var(--moto),
+    opacity 0.2s;
+}
+
+.pannello-finto.assente {
+  opacity: 0;
+}
+
+.pannello-finto.attivo {
+  z-index: 1;
+}
+
+.pannello-finto.attivo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accento);
+}
+
+.pannello-finto.preso {
+  opacity: 0.75;
+}
+
+.pannello-finto .righe {
+  padding: 12px 10px;
+  font: 11px / 1.55 "Cascadia Mono", Consolas, monospace;
+  white-space: pre;
+}
+
+.pannello-finto b {
+  color: var(--verde-terminale);
+  font-weight: 400;
+}
+
+.pannello-finto .uscita {
+  opacity: 0.7;
+}
+
+.pannello-finto .cursore {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  background: currentColor;
+  vertical-align: -2px;
+}
+
+/* Il numero fa riconoscere un pannello anche dopo che si è spostato. */
+.pannello-finto .numero {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  font: 600 34px / 1.2 "Segoe UI", sans-serif;
+  opacity: 0.22;
+}
+
+.pannello-finto .presa {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 9px;
+  border-radius: 0 0 5px 5px;
+  background: var(--tenue);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+
+.pannello-finto.preso .presa {
+  opacity: 1;
+}
+
+.anteprima-finta {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 2px solid var(--accento);
+  background: color-mix(in srgb, var(--accento) 20%, transparent);
+  opacity: 0;
+}
+
+.anteprima-finta.visibile {
+  opacity: 1;
+}
+
+.puntatore {
+  position: absolute;
+  z-index: 3;
+  width: 14px;
+  height: 20px;
+  background: #fff;
+  clip-path: polygon(0 0, 0 82%, 27% 64%, 45% 100%, 64% 92%, 47% 58%, 82% 58%);
+  opacity: 0;
+  transition:
+    left var(--moto),
+    top var(--moto),
+    transform 0.1s,
+    opacity 0.2s;
+}
+
+/* Un contorno scuro, per vederlo anche sui temi chiari. */
+.puntatore::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  clip-path: polygon(
+    evenodd,
+    0 0, 0 82%, 27% 64%, 45% 100%, 64% 92%, 47% 58%, 82% 58%, 0 0,
+    10% 14%, 62% 51%, 32% 51%, 51% 88%, 48% 90%, 30% 54%, 10% 68%, 10% 14%
+  );
+}
+
+.puntatore.visibile {
+  opacity: 1;
+}
+
+.puntatore.clic {
+  transform: scale(0.8);
+}
+
+.pannello-finto.sincronizzato::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--sincronia);
+}
+
+.pannello-finto.sincronizzato.attivo::after {
+  border-width: 2px;
+}
+
+.schede-finte .sincronizzata::after {
+  content: " ⇄";
+  color: var(--sincronia);
+}
+
+/* Il nome di una scheda mentre si rinomina. */
+.schede-finte .rinomina {
+  min-width: 40px;
+  box-shadow: inset 0 0 0 1px var(--accento);
+}
+
+/* La barra laterale con i segnalibri. */
+.laterale-finta {
+  flex: 0 0 0;
+  overflow: hidden;
+  background: var(--superficie);
+  color: var(--testo);
+  font-size: 11px;
+  line-height: 22px;
+  white-space: nowrap;
+  transition: flex-basis 0.3s;
+}
+
+.laterale-finta.aperta {
+  flex-basis: 34%;
+  border-right: 1px solid var(--linea);
+}
+
+.laterale-finta > * {
+  margin: 0 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+}
+
+.laterale-finta .intestazione {
+  margin-top: 4px;
+  color: var(--tenue);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.laterale-finta .gruppo-finto {
+  color: var(--tenue);
+  font-weight: 600;
+}
+
+.laterale-finta .segno {
+  display: inline-block;
+  width: 16px;
+  color: var(--accento);
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.laterale-finta .rientrato {
+  margin-left: 18px;
+}
+
+.laterale-finta .toccato {
+  background: color-mix(in srgb, var(--accento) 25%, transparent);
+}
+
+.laterale-finta .preso {
+  opacity: 0.4;
+}
+
+/* Finestrelle e menu sopra ai pannelli. */
+.finestrella-finta,
+.menu-finto,
+.notifica-finta {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--superficie);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%);
+  color: var(--testo);
+  font-size: 11px;
+  animation: compare-finta 0.15s;
+}
+
+@keyframes compare-finta {
+  from {
+    opacity: 0;
+  }
+}
+
+.finestrella-finta {
+  top: 44px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 56%;
+  padding: 10px;
+  transform: translateX(-50%);
+}
+
+.finestrella-finta b {
+  font-weight: 600;
+}
+
+.campo-finto {
+  min-height: 17px;
+  padding: 3px 7px;
+  border: 1px solid var(--accento);
+  border-radius: 4px;
+  background: var(--sfondo);
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.finestrella-finta .voce,
+.menu-finto div {
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.finestrella-finta .voce {
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.finestrella-finta .voce.scelta,
+.menu-finto .scelta {
+  background: var(--accento);
+  color: #fff;
+}
+
+.menu-finto {
+  padding: 4px;
+}
+
+.colori-finti {
+  display: flex;
+  gap: 4px;
+}
+
+.colori-finti span {
+  flex: 1;
+  padding: 2px 0;
+  border: 1px solid var(--linea);
+  border-bottom: 3px solid var(--colore);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.colori-finti .scelta {
+  border-color: var(--accento);
+  border-bottom-color: var(--colore);
+  background: color-mix(in srgb, var(--accento) 20%, transparent);
+}
+
+.pannello-finto .evidenziata {
+  background: color-mix(in srgb, #f85149 30%, transparent);
+  opacity: 1;
+}
+
+/* Airix dietro ad altre finestre, con la notifica di Windows davanti. */
+.barra-finta,
+.corpo-finto {
+  transition: opacity 0.3s;
+}
+
+.dietro :is(.barra-finta, .corpo-finto) {
+  opacity: 0.35;
+}
+
+.notifica-finta {
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 46%;
+  padding: 10px 14px;
+}
+
+.notifica-finta small {
+  color: var(--tenue);
+  font-size: 10px;
+}
+
+/* Nei pannelli stretti le sezioni passano in alto e i passi sotto il disegno. */
+@container guida (max-width: 760px) {
+  .guida {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .guida nav {
+    padding: 6px 40px 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .guida .sezioni {
+    flex-flow: row wrap;
+  }
+
+  .guida nav p {
+    display: none;
+  }
+
+  .sezione-guida {
+    padding: 16px;
+  }
+
+  .corpo-scena {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guida * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

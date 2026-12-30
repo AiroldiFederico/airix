@@ -76,6 +76,10 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 - [ ] Pagina su X con gli aggiornamenti
 - [x] README in inglese
 
+## Dopo la 1.9
+- [x] Guida animata dentro l'app
+- [ ] GIF nel README
+
 ## Extra
 
 Idee da fare quando capita, fuori dalle fasi.

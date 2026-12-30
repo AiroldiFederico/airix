@@ -111,7 +111,11 @@ export class Pannelli {
   }
 
   mettiAFuoco(pannello = this.attivo): void {
-    pannello.querySelector<HTMLElement>("textarea, button:not(.chiudi-pannello)")?.focus();
+    pannello
+      .querySelector<HTMLElement>(
+        'textarea, [role="tab"][aria-selected="true"], button:not(.chiudi-pannello)',
+      )
+      ?.focus();
   }
 
   dividi(direzione: Direzione): void {

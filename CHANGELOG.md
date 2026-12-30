@@ -5,6 +5,17 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.10.0] - 2026-12-30
+
+### Aggiunto
+- Guida animata (`F1`): pannelli, sessioni, layout, segnalibri, input sincronizzato e
+  trigger, ciascuno con una piccola finestra di Airix che mostra i comandi. L'elenco di
+  prima è nella sezione Tutti i comandi.
+
+### Corretto
+- A volte un pannello si riempiva di numeri e smetteva di rispondere: succedeva quando il
+  canale tra la finestra e la shell passava al suo modo di riserva.
+
 ## [1.9.0] - 2026-12-30
 
 ### Aggiunto
