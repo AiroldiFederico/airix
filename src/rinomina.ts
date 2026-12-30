@@ -1,12 +1,13 @@
 /**
  * Trasforma `etichetta` in un campo per rinominare: Invio o un clic altrove
- * confermano, Esc annulla.
+ * confermano, Esc annulla. Un nome vuoto non cambia nulla, a meno di `vuoto`.
  */
 export function rinominaInLinea(
   etichetta: HTMLElement,
   attuale: string,
   conferma: (nuovo: string) => void,
   dopo: () => void,
+  vuoto = false,
 ): void {
   const campo = document.createElement("input");
   campo.type = "text";
@@ -19,7 +20,7 @@ export function rinominaInLinea(
     finito = true;
     const nuovo = campo.value.trim();
     campo.replaceWith(etichetta);
-    if (salva && nuovo && nuovo !== attuale) conferma(nuovo);
+    if (salva && (nuovo || vuoto) && nuovo !== attuale) conferma(nuovo);
     // Dopo il tasto, non durante: Invio arriverebbe anche al terminale.
     setTimeout(dopo);
   };

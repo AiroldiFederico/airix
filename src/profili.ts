@@ -4,6 +4,7 @@ import { t } from "./lingua";
 /** Una shell che si può aprire. Corrisponde a `Profilo` in profili.rs. */
 export type Profilo =
   | { tipo: "powershell" }
+  | { tipo: "powershell7" }
   | { tipo: "wsl"; distribuzione: string }
   | { tipo: "docker"; distribuzione: string; contenitore: string };
 
@@ -27,6 +28,8 @@ export function nomeProfilo(profilo: Profilo): string {
   switch (profilo.tipo) {
     case "powershell":
       return "PowerShell";
+    case "powershell7":
+      return "PowerShell 7";
     case "wsl":
       return profilo.distribuzione;
     case "docker":

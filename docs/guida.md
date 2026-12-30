@@ -17,7 +17,11 @@ suo effetto e si va avanti con i clic.
 
 ## Scelta della shell
 
-Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Senza WSL si apre subito PowerShell.
+Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Se c'è una sola shell si apre subito.
+
+PowerShell è quella inclusa in Windows, la 5.1. PowerShell 7 compare se è installata, dal
+Microsoft Store o dal suo installer: sono due programmi diversi, ciascuno con il suo
+profilo e i suoi moduli.
 
 | Comando | Effetto |
 |---|---|
@@ -74,8 +78,7 @@ In alto a destra, ogni pannello ha una pillola che dice dove si trova: il nome
 della shell (PowerShell, Ubuntu…), del container oppure, dopo un `ssh`,
 `utente@server`. Uscendo dal server torna il nome della shell. Il server viene
 riconosciuto se il suo prompt scrive il titolo come `utente@server: cartella`,
-come fanno Ubuntu, Debian e la maggior parte delle distribuzioni. Se hai
-rinominato la sessione, lo stesso compare, tenue, accanto al suo nome nella scheda, nella barra
+come fanno Ubuntu, Debian e la maggior parte delle distribuzioni. Lo stesso compare, tenue, accanto al suo nome nella scheda, nella barra
 laterale e nella barra del titolo, per il pannello attivo, e nel nome della
 finestra nella barra delle applicazioni.
 
@@ -94,9 +97,11 @@ pannelli con un badge.
 
 Ogni sessione ha i suoi pannelli. Quelle non visibili restano in esecuzione.
 
-Una sessione nuova si chiama come la macchina in cui si trova il pannello attivo: il
-server dopo un `ssh`, altrimenti la shell, come PowerShell o Ubuntu. Se la rinomini
-resta il nome che hai scelto.
+Una sessione prende da sola il titolo dal pannello attivo: il titolo che si dà il
+programma in esecuzione, come Claude Code, o il comando, se dura più di un secondo;
+altrimenti il server dopo un `ssh`, il container o la cartella. Nella cartella personale
+c'è il nome della shell, come PowerShell o Ubuntu. Se la rinomini resta il nome che hai
+scelto; cancellandolo torna quello automatico.
 
 | Comando | Effetto |
 |---|---|
@@ -256,6 +261,34 @@ nuovi nascono staccati, e i clic del mouse restano al pannello in cui si fanno.
 
 Chiudendo l'ultima sessione si chiude la finestra.
 
+## Suggerimenti con Tab
+
+In PowerShell e in bash, `Tab` completa ciò che stai scrivendo e, se ci sono più
+possibilità, ne mostra l'elenco: per esempio le cartelle dopo `cd`.
+
+| Comando | Effetto |
+|---|---|
+| `Tab` | mostra l'elenco, poi passa al suggerimento successivo |
+| `Maiusc+Tab` | torna al precedente |
+| `↑` `↓` `←` `→` | si muovono nell'elenco, in PowerShell |
+| `Invio` | in PowerShell conferma quello scelto, e un secondo `Invio` esegue; in bash esegue subito |
+
+Se nel tuo profilo di PowerShell, in `.inputrc` o in `.bashrc` hai già dato a `Tab` un
+altro compito, Airix non lo cambia. Dentro un `ssh` valgono le impostazioni del server.
+
+### Suggerimenti dalla cronologia
+
+In PowerShell 7, mentre scrivi compare in grigio il resto di un comando già usato.
+
+| Comando | Effetto |
+|---|---|
+| `→` | accetta il suggerimento |
+| `Ctrl+→` | ne accetta una parola |
+| `F2` | passa dal testo in grigio a un elenco, e viceversa |
+
+Li mostra PSReadLine, un componente di PowerShell: la 5.1 inclusa in Windows ne ha una
+versione vecchia che non li prevede.
+
 ## Testo
 
 | Comando | Effetto |
@@ -327,7 +360,7 @@ modifica si vede subito in tutti i pannelli e resta alle prossime aperture.
 | Righe di storico | quante righe restano scorrendo indietro (predefinite 1000) |
 | Tema | i colori di tutta l'app |
 | Schede | dove si vedono le sessioni: in alto, a sinistra o da nessuna parte |
-| Shell dei segnalibri aperti dall'icona | PowerShell (predefinita) o una distribuzione WSL |
+| Shell dei segnalibri aperti dall'icona | PowerShell (predefinita), PowerShell 7 o una distribuzione WSL |
 | Sempre in primo piano, Finestra a tendina, Notifiche a fine comando, Chiedi conferma prima di chiudere | si accendono e si spengono da qui |
 | Schema colori del terminale | i colori del solo terminale presi da un altro tema, o "Come il tema" |
 

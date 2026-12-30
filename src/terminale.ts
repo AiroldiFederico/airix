@@ -1,6 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
+import { Attivita } from "./attivita";
 import { Comandi } from "./comandi";
 import { avvisa, mostraMenu } from "./menu";
 import { notificaFine } from "./notifiche";
@@ -55,6 +56,8 @@ export interface Opzioni {
    * `utente@server`: lo mandano bash (anche via ssh) e PowerShell con Airix.
    */
   allaMacchina: (utente: string, macchina: string) => void;
+  /** Chiamata con ciò che la shell sta eseguendo; senza nulla, è al prompt. */
+  allAttivita: (attivita?: string) => void;
 }
 
 /**
@@ -64,7 +67,7 @@ export interface Opzioni {
  */
 export async function usaTerminale(
   contenitore: HTMLElement,
-  { profilo, comando, cartella, sincronia, fuoco, fermo, allaCartella, allaMacchina }: Opzioni,
+  { profilo, comando, cartella, sincronia, fuoco, fermo, allaCartella, allaMacchina, allAttivita }: Opzioni,
 ): Promise<void> {
   const terminale = new Terminal({
     ...opzioniTerminale(),
@@ -83,8 +86,11 @@ export async function usaTerminale(
   const ricerca = new Ricerca(contenitore, terminale);
   new Trigger(terminale);
   fermaVista(terminale, contenitore);
-  const comandi = new Comandi(terminale, (codice, riga) =>
-    notificaFine(codice, riga, Date.now() - ultimoInvio),
+  const attivita = new Attivita(allAttivita);
+  const comandi = new Comandi(
+    terminale,
+    (codice, riga) => notificaFine(codice, riga, Date.now() - ultimoInvio),
+    (comando) => attivita.parte(comando),
   );
   const puntine = new Puntine(terminale, contenitore);
   inCorso.set(contenitore, () => comandi.inCorso);
@@ -126,7 +132,10 @@ export async function usaTerminale(
   // Il titolo di solito comincia con `utente@macchina:`, come il prompt di bash.
   terminale.onTitleChange((titolo) => {
     const [, utente, macchina] = /^([^@\s:]+)@([^\s:]+)/.exec(titolo) ?? [];
-    if (macchina) allaMacchina(utente, macchina);
+    if (macchina) {
+      attivita.prompt();
+      allaMacchina(utente, macchina);
+    } else if (!comandi.alPrompt) attivita.titolo(titolo);
   });
   terminale.parser.registerOscHandler(7, (dati) => {
     const percorso = percorsoDiUrl(dati);
@@ -404,6 +413,7 @@ export async function usaTerminale(
   ignoraTema();
   ignoraPreferenze();
   comandi.dispose();
+  attivita.dispose();
   invia("chiudi_terminale", {});
   osservatore.disconnect();
   terminale.dispose();

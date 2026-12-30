@@ -1,6 +1,6 @@
 //! Le shell che si possono aprire: PowerShell e le distribuzioni WSL.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use base64::prelude::{Engine, BASE64_STANDARD};
 use portable_pty::CommandBuilder;
@@ -10,7 +10,10 @@ use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "tipo", rename_all = "lowercase")]
 pub enum Profilo {
+    /// Windows PowerShell 5.1, che c'è in ogni Windows.
     PowerShell,
+    /// PowerShell 7, da installare a parte: suggerisce i comandi della cronologia.
+    PowerShell7,
     Wsl {
         distribuzione: String,
     },
@@ -34,7 +37,15 @@ const SENZA_CONSOLE: u32 = 0x0800_0000;
 /// `utente@computer: cartella` (OSC 2), che dopo un `ssh` dice ad Airix di
 /// essere tornati su questo computer, e l'inizio del prompt (OSC 133;A). Un Invio a vuoto non aggiunge nulla allo storico: lì non è
 /// finito nessun comando.
+///
+/// Tab mostra l'elenco dei suggerimenti invece di provarli uno alla volta, se il
+/// profilo non gli ha già dato un altro compito.
 const INTEGRAZIONE_POWERSHELL: &str = r#"
+if (Get-Command Set-PSReadLineKeyHandler -ErrorAction Ignore) {
+  $tab = Get-PSReadLineKeyHandler | Where-Object { $_.Key -eq 'Tab' }
+  if ($tab.Function -eq 'TabCompleteNext') { Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete }
+  Remove-Variable tab
+}
 $global:__AirixPrompt = $function:prompt
 $global:__AirixStoria = $null
 function global:prompt {
@@ -59,12 +70,18 @@ function global:prompt {
 
 /// Lo stesso per bash, in `PROMPT_COMMAND`: codice d'uscita (OSC 133;D), cartella
 /// (OSC 7), titolo (OSC 2) e inizio del prompt (OSC 133;A). `HISTCMD` cambia solo quando si
-/// esegue un comando.
+/// esegue un comando. La prima volta Tab impara a mostrare l'elenco dei suggerimenti
+/// e a scorrerlo, se `.inputrc` o `.bashrc` non gli hanno dato un altro compito.
 const INTEGRAZIONE_BASH: &str = concat!(
     r#"__airix_esito=$?; "#,
     r#"if [ "$HISTCMD" != "${__airix_storia-}" ]; then "#,
     r#"[ -n "${__airix_storia-}" ] && printf '\033]133;D;%s\033\\' "$__airix_esito"; "#,
     r#"__airix_storia=$HISTCMD; fi; "#,
+    r#"if [ -z "${__airix_tab-}" ]; then __airix_tab=1; "#,
+    r#"case "$(bind -p 2>/dev/null)" in *'"\C-i": complete'$'\n'*) "#,
+    r#"bind 'set show-all-if-ambiguous on'; bind 'set menu-complete-display-prefix on'; "#,
+    r#"bind 'set colored-stats on'; bind 'TAB: menu-complete'; "#,
+    r#"bind '"\e[Z": menu-complete-backward' ;; esac 2>/dev/null; fi; "#,
     r#"printf '\033]7;file://%s%s\033\\\033]2;%s@%s: %s\033\\\033]133;A\033\\' "#,
     r#""$HOSTNAME" "$PWD" "$USER" "$HOSTNAME" "$PWD""#,
 );
@@ -74,8 +91,12 @@ impl Profilo {
     /// `casa`, la cartella personale dell'utente su Windows.
     pub fn comando(&self, casa: Option<&Path>, cartella: Option<&str>) -> CommandBuilder {
         match self {
-            Profilo::PowerShell => {
-                let mut comando = CommandBuilder::new("powershell.exe");
+            Profilo::PowerShell | Profilo::PowerShell7 => {
+                let programma = match self {
+                    Profilo::PowerShell7 => powershell7().unwrap_or("pwsh.exe".into()),
+                    _ => "powershell.exe".into(),
+                };
+                let mut comando = CommandBuilder::new(programma);
                 // In base64, UTF-16: le virgolette dello script non passano intatte
                 // sulla riga di comando di Windows.
                 let script: Vec<u8> = INTEGRAZIONE_POWERSHELL
@@ -250,7 +271,25 @@ pub fn elenca_profili() -> Vec<Profilo> {
     let wsl = distribuzioni_wsl()
         .into_iter()
         .map(|distribuzione| Profilo::Wsl { distribuzione });
-    std::iter::once(Profilo::PowerShell).chain(wsl).collect()
+    let sette = powershell7().map(|_| Profilo::PowerShell7);
+    sette
+        .into_iter()
+        .chain([Profilo::PowerShell])
+        .chain(wsl)
+        .collect()
+}
+
+/// Dove sta PowerShell 7, se è installato: nel PATH o nella cartella del suo
+/// installer. Quello del Microsoft Store è un alias, che `exists` non vede
+/// perché prova a seguirlo.
+fn powershell7() -> Option<PathBuf> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let installer = std::env::var_os("ProgramFiles")
+        .map(|programmi| Path::new(&programmi).join(r"PowerShell\7"));
+    std::env::split_paths(&path)
+        .chain(installer)
+        .map(|cartella| cartella.join("pwsh.exe"))
+        .find(|programma| programma.is_absolute() && programma.symlink_metadata().is_ok())
 }
 
 /// Si leggono dal registro perché `wsl.exe --list` è lento. Senza WSL la chiave

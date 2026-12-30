@@ -31,11 +31,13 @@ export class Comandi {
 
   /**
    * `allaFine` riceve il codice d'uscita di ogni comando che finisce e la riga
-   * in cui era scritto, prompt compreso.
+   * in cui era scritto, prompt compreso; `alComando` il comando che parte, e
+   * niente quando torna il prompt.
    */
   constructor(
     private readonly terminale: Terminal,
     allaFine: (codice: number, riga: string) => void = () => {},
+    private readonly alComando: (comando?: string) => void = () => {},
   ) {
     terminale.parser.registerOscHandler(133, (dati) => {
       const [tipo, codice] = dati.split(";");
@@ -101,7 +103,9 @@ export class Comandi {
     let testo = buffer.getLine(riga)?.translateToString(true, colonna) ?? "";
     while (buffer.getLine(riga + 1)?.isWrapped)
       testo += buffer.getLine(++riga)!.translateToString(true);
-    if (buffer.baseY + buffer.cursorY > riga) this.testo = testo.trim();
+    if (buffer.baseY + buffer.cursorY <= riga) return;
+    this.testo = testo.trim();
+    this.alComando(this.testo);
   }
 
   /** Il testo della riga dell'ultimo prompt, con il comando scritto lì. */
@@ -127,6 +131,7 @@ export class Comandi {
     this.inizio = undefined;
     this.scritto?.marker.dispose();
     this.scritto = this.testo = undefined;
+    this.alComando();
   }
 
   /** Il comando finito è quello scritto nell'ultimo prompt. */

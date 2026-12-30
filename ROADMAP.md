@@ -78,6 +78,8 @@ Progetto a tempo perso: nessuna data, un passo alla volta.
 
 ## Dopo la 1.9
 - [x] Guida animata dentro l'app
+- [x] Titoli automatici delle sessioni
+- [x] Elenco dei suggerimenti con Tab, PowerShell 7 con quelli della cronologia
 - [ ] GIF nel README
 
 ## Extra

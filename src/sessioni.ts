@@ -28,7 +28,7 @@ function creaAmbiente(): HTMLElement {
 }
 
 interface Sessione {
-  /** Il nome scelto; senza, si mostra la macchina in cui si trova. */
+  /** Il nome scelto; senza, si mostra il titolo del pannello attivo. */
   nome?: string;
   /** Dove si legge il nome: nella voce e nella scheda. */
   etichette: HTMLElement[];
@@ -40,9 +40,9 @@ interface Sessione {
   pannelli: Pannelli;
 }
 
-/** Il nome scelto o, senza, la macchina o la shell del pannello attivo. */
+/** Il nome scelto o, senza, ciò che fa o dove si trova il pannello attivo. */
 const nomeDi = ({ nome, pannelli }: Sessione): string =>
-  nome ?? pannelli.macchina() ?? t("Nuova");
+  nome ?? pannelli.titolo() ?? t("Nuova");
 
 /**
  * Le sessioni aperte, una visibile alla volta: le altre restano in esecuzione.
@@ -285,29 +285,32 @@ export class Sessioni {
       nomeDi(sessione),
       (nome) => this.rinomina(sessione, nome),
       () => this.pannelli.mettiAFuoco(),
+      true,
     );
   }
 
+  /** Con un nome vuoto torna quello automatico. */
   private rinomina(sessione: Sessione, nome: string): void {
-    sessione.nome = nome;
+    sessione.nome = nome || undefined;
     this.mostraNome(sessione);
   }
 
   /**
-   * Il nome della sessione e, se è stato scelto, accanto l'ambiente del
+   * Il nome della sessione e, se non lo dice già, accanto l'ambiente del
    * pannello attivo: la shell, o la macchina remota dopo un ssh. Lo dice anche
    * la finestra di Windows.
    */
   private mostraNome(sessione: Sessione): void {
     const nome = nomeDi(sessione);
     const completo = sessione.pannelli.ambiente() ?? "";
-    // Senza un nome scelto, il nome è già l'ambiente.
-    const ambiente = sessione.nome ? completo : "";
+    // Dopo un ssh il nome automatico è il server: `utente@server` lo ripete.
+    const ripete = !sessione.nome && (completo === nome || completo.endsWith(`@${nome}`));
+    const ambiente = ripete ? "" : completo;
     for (const etichetta of sessione.etichette) etichetta.textContent = nome;
     for (const elemento of [sessione.voce, sessione.scheda]) {
       elemento.querySelector(".ambiente")!.textContent = ambiente;
       const sincronizzata = elemento.classList.contains("sincronizzata");
-      elemento.title = [sessione.nome, completo, sincronizzata && t("Pannelli sincronizzati")]
+      elemento.title = [nome === completo ? "" : nome, completo, sincronizzata && t("Pannelli sincronizzati")]
         .filter(Boolean)
         .join(" · ");
     }

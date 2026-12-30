@@ -5,6 +5,17 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+## [1.11.0] - 2026-12-30
+
+### Aggiunto
+- Le sessioni prendono da sole un titolo: il programma o il comando in esecuzione, il
+  server dopo un `ssh`, altrimenti la cartella. Il nome dato rinominandole vince sempre;
+  lasciandolo vuoto torna quello automatico.
+- `Tab` in PowerShell e bash mostra l'elenco dei suggerimenti e lo scorre, invece di
+  provarli uno alla volta alla cieca.
+- PowerShell 7 nella scelta della shell, se è installata. Mentre scrivi suggerisce in
+  grigio i comandi della cronologia: `→` accetta, `F2` li mostra in elenco.
+
 ## [1.10.0] - 2026-12-30
 
 ### Aggiunto

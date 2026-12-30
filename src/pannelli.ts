@@ -1,3 +1,4 @@
+import { nomeCartella } from "./attivita";
 import { chiediBadge, mostraBadge } from "./badge";
 import { confermaChiusura, type Viva } from "./conferma";
 import { connessione } from "./connessioni";
@@ -41,6 +42,8 @@ export class Pannelli {
   private readonly badge = new Map<HTMLElement, string>();
   /** Per i pannelli su un'altra macchina, per esempio via ssh: `utente@macchina`. */
   private readonly remoti = new Map<HTMLElement, string>();
+  /** Cosa sta eseguendo la shell di ogni pannello che non è al prompt. */
+  private readonly attivita = new Map<HTMLElement, string>();
   /** Per i pannelli di un layout, il comando da eseguire appena c'è la shell. */
   private readonly iniziali = new Map<HTMLElement, string>();
   private readonly osservatori = new Set<() => void>();
@@ -87,13 +90,28 @@ export class Pannelli {
     return this.remoti.get(pannello) ?? nomeProfilo(profilo);
   }
 
-  /** Come `ambiente` per il pannello attivo, ma di una macchina remota solo il nome. */
-  macchina(): string | undefined {
-    const remoto = this.remoti.get(this.attivo);
-    return remoto?.slice(remoto.indexOf("@") + 1) ?? this.ambiente();
+  /**
+   * Un titolo per il pannello attivo: ciò che sta eseguendo, altrimenti dove si
+   * trova, cioè la macchina remota, il container o la cartella. Nella cartella
+   * personale, il nome della shell.
+   */
+  titolo(): string | undefined {
+    const pannello = this.attivo;
+    const profilo = this.profili.get(pannello);
+    if (this.guide.has(pannello) || !profilo) return undefined;
+    const remoto = this.remoti.get(pannello);
+    const attivita = this.attivita.get(pannello);
+    // Dopo un `ssh server`, il nome del server dice più del comando.
+    if (remoto) {
+      const macchina = remoto.slice(remoto.indexOf("@") + 1);
+      return attivita && !connessione(attivita) ? attivita : macchina;
+    }
+    if (attivita) return attivita;
+    const cartella = profilo.tipo === "docker" ? undefined : this.cartelle.get(pannello);
+    return (cartella && nomeCartella(cartella.percorso)) ?? nomeProfilo(profilo);
   }
 
-  /** Avvisa quando cambia l'ambiente del pannello attivo. */
+  /** Avvisa quando cambia l'ambiente o il titolo del pannello attivo. */
   osservaAmbiente(osservatore: () => void): void {
     this.osservatori.add(osservatore);
   }
@@ -154,6 +172,7 @@ export class Pannelli {
     this.cartelle.delete(pannello);
     this.badge.delete(pannello);
     this.remoti.delete(pannello);
+    this.attivita.delete(pannello);
     this.guide.delete(pannello);
     this.iniziali.delete(pannello);
     fermo.abort();
@@ -451,7 +470,7 @@ export class Pannelli {
     // Una distribuzione WSL salvata in un layout può non esserci più, un
     // container può essere fermo.
     const salvato = preferito && (await disponibile(preferito, profili)) ? preferito : null;
-    // Senza WSL c'è solo PowerShell: inutile chiedere.
+    // Se c'è solo PowerShell è inutile chiedere.
     const profilo =
       salvato ??
       (profili.length > 1 ? await scegliProfilo(pannello, profili, fuoco) : profili[0]);
@@ -471,7 +490,16 @@ export class Pannelli {
       sincronia: this.sincronia,
       fuoco,
       fermo,
-      allaCartella: (percorso) => this.cartelle.set(pannello, { profilo, percorso }),
+      allaCartella: (percorso) => {
+        const prima = this.cartelle.get(pannello)?.percorso;
+        this.cartelle.set(pannello, { profilo, percorso });
+        if (percorso !== prima) this.cambiato(pannello);
+      },
+      allAttivita: (attivita) => {
+        if (attivita) this.attivita.set(pannello, attivita);
+        else this.attivita.delete(pannello);
+        this.cambiato(pannello);
+      },
       allaMacchina: (utente, macchina) => {
         // WSL ha di solito lo stesso nome di Windows: è ancora questo computer.
         // Un container si chiama con un id: conta il suo nome, già noto.

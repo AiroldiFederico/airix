@@ -64,7 +64,8 @@ export async function ascoltaIcona(apri: (sessione: DaAprire) => void): Promise<
 async function shellPer({ tipo, valore }: Segnalibro): Promise<Profilo> {
   const { shellIcona } = preferenze();
   if (tipo !== "cartella") return shellIcona;
-  if (/^([a-z]:|\\\\)/i.test(valore)) return { tipo: "powershell" };
+  if (/^([a-z]:|\\\\)/i.test(valore))
+    return shellIcona.tipo === "wsl" ? { tipo: "powershell" } : shellIcona;
   if (!valore.startsWith("/") || shellIcona.tipo === "wsl") return shellIcona;
   return (await elencaProfili()).find((profilo) => profilo.tipo === "wsl") ?? shellIcona;
 }
