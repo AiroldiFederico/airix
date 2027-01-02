@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::sudo;
 use base64::prelude::{Engine, BASE64_STANDARD};
 use portable_pty::CommandBuilder;
 use serde::{Deserialize, Serialize};
@@ -14,6 +15,10 @@ pub enum Profilo {
     PowerShell,
     /// PowerShell 7, da installare a parte: suggerisce i comandi della cronologia.
     PowerShell7,
+    /// PowerShell, 7 o 5.1, con i permessi di amministratore.
+    Amministratore {
+        sette: bool,
+    },
     Wsl {
         distribuzione: String,
     },
@@ -91,12 +96,25 @@ impl Profilo {
     /// `casa`, la cartella personale dell'utente su Windows.
     pub fn comando(&self, casa: Option<&Path>, cartella: Option<&str>) -> CommandBuilder {
         match self {
-            Profilo::PowerShell | Profilo::PowerShell7 => {
-                let programma = match self {
-                    Profilo::PowerShell7 => powershell7().unwrap_or("pwsh.exe".into()),
-                    _ => "powershell.exe".into(),
+            Profilo::PowerShell | Profilo::PowerShell7 | Profilo::Amministratore { .. } => {
+                let sette = matches!(
+                    self,
+                    Profilo::PowerShell7 | Profilo::Amministratore { sette: true }
+                );
+                let programma = if sette {
+                    powershell7().unwrap_or("pwsh.exe".into())
+                } else {
+                    sudo::sistema(r"WindowsPowerShell\v1.0\powershell.exe")
                 };
-                let mut comando = CommandBuilder::new(programma);
+                let mut comando = if let Profilo::Amministratore { .. } = self {
+                    // Windows chiede conferma, poi la shell usa questo terminale.
+                    let mut comando = CommandBuilder::new(sudo::programma());
+                    comando.arg("--inline");
+                    comando.arg(programma);
+                    comando
+                } else {
+                    CommandBuilder::new(programma)
+                };
                 // In base64, UTF-16: le virgolette dello script non passano intatte
                 // sulla riga di comando di Windows.
                 let script: Vec<u8> = INTEGRAZIONE_POWERSHELL

@@ -311,7 +311,13 @@ export const TESTI = {
   "Barra laterale (F12)": ["Sidebar (F12)", "Barre latérale (F12)", "Barra lateral (F12)"],
   "Dividi a destra (Ctrl+Alt+R)": ["Split right (Ctrl+Alt+R)", "Diviser à droite (Ctrl+Alt+R)", "Dividir a la derecha (Ctrl+Alt+R)"],
   "Dividi in basso (Ctrl+Alt+D)": ["Split down (Ctrl+Alt+D)", "Diviser en bas (Ctrl+Alt+D)", "Dividir abajo (Ctrl+Alt+D)"],
-  "Nuova sessione (Ctrl+Shift+T)": ["New session (Ctrl+Shift+T)", "Nouvelle session (Ctrl+Shift+T)", "Nueva sesión (Ctrl+Shift+T)"],
+  "Nuova sessione (Ctrl+Shift+T), clic destro per scegliere la shell": ["New session (Ctrl+Shift+T), right-click to choose the shell", "Nouvelle session (Ctrl+Shift+T), clic droit pour choisir le shell", "Nueva sesión (Ctrl+Shift+T), clic derecho para elegir la shell"],
+  "{shell} (amministratore)": ["{shell} (administrator)", "{shell} (administrateur)", "{shell} (administrador)"],
+  "Per una shell da amministratore serve Windows 11 24H2 o successivo.": ["An administrator shell needs Windows 11 24H2 or later.", "Un shell administrateur nécessite Windows 11 24H2 ou version ultérieure.", "Una shell de administrador necesita Windows 11 24H2 o posterior."],
+  "Prima va acceso sudo": ["Turn on sudo first", "Activez d'abord sudo", "Primero hay que activar sudo"],
+  "Airix apre le shell da amministratore con sudo, che in Windows è spento.": ["Airix opens administrator shells with sudo, which is off in Windows.", "Airix ouvre les shells administrateur avec sudo, qui est désactivé dans Windows.", "Airix abre las shells de administrador con sudo, que está desactivado en Windows."],
+  "Nelle impostazioni per sviluppatori accendi «Abilita sudo» e scegli la modalità «Inline», poi riprova da qui.": ["In the developer settings turn on “Enable sudo” and choose the “Inline” mode, then try again from here.", "Dans les paramètres pour développeurs, activez « Activer sudo » et choisissez le mode « Inline », puis réessayez ici.", "En la configuración para desarrolladores, activa «Habilitar sudo» y elige el modo «Inline»; luego vuelve a intentarlo aquí."],
+  "Apri impostazioni": ["Open settings", "Ouvrir les paramètres", "Abrir configuración"],
 
   // Scelta della shell
   "Container Docker in {distribuzione}": ["Docker containers in {distribuzione}", "Conteneurs Docker dans {distribuzione}", "Contenedores Docker en {distribuzione}"],

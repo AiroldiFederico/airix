@@ -21,13 +21,28 @@ Compare all'avvio, in ogni nuovo pannello e in ogni nuova sessione. Se c'è una 
 
 PowerShell è quella inclusa in Windows, la 5.1. PowerShell 7 compare se è installata, dal
 Microsoft Store o dal suo installer: sono due programmi diversi, ciascuno con il suo
-profilo e i suoi moduli.
+profilo e i suoi moduli. Quando c'è la 7, la 5.1 si apre con il clic destro sul `+`; nella
+scelta compare solo dividendo un pannello che la usa già.
 
 | Comando | Effetto |
 |---|---|
 | `↑` `↓` | scorre l'elenco |
 | `→` `←` | apre o chiude un gruppo di container |
 | `Invio` o clic | apre la shell |
+
+### PowerShell come amministratore
+
+Clic destro sul `+` → **PowerShell (amministratore)**: Windows chiede conferma ogni volta,
+poi la shell si apre in una nuova sessione, con uno scudo accanto al nome. Airix e gli altri
+pannelli restano senza quei permessi.
+
+Serve il `sudo` di Windows 11 (24H2 o successivo), che va acceso una volta: Impostazioni →
+Per sviluppatori → **Abilita sudo**, modalità **Inline**. Se è spento, Airix lo dice e apre
+quella pagina. Tieni presente che in questa modalità un altro programma già aperto sul
+computer potrebbe, in teoria, scrivere in quella shell: chiudila quando hai finito.
+
+Una shell da amministratore resta fuori dall'input sincronizzato, e un layout salvato non la
+riapre: al suo posto fa scegliere la shell.
 
 ### Container Docker
 
@@ -106,6 +121,7 @@ scelto; cancellandolo torna quello automatico.
 | Comando | Effetto |
 |---|---|
 | `Ctrl+Shift+T` o `+` nella barra del titolo | apre una nuova sessione |
+| Clic destro sul `+` | sceglie la shell della nuova sessione, anche PowerShell come amministratore |
 | `Ctrl+PagSu` `Ctrl+PagGiù` | passa alla sessione precedente o successiva |
 | Clic su una scheda o su un nome nella barra laterale | passa a quella sessione |
 | Doppio clic sul nome della sessione | lo rinomina: nella scheda, nella barra laterale o, senza schede, al centro della barra del titolo; `Invio` conferma, `Esc` annulla |

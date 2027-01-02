@@ -173,9 +173,13 @@ export async function usaTerminale(
     invia("scrivi_terminale", { dati });
   };
   // Il bordo arancione segna i pannelli sincronizzati.
-  const disiscrivi = sincronia.iscrivi(scrivi, (attiva) =>
-    contenitore.classList.toggle("sincronizzato", attiva),
-  );
+  // Una shell da amministratore ne resta fuori: lì si scrive solo di proposito.
+  const daAmministratore = profilo.tipo === "amministratore";
+  const disiscrivi = daAmministratore
+    ? () => {}
+    : sincronia.iscrivi(scrivi, (attiva) =>
+        contenitore.classList.toggle("sincronizzato", attiva),
+      );
   scritture.set(contenitore, (dati) => sincronia.invia(dati, scrivi));
   inserimenti.set(contenitore, async (nome) => {
     if (terminata) return;
@@ -311,7 +315,7 @@ export async function usaTerminale(
       null,
       {
         nome: `${sincronizzato ? "✓ " : ""}${t("Sincronizza questo pannello")}`,
-        attiva: !terminata,
+        attiva: !terminata && !daAmministratore,
         azione: () => sincronia.alterna(scrivi),
       },
       {

@@ -113,7 +113,9 @@ fn elimina_vecchie(cartella: &Path) {
 /// Il percorso come lo vede la shell, tra apici se ha spazi o simboli.
 fn per_la_shell(percorso: &str, profilo: &Profilo) -> String {
     let (percorso, apice) = match profilo {
-        Profilo::PowerShell | Profilo::PowerShell7 => (percorso.to_owned(), "''"),
+        Profilo::PowerShell | Profilo::PowerShell7 | Profilo::Amministratore { .. } => {
+            (percorso.to_owned(), "''")
+        }
         Profilo::Wsl { distribuzione } | Profilo::Docker { distribuzione, .. } => {
             (in_linux(percorso, distribuzione), r"'\''")
         }

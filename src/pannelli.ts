@@ -7,6 +7,7 @@ import type { Disposizione } from "./layout";
 import { osservaPreferenze, preferenze } from "./preferenze";
 import {
   computer,
+  daProporre,
   disponibile,
   elencaProfili,
   nomeProfilo,
@@ -111,6 +112,11 @@ export class Pannelli {
     return (cartella && nomeCartella(cartella.percorso)) ?? nomeProfilo(profilo);
   }
 
+  /** Vero se almeno un pannello ha una shell da amministratore. */
+  get amministratore(): boolean {
+    return [...this.profili.values()].some(({ tipo }) => tipo === "amministratore");
+  }
+
   /** Avvisa quando cambia l'ambiente o il titolo del pannello attivo. */
   osservaAmbiente(osservatore: () => void): void {
     this.osservatori.add(osservatore);
@@ -193,8 +199,8 @@ export class Pannelli {
       this.attivo = vicino.matches(".pannello")
         ? vicino
         : vicino.querySelector<HTMLElement>(".pannello")!;
-      this.cambiato(this.attivo);
     }
+    this.cambiato(this.attivo);
     this.mettiAFuoco();
   }
 
@@ -254,6 +260,9 @@ export class Pannelli {
   /** Come sono disposti i pannelli e quale shell ha ciascuno. */
   descrivi(parte = this.radice.firstElementChild as HTMLElement): Disposizione {
     if (this.guide.has(parte)) return { guida: true };
+    // Una shell da amministratore si apre solo chiedendola: il layout la fa scegliere.
+    if (this.profili.get(parte)?.tipo === "amministratore")
+      return { profilo: null, badge: this.badge.get(parte) };
     if (parte.matches(".pannello"))
       return {
         profilo: this.profili.get(parte) ?? null,
@@ -470,10 +479,11 @@ export class Pannelli {
     // Una distribuzione WSL salvata in un layout può non esserci più, un
     // container può essere fermo.
     const salvato = preferito && (await disponibile(preferito, profili)) ? preferito : null;
+    const proposti = daProporre(profili, cartella?.profilo);
     // Se c'è solo PowerShell è inutile chiedere.
     const profilo =
       salvato ??
-      (profili.length > 1 ? await scegliProfilo(pannello, profili, fuoco) : profili[0]);
+      (proposti.length > 1 ? await scegliProfilo(pannello, proposti, fuoco) : proposti[0]);
     this.profili.set(pannello, profilo);
     if (fermo.aborted) return;
     this.cambiato(pannello);

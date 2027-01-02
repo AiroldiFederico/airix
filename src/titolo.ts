@@ -28,6 +28,8 @@ const DISEGNI = {
 export interface AzioniTitolo {
   alternaBarra(): void;
   nuova(): void;
+  /** Mostra nel punto indicato le shell con cui aprire una sessione. */
+  scegliShell(x: number, y: number): void;
   dividi(direzione: Direzione): void;
   /** Mostra il menu dei layout nel punto indicato. */
   layout(x: number, y: number): void;
@@ -77,6 +79,15 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
     const { left, bottom } = layout.getBoundingClientRect();
     azioni.layout(left, bottom);
   });
+  const nuova = pulsante(
+    ICONE.nuova,
+    "Nuova sessione (Ctrl+Shift+T), clic destro per scegliere la shell",
+    () => azioni.nuova(),
+  );
+  nuova.oncontextmenu = () => {
+    const { left, bottom } = nuova.getBoundingClientRect();
+    azioni.scegliShell(left, bottom);
+  };
 
   const schede = document.createElement("div");
   schede.className = "schede";
@@ -127,7 +138,7 @@ export function creaTitolo(azioni: AzioniTitolo): Titolo {
     disegnato(DISEGNI.colonna, "Dividi in basso (Ctrl+Alt+D)", () => azioni.dividi("colonna")),
     layout,
     schede,
-    pulsante(ICONE.nuova, "Nuova sessione (Ctrl+Shift+T)", () => azioni.nuova()),
+    nuova,
     riquadroNome,
     vuoto,
     controlli,

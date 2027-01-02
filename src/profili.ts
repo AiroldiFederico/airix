@@ -5,6 +5,8 @@ import { t } from "./lingua";
 export type Profilo =
   | { tipo: "powershell" }
   | { tipo: "powershell7" }
+  /** PowerShell, 7 o 5.1, da amministratore: Windows chiede conferma ogni volta. */
+  | { tipo: "amministratore"; sette: boolean }
   | { tipo: "wsl"; distribuzione: string }
   | { tipo: "docker"; distribuzione: string; contenitore: string };
 
@@ -30,6 +32,8 @@ export function nomeProfilo(profilo: Profilo): string {
       return "PowerShell";
     case "powershell7":
       return "PowerShell 7";
+    case "amministratore":
+      return t("{shell} (amministratore)", { shell: profilo.sette ? "PowerShell 7" : "PowerShell" });
     case "wsl":
       return profilo.distribuzione;
     case "docker":
@@ -46,10 +50,23 @@ export const uguali = (primo: Profilo, secondo: Profilo) =>
   JSON.stringify(primo) === JSON.stringify(secondo);
 
 /**
+ * Le shell da proporre in un pannello nuovo. Con PowerShell 7 installata la 5.1
+ * sarebbe quasi un doppione: resta nel menu del `+`, e dividendo un pannello che
+ * la usa (`vicina`).
+ */
+export function daProporre(profili: Profilo[], vicina?: Profilo): Profilo[] {
+  if (vicina?.tipo === "powershell" || !profili.some(({ tipo }) => tipo === "powershell7"))
+    return profili;
+  return profili.filter(({ tipo }) => tipo !== "powershell");
+}
+
+/**
  * `profilo` se si può ancora aprire: una distribuzione WSL può essere stata
  * tolta, un container fermato. Per i layout salvati.
  */
 export async function disponibile(profilo: Profilo, profili: Profilo[]): Promise<boolean> {
+  // Non sta tra le shell da scegliere: si apre solo dal menu del `+`.
+  if (profilo.tipo === "amministratore") return true;
   if (profilo.tipo !== "docker") return profili.some((altro) => uguali(altro, profilo));
   const tutti = await elencaContenitori();
   return tutti.some(

@@ -8,9 +8,11 @@ import {
   type Disposizione,
 } from "./layout";
 import { confermaChiusura } from "./conferma";
+import { amministratorePronto } from "./amministratore";
 import { avvisa, mostraMenu } from "./menu";
 import { Pannelli } from "./pannelli";
 import { preferenze } from "./preferenze";
+import { elencaProfili, nomeProfilo, type Profilo } from "./profili";
 import type { DaAprire } from "./icona";
 import { BarraSegnalibri } from "./barraSegnalibri";
 import { creaBordoBarra } from "./larghezzaBarra";
@@ -68,6 +70,7 @@ export class Sessioni {
     this.titolo = creaTitolo({
       alternaBarra: () => this.alternaBarra(),
       nuova: () => this.nuova(),
+      scegliShell: (x, y) => void this.menuShell(x, y).catch(console.error),
       dividi: (direzione) => this.pannelli.dividi(direzione),
       layout: (x, y) => this.menuLayout(x, y),
     });
@@ -194,6 +197,32 @@ export class Sessioni {
     this.pannelli.mettiAFuoco();
   }
 
+  /** Il menu del `+`: le shell, e PowerShell anche da amministratore. */
+  private async menuShell(x: number, y: number): Promise<void> {
+    const profili = await elencaProfili();
+    const voce = (profilo: Profilo, pronto = async () => true) => ({
+      nome: nomeProfilo(profilo),
+      attiva: true,
+      azione: () =>
+        void pronto()
+          .then((pronto) => {
+            if (pronto) this.nuova({ profilo });
+            else this.pannelli.mettiAFuoco();
+          })
+          .catch(console.error),
+    });
+    const daAmministratore = profili.flatMap(({ tipo }): Profilo[] =>
+      tipo === "powershell" || tipo === "powershell7"
+        ? [{ tipo: "amministratore", sette: tipo === "powershell7" }]
+        : [],
+    );
+    mostraMenu(x, y, [
+      ...profili.map((profilo) => voce(profilo)),
+      null,
+      ...daAmministratore.map((profilo) => voce(profilo, amministratorePronto)),
+    ]);
+  }
+
   /** Il menu del pulsante dei layout: quelli salvati, da aprire con un clic. */
   private menuLayout(x: number, y: number): void {
     const nomi = nomiLayout();
@@ -309,6 +338,8 @@ export class Sessioni {
     for (const etichetta of sessione.etichette) etichetta.textContent = nome;
     for (const elemento of [sessione.voce, sessione.scheda]) {
       elemento.querySelector(".ambiente")!.textContent = ambiente;
+      // Lo scudo resta anche se il programma in esecuzione cambia il titolo.
+      elemento.classList.toggle("amministratore", sessione.pannelli.amministratore);
       const sincronizzata = elemento.classList.contains("sincronizzata");
       elemento.title = [nome === completo ? "" : nome, completo, sincronizzata && t("Pannelli sincronizzati")]
         .filter(Boolean)

@@ -5,6 +5,14 @@ versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Non rilasciato]
 
+### Aggiunto
+- Clic destro sul `+`: sceglie la shell della nuova sessione, anche PowerShell come
+  amministratore, riconoscibile dallo scudo. Usa il `sudo` di Windows 11.
+
+### Cambiato
+- Con PowerShell 7 installata, la scelta della shell non mostra più anche la 5.1: si apre
+  con il clic destro sul `+`.
+
 ### Corretto
 - Un clic su un link lo apre nel browser, senza avvisi e senza `Ctrl`. Vale anche per gli
   indirizzi scritti per esteso, che prima non si potevano cliccare; con il mouse sopra, in

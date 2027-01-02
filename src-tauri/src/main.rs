@@ -11,6 +11,7 @@ mod notifiche;
 mod password;
 mod profili;
 mod segnalibri;
+mod sudo;
 mod tendina;
 mod terminale;
 
@@ -71,6 +72,8 @@ fn main() {
             profili::elenca_contenitori,
             profili::nome_computer,
             segnalibri::esporta_segnalibri,
+            sudo::stato_sudo,
+            sudo::apri_impostazioni_sudo,
             terminale::apri_terminale,
             terminale::scrivi_terminale,
             terminale::ridimensiona_terminale,

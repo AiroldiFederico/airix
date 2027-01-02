@@ -798,6 +798,15 @@ body,
   color: var(--testo);
 }
 
+/* Una shell da amministratore: lo scudo, come in Windows. */
+.scheda.amministratore .nome::before,
+.barra .sessioni button.amministratore .nome::before {
+  content: "\EA18";
+  margin-right: 6px;
+  color: var(--accento);
+  font: 12px "Segoe Fluent Icons", "Segoe MDL2 Assets";
+}
+
 /* Le tre modalità: in alto le schede, altrimenti il nome della sessione. */
 #app:not([data-schede="alto"]) .schede {
   display: none;
